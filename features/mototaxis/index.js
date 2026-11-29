@@ -1332,6 +1332,7 @@ export default {
       let viajeId = null;
       let cerrarEscucha = null;
       let respaldoTimer = null;
+      let viajeAsignado = false; // ya hay conductor: se deja de buscar
 
       async function buscarConductorReal() {
         const { viaje, error } = await crearViaje({
@@ -1367,29 +1368,90 @@ export default {
         };
 
         const aplicar = async (fila) => {
-          if (!fila || fila.estado === "solicitado") return;
-
-          terminarEspera();
+          if (!fila || !fila.estado) return;
           if (destroyed) return;
 
-          cta.classList.remove("is-loading");
-          cta.classList.add("is-done");
-          label.textContent = "¡Mototaxi asignado!";
+          /* 'solicitado' es el estado normal mientras se busca conductor:
+             se sigue escuchando. Cualquier otro estado ya es progreso. */
+          if (fila.estado === "solicitado") return;
 
-          if (priceEl) {
-            const conductor = fila.conductor_id
-              ? (await getConductorPublico(fila.conductor_id)).conductor
-              : null;
-            const nombre = conductor?.nombre_completo || conductor?.apodo || "Conductor";
-            priceEl.textContent = `${nombre} en camino`;
+          if (fila.estado === "cancelado") {
+            terminarEspera();
+            cta.classList.remove("is-loading", "is-done");
+            label.textContent = "Pedir mototaxi";
+            setError("El viaje se canceló.");
+            return;
+          }
+
+          if (!viajeAsignado) {
+            viajeAsignado = true;
+            cta.classList.remove("is-loading");
+            cta.classList.add("is-done");
+            terminarEspera(); // solo se deja de escuchar el alta
+
+            /* Se sigue el viaje hasta completarse: el conductor avanza
+               los estados y aquí se reflejan en tiempo real. */
+            seguirViaje();
           }
         };
 
-        cerrarEscucha = await esperarConductor(viaje.id, aplicar);
+        /* Estado mostrado al cliente según el avance del conductor. */
+        const TEXTOS = {
+          aceptado: "¡Mototaxi asignado!",
+          en_camino: "Tu mototaxi va en camino",
+          a_bordo: "¡Ya vas a bordo!",
+          completado: "¡Llegaste a tu destino!",
+        };
 
-        /* Respaldo por si Realtime no está activado en la tabla. */
+        let ultimoEstado = null;
+
+        async function pintarEstado(fila) {
+          if (destroyed || !fila?.estado) return;
+          if (fila.estado === ultimoEstado) return;
+          ultimoEstado = fila.estado;
+
+          const texto = TEXTOS[fila.estado];
+          if (texto) label.textContent = texto;
+
+          if (fila.estado === "completado") {
+            terminarEspera();
+            cta.classList.remove("is-loading");
+            cta.classList.add("is-done");
+            return;
+          }
+
+          /* El nombre del conductor solo se pinta al asignarse. */
+          if (priceEl && fila.conductor_id) {
+            const { conductor } = await getConductorPublico(fila.conductor_id);
+            const nombre =
+              conductor?.nombre_completo || conductor?.apodo || "Conductor";
+            if (fila.estado === "aceptado") priceEl.textContent = `${nombre} en camino`;
+            else if (fila.estado === "a_bordo") priceEl.textContent = `A bordo con ${nombre}`;
+            else if (fila.estado === "completado") priceEl.textContent = "Viaje terminado";
+          }
+        }
+
+        /* Escucha el viaje hasta el final, con respaldo por sondeo. */
+        async function seguirViaje() {
+          cerrarEscucha = await esperarConductor(viaje.id, pintarEstado);
+
+          const { viaje: actual } = await leerViaje(viaje.id);
+          if (actual) pintarEstado(actual);
+
+          if (respaldoTimer) clearInterval(respaldoTimer);
+          respaldoTimer = setInterval(async () => {
+            const { viaje: ahora } = await leerViaje(viaje.id);
+            if (ahora) pintarEstado(ahora);
+            if (ahora?.estado === "completado" || ahora?.estado === "cancelado") {
+              terminarEspera();
+            }
+          }, 4000);
+        }
+
+        /* Se deja el sondeo del alta activo hasta que haya conductor. */
         respaldoTimer = setInterval(async () => {
-          const { viaje: actual } = await leerViaje(viajeId);
+          if (viajeAsignado || destroyed) return;
+          const { viaje: actual } = await leerViaje(viaje.id);
           if (actual && actual.estado !== "solicitado") aplicar(actual);
         }, 4000);
 
@@ -1497,6 +1559,10 @@ export default {
       return () => {
         destroyed = true;
         clearTimeout(searchTimer);
+        /* Se corta la escucha del viaje y el sondeo: si no, al salir de la
+           vista seguirían vivos consultando Supabase en segundo plano. */
+        if (cerrarEscucha) { cerrarEscucha(); cerrarEscucha = null; }
+        if (respaldoTimer) { clearInterval(respaldoTimer); respaldoTimer = null; }
         searchController?.abort();
         root.removeEventListener("click", onClick);
         input?.removeEventListener("input", onInput);
