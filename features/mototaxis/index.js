@@ -1066,6 +1066,14 @@ export default {
         return `$${Math.round(20 + km * 12)}`;
       };
 
+      /* Mismo cálculo pero en pesos, para guardar el precio del viaje.
+         Se centraliza aquí para que la cifra mostrada y la guardada no
+         puedan divergir si un día cambia la tarifa. */
+      const precioDeRuta = (meters) => {
+        const km = Math.max(0.5, meters / 1000);
+        return Math.round(20 + km * 12);
+      };
+
       const paintTrip = () => {
         if (!tripEl || !routeData) return;
         tripEl.hidden = false;
@@ -1336,9 +1344,13 @@ export default {
 
       async function buscarConductorReal() {
         const { viaje, error } = await crearViaje({
-          origen,
-          destino,
-          precio: priceEl ? Number(String(priceEl.textContent).replace(/[^0-9.]/g, "")) : 0,
+          origen: origin,
+          /* destination guarda el lugar completo; crearViaje espera
+             {lat,lng}, que aquí viven en .center (igual que fetchRoute). */
+          destino: destination?.center || null,
+          /* Se calcula con la distancia de la ruta, no leyendo el texto
+             de la UI: ese elemento pasa a mostrar el estado del viaje. */
+          precio: routeData?.distance ? precioDeRuta(routeData.distance) : 0,
           notas: null,
         });
 
