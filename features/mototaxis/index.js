@@ -990,6 +990,16 @@ export default {
             }
           });
 
+          /* El estilo "liberty" de OpenFreeMap pide iconos que su sprite no
+             incluye (p. ej. "gate"): MapLibre avisa por consola y el mapa
+             sigue funcionando. Se responde con una imagen vacía para que
+             ese aviso no ensucie la consola ni se confunda con un fallo. */
+          map.on("styleimagemissing", (event) => {
+            const id = event.id;
+            if (!id || map.hasImage(id)) return;
+            map.addImage(id, { width: 1, height: 1, data: new Uint8Array(4) });
+          });
+
           map.on("error", (event) => {
             if (!styleReady) {
               failMap("No se pudo cargar el mapa. Revisa tu conexión.");
