@@ -136,10 +136,39 @@ function registerServiceWorker() {
       .then((reg) => {
         // Busca una versión nueva del SW en cada apertura
         reg.update().catch(() => {});
+
+        /* Si al abrir la app ya hay un SW nuevo esperando, se activa: el
+           usuario no debería tener que borrar datos del sitio para ver un
+           arreglo publicado. */
+        if (reg.waiting && navigator.serviceWorker.controller) {
+          reg.waiting.postMessage({ tipo: "ACTIVAR_AHORA" });
+        }
+
+        reg.addEventListener("updatefound", () => {
+          const nuevo = reg.installing;
+          if (!nuevo) return;
+          nuevo.addEventListener("statechange", () => {
+            /* Solo se refresca si YA había un SW controlando: si es la
+               primera instalación no hay nada viejo que reemplazar y una
+               recarga sería molesta. */
+            if (nuevo.state === "installed" && navigator.serviceWorker.controller) {
+              nuevo.postMessage({ tipo: "ACTIVAR_AHORA" });
+            }
+          });
+        });
       })
       .catch(() => {
         /* Sin SW la app sigue funcionando en línea */
       });
+
+    /* Cuando el SW nuevo toma el control, se recarga una sola vez para que
+       la página pase a ejecutar el código recién publicado. */
+    let recargando = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (recargando) return;
+      recargando = true;
+      location.reload();
+    });
   });
 }
 

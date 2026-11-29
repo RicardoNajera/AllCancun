@@ -1,5 +1,16 @@
-/* All Cancún - Service Worker (PWA) */
-const CACHE_VERSION = "v101";
+/* All Cancún - Service Worker (PWA)
+ *
+ * Estrategia de actualización: el CÓDIGO PROPIO (app.js, features/,
+ * components/) va "red primero". Antes iba "cache primero", y como la URL
+ * no cambia al editar un archivo, el navegador servía la copia vieja para
+ * siempre: había que borrar datos del sitio a mano para ver un arreglo.
+ * Ahora, con red, siempre se ejecuta lo último publicado; la caché queda
+ * solo como respaldo para uso sin conexión.
+ *
+ * Los archivos pesados que no cambian (imágenes, iconos) siguen en
+ * "cache primero": ahí sí conviene no volver a bajarlos.
+ */
+const CACHE_VERSION = "v102";
 const CACHE_NAME = `all-cancun-${CACHE_VERSION}`;
 /* Respuestas de Supabase (lista de comercios, menús). Se separa del shell
    para poder borrarlo solo cuando cambia la versión, no en cada visita. */
@@ -108,7 +119,21 @@ const APP_SHELL = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting())
+    caches
+      .open(CACHE_NAME)
+      /* Se precargan uno por uno en vez de addAll(): si un solo archivo
+         falla (un 404, un corte de red), addAll() rechaza y el SW nuevo
+         nunca se instala, dejando al usuario clavado en la versión vieja. */
+      .then((cache) =>
+        Promise.all(
+          APP_SHELL.map((url) =>
+            fetch(new Request(url, { cache: "reload" }))
+              .then((res) => (res && res.status === 200 ? cache.put(url, res) : null))
+              .catch(() => null)
+          )
+        )
+      )
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -124,6 +149,12 @@ self.addEventListener("activate", (event) => {
       .then((keys) => Promise.all(keys.filter((k) => !vigentes.has(k)).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
+});
+
+/* La página avisa cuando hay una versión nueva lista y quiere activarla
+   ya, sin esperar a que el usuario cierre todas las pestañas. */
+self.addEventListener("message", (event) => {
+  if (event.data?.tipo === "ACTIVAR_AHORA") self.skipWaiting();
 });
 
 self.addEventListener("fetch", (event) => {
@@ -165,22 +196,46 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(redPrimeroConCache(request, 5 * 60 * 1000));
     return;
   }
-  /* Estáticos: cache primero, luego red */
+
+  /* Imágenes e iconos: cache primero. Son pesados y casi nunca cambian;
+     volver a bajarlos en cada visita solo gastaría datos del usuario. */
+  if (esPesadoYEstable(new URL(request.url).pathname)) {
+    event.respondWith(
+      caches.match(request).then(
+        (cached) =>
+          cached ||
+          fetch(request).then((response) => {
+            if (response && response.status === 200 && response.type === "basic") {
+              const copy = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+            }
+            return response;
+          })
+      )
+    );
+    return;
+  }
+
+  /* Código propio (app.js, features/, components/, styles/): RED PRIMERO.
+     Es la regla que evita servir JavaScript viejo después de un arreglo.
+     La copia guardada solo se usa si no hay conexión. */
   event.respondWith(
-    caches.match(request).then((cached) => {
-      return (
-        cached ||
-        fetch(request).then((response) => {
-          if (response && response.status === 200 && response.type === "basic") {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-      );
-    })
+    fetch(request)
+      .then((response) => {
+        if (response && response.status === 200 && response.type === "basic") {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        }
+        return response;
+      })
+      .catch(() => caches.match(request).then((cached) => cached || Response.error()))
   );
 });
+
+/* Imágenes, iconos y fuentes: pesados y estables. */
+function esPesadoYEstable(pathname) {
+  return /\.(png|jpe?g|webp|avif|gif|svg|ico|woff2?|ttf|otf)$/i.test(pathname);
+}
 
 /* ---------------------------------------------------------------------------
    Red primero, caché de respaldo, con vigencia.
