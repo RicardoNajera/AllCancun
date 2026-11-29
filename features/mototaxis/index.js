@@ -4,6 +4,7 @@
  */
 
 import { content } from "./content.js";
+import { traza } from "../shared/forense.js";
 import {
   CANCUN,
   STYLE_URL,
@@ -1096,17 +1097,25 @@ export default {
       const planTrip = async () => {
         if (!destination) return;
         if (!tokenActual()) {
+          traza("[mapa]", "ruta: sin token (se usa la tarifa estimada)");
           setError("Agrega tu token de Mapbox para calcular la ruta.");
           return;
         }
         try {
           routeData = await fetchRoute(origin, destination.center, tokenActual());
           if (destroyed) return;
+          traza("[mapa]", "ruta calculada", {
+            destino: destination.name,
+            metros: Math.round(routeData.distance || 0),
+            segundos: Math.round(routeData.duration || 0),
+            tarifa: precioDeRuta(routeData.distance),
+          });
           drawRoute(routeData.geometry);
           fitRoute(routeData.geometry);
           paintTrip();
           setError("");
         } catch (err) {
+          traza("[mapa]", "ruta: ERROR", { destino: destination?.name || null, mensaje: err?.message || String(err) });
           if (err.message === "token") {
             setError("El token de Mapbox no es válido o expiró.");
           } else {
@@ -1161,6 +1170,10 @@ export default {
 
       const chooseDestination = (place) => {
         destination = place;
+        traza("[mapa]", "destino elegido", {
+          nombre: place.name,
+          direccion: place.address || null,
+        });
         clearMarkers("destination");
         setMarker("destination", place.center, place.name);
         if (input) input.value = place.name;
@@ -1192,6 +1205,11 @@ export default {
             signal: searchController.signal,
           });
           if (destroyed) return;
+          traza("[mapa]", "búsqueda", {
+            consulta: text,
+            resultados: places.length,
+            corregido: places.corrected || null,
+          });
           renderResults(places);
           if (places.length) {
             /* Si el motor corrigió la escritura, se avisa sin interrumpir. */
@@ -1202,6 +1220,7 @@ export default {
           }
         } catch (err) {
           if (err?.name === "AbortError") return;
+          traza("[mapa]", "búsqueda: ERROR", { consulta: text, mensaje: err?.message || String(err) });
           if (err?.message === "token") {
             setError("El token de Mapbox no es válido o expiró.");
           } else {
@@ -1368,7 +1387,14 @@ export default {
           /* Antes esto caía a la simulación en silencio, y el usuario veía
              "conductor en camino" creyendo que el pedido llegó al conductor
              cuando en realidad no se guardó nada. Ahora se avisa. */
-          console.warn("[mototaxis] no se pudo crear el viaje:", error || "sin sesión");
+          traza("[viaje]", "pedido rechazado en la UI", {
+            error: error || null,
+            motivo: error ? "error de red/base" : "sin sesión",
+            origen: origin?.name || `lat ${origin?.lat}, lng ${origin?.lng}`,
+            destino: destination?.name || null,
+            precio: routeData?.distance ? precioDeRuta(routeData.distance) : 0,
+            hayRuta: Boolean(routeData),
+          });
           setError(
             error
               ? "No pudimos enviar tu viaje. Revisa tu conexión e inténtalo otra vez."
@@ -1381,6 +1407,10 @@ export default {
         }
 
         viajeId = viaje.id;
+        traza("[viaje]", "esperando conductor", {
+          viajeId,
+          codigo: viaje.codigo_abordaje,
+        });
 
         const terminarEspera = () => {
           if (cerrarEscucha) cerrarEscucha();
@@ -1393,11 +1423,18 @@ export default {
           if (!fila || !fila.estado) return;
           if (destroyed) return;
 
+          traza("[viaje]", "estado recibido", {
+            viajeId,
+            estado: fila.estado,
+            conductor: fila.conductor_id ? fila.conductor_id.slice(0, 8) + "…" : null,
+          });
+
           /* 'solicitado' es el estado normal mientras se busca conductor:
              se sigue escuchando. Cualquier otro estado ya es progreso. */
           if (fila.estado === "solicitado") return;
 
           if (fila.estado === "cancelado") {
+            traza("[viaje]", "cancelado", { viajeId });
             terminarEspera();
             cta.classList.remove("is-loading", "is-done");
             label.textContent = "Pedir mototaxi";

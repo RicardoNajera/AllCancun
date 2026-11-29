@@ -11,6 +11,8 @@
  * La anon key es pública por diseño: la seguridad real la da RLS en Postgres.
  */
 
+import { traza, fijarSesion } from "./forense.js";
+
 const config = () => ({
   url: String(window.ALL_CANCUN_SUPABASE_URL || "").trim(),
   anonKey: String(window.ALL_CANCUN_SUPABASE_ANON_KEY || "").trim(),
@@ -46,6 +48,17 @@ export async function getSupabase() {
           flowType: "pkce",
         },
       });
+
+      /* Traza de autenticación: cada login, logout o refresco de token
+         queda registrado con el email, nunca con el token. */
+      client.auth.onAuthStateChange((evento, session) => {
+        traza("[sesion]", "auth:" + evento, {
+          email: session?.user?.email || null,
+        });
+        fijarSesion(session);
+      });
+
+      traza("[sb]", "cliente listo", { url });
       return client;
     })();
 

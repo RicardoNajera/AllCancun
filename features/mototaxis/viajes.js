@@ -12,6 +12,7 @@
  */
 
 import { getSupabase } from "../shared/supabase.js";
+import { traza } from "../shared/forense.js";
 
 /**
  * ¿Están las credenciales de Supabase configuradas?
@@ -54,11 +55,36 @@ export async function crearViaje({
   tipo = "mototaxi",
 }) {
   const supabase = await getSupabase();
-  if (!supabase) return { viaje: null, error: null }; // sin Supabase: modo demo
+  if (!supabase) {
+    traza("[viaje]", "crear: sin supabase (modo demo)", {
+      origen: origen?.name || null,
+      destino: destino?.name || null,
+    });
+    return { viaje: null, error: null }; // sin Supabase: modo demo
+  }
 
   const { data: sesion } = await supabase.auth.getSession();
   const clienteId = sesion?.session?.user?.id || null;
-  if (!clienteId) return { viaje: null, error: null }; // sin sesión: modo demo
+  if (!clienteId) {
+    /* Este es el caso que antes pasaba desapercibido: la app pedía un
+       viaje sin sesión y no se guardaba nada. Ahora queda la huella. */
+    traza("[viaje]", "crear: SIN SESIÓN (no se guarda)", {
+      origen: origen?.name || `lat ${origen?.lat}, lng ${origen?.lng}`,
+      destino: destino?.name || `lat ${destino?.lat}, lng ${destino?.lng}`,
+      precio,
+      tieneSupabase: true,
+    });
+    return { viaje: null, error: null }; // sin sesión: modo demo
+  }
+
+  traza("[viaje]", "crear: enviando", {
+    cliente: clienteId.slice(0, 8) + "…",
+    origen: origen?.name || null,
+    destino: destino?.name || null,
+    precio,
+    tipo,
+    centavos: Math.round(Number(precio || 0) * 100),
+  });
 
   const { data, error } = await supabase
     .from("viajes")
@@ -81,9 +107,21 @@ export async function crearViaje({
     .maybeSingle();
 
   if (error) {
-    console.warn("[mototaxis] crearViaje:", error.message);
+    traza("[viaje]", "crear: ERROR", {
+      mensaje: error.message,
+      codigo: error.code,
+      detalles: error.details,
+      pista: error.hint,
+    });
     return { viaje: null, error: error.message };
   }
+
+  traza("[viaje]", "crear: OK", {
+    viajeId: data.id,
+    estado: data.estado,
+    codigo: data.codigo_abordaje,
+    centavos: data.precio_centavos,
+  });
 
   return { viaje: data || null, error: null };
 }
@@ -100,6 +138,9 @@ export async function esperarConductor(viajeId, onCambio) {
   const supabase = await getSupabase();
   if (!supabase || !viajeId) return () => {};
 
+  const suscrito = Date.now();
+  traza("[rt]", "suscribiendo viaje", { viajeId });
+
   const canal = supabase
     .channel(`viaje-${viajeId}`)
     .on(
@@ -111,12 +152,27 @@ export async function esperarConductor(viajeId, onCambio) {
         filter: `id=eq.${viajeId}`,
       },
       (payload) => {
-        if (payload?.new) onCambio(payload.new);
+        const fila = payload?.new;
+        traza("[rt]", "UPDATE recibido", {
+          viajeId,
+          esperaMs: Date.now() - suscrito,
+          estado: fila?.estado || null,
+          conductor: fila?.conductor_id ? fila.conductor_id.slice(0, 8) + "…" : null,
+        });
+        if (fila) onCambio(fila);
       }
     )
-    .subscribe();
+    .subscribe((estado, err) => {
+      /* Si el canal falla (Realtime apagado en Supabase), el polling de
+         respaldo tarda en traer al conductor. Aquí queda el motivo. */
+      traza("[rt]", "canal:" + estado, {
+        viajeId,
+        error: err?.message || null,
+      });
+    });
 
   return () => {
+    traza("[rt]", "cerrando canal", { viajeId, ms: Date.now() - suscrito });
     try {
       supabase.removeChannel(canal);
     } catch {
@@ -135,6 +191,16 @@ export async function leerViaje(viajeId) {
     .select("id, estado, conductor_id, codigo_abordaje, precio_centavos, aceptado_en")
     .eq("id", viajeId)
     .maybeSingle();
+
+  if (error) {
+    traza("[viaje]", "poll: ERROR", { viajeId, mensaje: error.message });
+  } else if (data) {
+    traza("[viaje]", "poll: ok", {
+      viajeId,
+      estado: data.estado,
+      conductor: data.conductor_id ? data.conductor_id.slice(0, 8) + "…" : null,
+    });
+  }
 
   return { viaje: data || null, error: error?.message || null };
 }

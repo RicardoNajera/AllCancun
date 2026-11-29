@@ -12,6 +12,12 @@ import { renderDock, dock } from "./components/dock.js";
 import { createNavigator, resolve } from "./features/router.js";
 import { categories } from "./data/categories.js";
 import { primeInstall } from "./features/shared/install.js";
+import { capturarErrores, instalarDiagnostico, traza } from "./features/shared/forense.js";
+
+/* Las trazas se instalan antes que nada: así también quedan registrados
+   los errores de arranque, que son los más difíciles de reproducir. */
+capturarErrores();
+instalarDiagnostico();
 
 /* El navegador emite beforeinstallprompt una sola vez y muy temprano:
    hay que escuchar antes de que se monte el header o se pierde. */

@@ -15,6 +15,7 @@
 import { mountFeature } from "./shared/shell.js";
 import { registry } from "./registry.js";
 import { tabs } from "./tabs.js";
+import { traza } from "./shared/forense.js";
 
 let disposeCurrent = null;
 let currentId = null;
@@ -109,6 +110,7 @@ export function createNavigator(mount, hooks = {}) {
 
   async function go(target, options = {}) {
     const { history: useHistory = true, replace = false } = options;
+    traza("[nav]", "ir a", { destino: target || "inicio", replace });
 
     // Inicio / sin destino = home
     if (!target || target === "inicio") {
