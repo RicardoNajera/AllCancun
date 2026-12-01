@@ -1,27 +1,82 @@
 /* ==========================================================================
-   All Cancún — MOTOTAXIS · App de pedido (estilo Uber)
+   All Cancún — MOTOTAXIS · Flujo por pasos
    Prefijo `mt-`. Exclusivo de esta vista.
+
+   Dos reglas mandan aquí:
+     1. El mapa ocupa TODA la pantalla; la hoja flota encima.
+     2. Solo hay una pregunta a la vez: nada de mostrar formas de pago
+        antes de saber a dónde se va.
    ========================================================================== */
 
-/* Acento local. `features/shared/feature-view.css` (que define `--fv-accent`)
-   NO se carga en esta vista, así que se declara aquí para que todas las
-   reglas `var(--fv-accent)` / `var(--fv-soft)` tengan valor resuelto. */
 .mt-app,
 .feature-view[data-feature="mototaxis"] {
   --fv-accent: var(--accent-viajes);
   --fv-soft: var(--accent-viajes-soft);
+  --mt-glass: rgba(12, 15, 21, 0.66);
+  --mt-edge: rgba(255, 255, 255, 0.1);
 }
 
+/* ---- Lienzo completo ----------------------------------------------------
+   La vista se sale del padding del shell para que el mapa llegue a los
+   cuatro bordes. `position: fixed` lo ancla a la ventana: así ni el header
+   ni el scroll del contenedor lo recortan. */
 .mt-app {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  /* Cancela el padding lateral del contenedor compartido: pantalla completa */
+  position: relative;
+  display: block;
   margin-inline: calc(var(--space-3) * -1);
-  padding-bottom: 0;
+  padding: 0;
+  min-height: 100%;
 }
 
-/* ---- Botones flotantes sobre el mapa (cristal, tipo iOS) ---- */
+.mt-map {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: #0b0e13;
+  /* Alto real del viewport móvil: con `100%/inset:0` el navegador puede
+     contar la barra de direcciones y recortar el mapa. */
+  height: 100vh;
+  height: 100dvh;
+}
+
+.mt-map__canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.mt-map__canvas .maplibregl-canvas { outline: none; }
+.mt-map__canvas .maplibregl-ctrl-attrib { display: none; }
+
+/* Velo inferior: sin él, el texto blanco de la hoja se pierde sobre calles
+   claras. Es un degradado, no un bloque: el mapa sigue viéndose. */
+.mt-map::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 62%;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(6, 8, 12, 0.92) 0%,
+    rgba(6, 8, 12, 0.72) 34%,
+    rgba(6, 8, 12, 0.28) 66%,
+    transparent 100%
+  );
+}
+
+/* Velo superior muy leve: da contraste a los botones flotantes. */
+.mt-map::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 160px;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(to bottom, rgba(6, 8, 12, 0.55), transparent);
+}
+
+/* ---- Botones flotantes ---- */
 .mt-fab {
   position: absolute;
   z-index: 3;
@@ -47,575 +102,194 @@
 
 .mt-fab svg { width: 21px; height: 21px; }
 
-/* El botón de la barra de arriba ya cumple esta función (y se alcanza
-   aunque se haya bajado hasta el final), así que este no se muestra. */
-.mt-fab--back {
-  display: none;
-  top: calc(var(--header-height) + var(--space-2));
-  left: var(--space-3);
-}
-
 .mt-fab--locate {
   top: calc(var(--header-height) + var(--space-2));
   right: var(--space-3);
 }
 
-/* ---- Mapa ---- */
-.mt-map {
-  position: relative;
-  height: 300px;
-  margin-top: calc(var(--space-6) * -1);
-  overflow: hidden;
-  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
-  background: var(--color-surface-muted);
-  isolation: isolate;
-}
+.mt-fab--back { display: none; }
 
-.mt-map__grid {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0.2;
-}
-
-.mt-map__grid path {
-  stroke: var(--fv-accent);
-  stroke-width: 0.35;
-  fill: none;
-  vector-effect: non-scaling-stroke;
-}
-
-.mt-map__route {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.mt-map__line {
-  fill: none;
-  stroke: var(--fv-accent);
-  stroke-width: 2;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-  opacity: 0.85;
-}
-
-.mt-map__pin {
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--color-surface);
-  border: 2.5px solid var(--fv-accent);
-  box-shadow: 0 0 0 4px rgba(11, 14, 19, 0.6);
-}
-
-.mt-map__pin--from { left: 12%; bottom: 24%; }
-.mt-map__pin--to { right: 20%; top: 22%; background: var(--fv-accent); }
-
-.mt-map__pin--from::after,
-.mt-map__pin--to::after {
-  content: "";
-  position: absolute;
-  inset: -6px;
-  border-radius: 50%;
-  border: 1.5px solid var(--fv-accent);
-  animation: mt-ping 2.6s ease-out infinite;
-}
-
-@keyframes mt-ping {
-  0% { opacity: 0.85; transform: scale(0.6); }
-  70%, 100% { opacity: 0; transform: scale(2.2); }
-}
-
-/* ---- Marcador kawaii de "Tu ubicación" ----
-   El pin flota con un rebote suave, lanza ondas rosas desde la punta
-   y proyecta una sombra elíptica para asentarse sobre el mapa. */
-.mt-pin--origin {
-  /* MapLibre posiciona el marcador con transform inline. NUNCA animamos
-     este elemento o se pierde su posición: la animación va en el svg. */
-  display: block;
-  width: 44px;
-  height: 56px;
-  pointer-events: auto;
-  cursor: pointer;
-  filter: drop-shadow(0 6px 10px rgba(255, 110, 165, 0.42))
-          drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28));
-}
-
-.mt-pin--origin svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  transform-origin: 50% 100%;
-  animation: mt-kawaii-bob 2.8s ease-in-out infinite;
-  will-change: transform;
-}
-
-/* Sombra elíptica que respira junto al pin */
-.mt-pin--origin::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -5px;
-  width: 20px;
-  height: 7px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(60, 20, 40, 0.42), transparent 72%);
-  transform: translateX(-50%);
-  animation: mt-kawaii-shadow 2.8s ease-in-out infinite;
-  pointer-events: none;
-}
-
-/* Onda de pulso rosa que sale de la punta */
-.mt-pin--origin::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -2px;
-  width: 26px;
-  height: 26px;
-  margin-left: -13px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 138, 190, 0.85);
-  box-shadow: 0 0 12px rgba(255, 122, 171, 0.55);
-  animation: mt-kawaii-pulse 2.4s ease-out infinite;
-  pointer-events: none;
-}
-
-@keyframes mt-kawaii-bob {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-5px) scale(1.035); }
-}
-
-@keyframes mt-kawaii-shadow {
-  0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.55; }
-  50% { transform: translateX(-50%) scale(0.78); opacity: 0.3; }
-}
-
-@keyframes mt-kawaii-pulse {
-  0% { transform: scale(0.35); opacity: 0.9; }
-  70%, 100% { transform: scale(2.1); opacity: 0; }
-}
-
-/* Al tocar el gatito se alegra y salta (animamos el svg, nunca el marcador) */
-.mt-pin--origin:active svg {
-  animation: mt-kawaii-hop 420ms var(--ease-out);
-}
-
-@keyframes mt-kawaii-hop {
-  0% { transform: translateY(0) scale(1); }
-  35% { transform: translateY(-13px) scale(1.12, 0.94); }
-  65% { transform: translateY(0) scale(0.94, 1.08); }
-  85% { transform: translateY(-3px) scale(1.03, 0.98); }
-  100% { transform: translateY(0) scale(1); }
-}
-
-/* Respeta a quien pide menos movimiento */
-@media (prefers-reduced-motion: reduce) {
-  .mt-pin--origin svg,
-  .mt-pin--origin::before,
-  .mt-pin--origin::after {
-    animation: none;
-  }
-}
-
-/* ---- Mototaxi rondando (simulación) ----
-   Círculo compacto que flota sobre el mapa. La animación va en el svg para no
-   romper el transform inline que usa MapLibre para posicionar el marcador. */
-.mt-rider {
-  position: relative;
-  width: 40px;
-  height: 40px;
-  display: block;
-  pointer-events: auto;
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
-}
-
-.mt-rider svg {
-  width: 100%;
-  height: 100%;
-  /* Rumbo de la moto. Se rota el <svg> interno para no pisar el
-     transform inline que MapLibre aplica al elemento del marcador. */
-  transition: transform 0.4s ease;
-  transform: rotate(var(--mt-heading, 0deg));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mt-rider svg { transition: none; transform: none; }
-}
-
-/* Entrada y salida: la moto aparece y se va con fundido suave,
-   para que el recambio no se sienta como un salto. */
-.mt-rider.is-entering {
-  animation: mt-rider-appear 0.5s ease-out both;
-}
-
-@keyframes mt-rider-appear {
-  from { opacity: 0; transform: scale(0.55); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-.mt-rider.is-leaving {
-  animation: mt-rider-vanish 0.42s ease-in both;
-  pointer-events: none;
-}
-
-@keyframes mt-rider-vanish {
-  from { opacity: 1; transform: scale(1); }
-  to { opacity: 0; transform: scale(0.5); }
-}
-
-/* La moto que viene hacia ti */
-.mt-rider.is-approaching {
-  z-index: 4;
-}
-
-.mt-rider.is-approaching::after {
-  content: "";
-  position: absolute;
-  inset: 2px;
-  border-radius: 50%;
-  border: 2px solid #64d2ff;
-  animation: mt-ping 1.4s ease-out infinite;
-}
-
-/* Tu conductor asignado: anillo fijo y latido suave */
-.mt-rider.is-assigned {
-  z-index: 5;
-}
-
-.mt-rider.is-assigned::before {
-  content: "";
-  position: absolute;
-  inset: -4px;
-  border-radius: 50%;
-  border: 2px solid #34c759;
-  box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.22);
-}
-
-/* Conductor asignado: se queda quieto esperándote, con un pulso suave
-   que combina la rotación del rumbo con un pequeño latido. */
-.mt-rider.is-assigned svg {
-  animation: mt-rider-idle 1.8s ease-in-out infinite;
-}
-
-@keyframes mt-rider-idle {
-  0%, 100% { transform: rotate(var(--mt-heading, 0deg)) scale(1); }
-  50% { transform: rotate(var(--mt-heading, 0deg)) scale(1.07); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mt-rider svg,
-  .mt-rider.is-approaching::after,
-  .mt-rider.is-assigned svg {
-    animation: none;
-  }
-}
-
-.mt-map__eta {
-  position: absolute;
-  left: 50%;
-  bottom: var(--space-4);
-  transform: translateX(-50%);
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 14px;
-  border-radius: var(--radius-pill);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text);
-  background: rgba(20, 25, 34, 0.88);
-  border: 1px solid var(--color-border);
-  backdrop-filter: blur(10px);
-  white-space: nowrap;
-}
-
-/* ---- Mapa real (MapLibre + OpenFreeMap) ---- */
-.mt-map__canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  background: #10151d;
-}
-
-.mt-map__canvas .maplibregl-canvas { outline: none; }
-
-.mt-map__canvas .maplibregl-ctrl-attrib { display: none; }
-
-/* Respaldo: si el mapa no carga, se muestra esto en lugar de un hueco negro */
+/* ---- Mapa sin conexión ---- */
 .mt-map__fallback {
   position: absolute;
   inset: 0;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  padding: var(--space-5);
+  gap: var(--space-3);
+  padding: var(--space-8);
   text-align: center;
-  background:
-    radial-gradient(circle at 50% 38%, rgba(10, 132, 255, 0.16) 0%, transparent 62%),
-    #10151d;
-  z-index: 2;
+  color: var(--color-text-secondary);
+  background: #0b0e13;
 }
 
 .mt-map__fallback[hidden] { display: none; }
-
-.mt-map__fallback-icon {
-  width: 40px;
-  height: 40px;
-  color: rgba(255, 255, 255, 0.55);
-  animation: mt-fb-pulse 2.4s ease-in-out infinite;
-}
-
-.mt-map__fallback-text {
-  max-width: 250px;
-  font-size: var(--font-size-xs);
-  line-height: 1.5;
-  color: var(--color-text-secondary);
-}
-
-@keyframes mt-fb-pulse {
-  0%, 100% { opacity: 0.45; transform: scale(1); }
-  50% { opacity: 0.95; transform: scale(1.05); }
-}
+.mt-map__fallback-icon { width: 42px; height: 42px; opacity: 0.5; }
+.mt-map__fallback-text { font-size: var(--font-size-sm); }
 
 .mt-map__fallback-btn {
-  margin-top: var(--space-1);
-  padding: 9px var(--space-4);
+  padding: 10px 20px;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--color-text);
-  font-family: inherit;
-  font-size: var(--font-size-xs);
+  border: 1px solid var(--mt-edge);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
   cursor: pointer;
 }
-
-.mt-map__fallback-btn:active { transform: scale(0.96); }
-
-
-@keyframes mt-blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
-}
-
-/* ---- Auto-posicionamiento ----
-   Reserva el alto del header flotante: al desplazar un bloque a la vista,
-   `scroll-margin-top` evita que quede escondido bajo la barra superior. */
-.mt-search,
-.mt-results,
-.mt-trip,
-.mt-pay {
-  scroll-margin-top: calc(var(--header-height) + 12px);
-  scroll-margin-bottom: var(--space-5);
-}
-
-/* ---- Hoja inferior ---- */
+/* ---- Hoja inferior ------------------------------------------------------
+   Flota sobre el mapa. No es un panel que empuja: se lee como una tarjeta
+   de cristal y deja ver el mapa por los lados y por arriba. */
 .mt-sheet {
-  position: relative;
-  z-index: 3;
+  position: fixed;
+  z-index: 4;
+  inset: auto 0 0 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  margin-top: calc(var(--space-6) * -1);
-  padding: var(--space-2) var(--space-4) var(--space-6);
-  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-  background: rgba(14, 17, 23, 0.72);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  backdrop-filter: blur(28px) saturate(180%);
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 -18px 48px rgba(0, 0, 0, 0.45);
-  animation: mt-sheet-up 520ms var(--ease-out) 90ms both;
+  max-height: 80vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: var(--space-3) var(--space-4)
+           calc(var(--space-5) + env(safe-area-inset-bottom));
+  border-radius: 26px 26px 0 0;
+  background: var(--mt-glass);
+  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  backdrop-filter: blur(30px) saturate(190%);
+  border-top: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: 0 -18px 52px rgba(0, 0, 0, 0.5);
+  animation: mt-sheet-up 480ms var(--ease-out) both;
 }
 
-/* Halo superior tipo Apple: luz suave que separa el cristal del mapa */
+/* Halo superior tipo Apple: una línea de luz separa el cristal del mapa. */
 .mt-sheet::before {
   content: "";
   position: absolute;
   inset: 0 0 auto 0;
   height: 1px;
-  border-radius: inherit;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
   pointer-events: none;
 }
 
 @keyframes mt-sheet-up {
-  from { opacity: 0; transform: translateY(26px); }
+  from { opacity: 0; transform: translateY(24px); }
   to { opacity: 1; transform: none; }
 }
 
 .mt-sheet__grab {
-  width: 42px;
+  width: 40px;
   height: 4px;
-  margin: 0 auto var(--space-2);
+  margin: 0 auto 2px;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.18);
-}
-
-.mt-sheet__title {
-  font-size: var(--font-size-xl);
-  letter-spacing: -0.025em;
-}
-
-.mt-sheet__sub {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-secondary);
-  margin-top: var(--space-1);
-}
-
-/* ---- Buscador ---- */
-.mt-search {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 14px var(--space-4);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.07);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 6px 20px rgba(0, 0, 0, 0.22);
-  transition: border-color 220ms ease, box-shadow 220ms ease, background 220ms ease;
-  /* No encogerse cuando aparecen resultados: causaba el recorte del campo */
+  background: rgba(255, 255, 255, 0.2);
   flex: 0 0 auto;
 }
 
-.mt-search:focus-within {
-  border-color: rgba(255, 255, 255, 0.3);
-  background: rgba(255, 255, 255, 0.11);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 10px 28px rgba(0, 0, 0, 0.3);
+/* ---- Pasos --------------------------------------------------------------
+   Un paso visible a la vez. Entra con un desplazamiento mínimo: se siente
+   continuo, no como un cambio de pantalla. */
+.mt-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  animation: mt-step-in 300ms var(--ease-out) both;
 }
 
-.mt-search__icon {
+/* `hidden` debe ganar al `display: flex` de arriba. */
+.mt-step[hidden] { display: none; }
+
+@keyframes mt-step-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+.mt-title {
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: #fff;
+}
+
+/* ---- Buscador ---- */
+.mt-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 15px var(--space-4);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  transition: border-color 200ms ease, background 200ms ease;
+}
+
+.mt-field:focus-within {
+  border-color: color-mix(in srgb, var(--fv-accent) 60%, transparent);
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.mt-field__icon {
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
   flex: 0 0 auto;
   color: var(--fv-accent);
 }
 
-.mt-search__icon svg { width: 20px; height: 20px; }
+.mt-field__icon svg { width: 20px; height: 20px; }
 
-.mt-search__input {
+.mt-field__input {
   flex: 1 1 auto;
   min-width: 0;
   border: 0;
   background: transparent;
-  color: var(--color-text);
-  font-family: inherit;
-  font-size: var(--font-size-md);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 500;
   outline: none;
-  /* El caret heredaba un color invisible sobre el cristal: se fija explícito */
-  caret-color: var(--fv-accent);
-  /* Sin line-height ni padding el campo quedaba de 18px y el caret minúsculo */
-  line-height: 1.6;
-  padding: 6px 0;
 }
 
-.mt-search__input::placeholder { color: var(--color-text-secondary); }
+.mt-field__input::placeholder { color: rgba(255, 255, 255, 0.42); }
 
-.mt-search__badge {
+.mt-field__spinner {
   flex: 0 0 auto;
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
-  font-size: 11px;
-  font-weight: var(--font-weight-medium);
-  color: var(--fv-accent);
-  background: var(--fv-soft);
-}
-
-/* ---- Destinos frecuentes ---- */
-.mt-quick {
-  display: flex;
-  gap: var(--space-2);
-  overflow-x: auto;
-  scrollbar-width: none;
-  margin: 0 calc(var(--space-4) * -1);
-  padding: 0 var(--space-4) 2px;
-}
-
-.mt-quick::-webkit-scrollbar { display: none; }
-
-.mt-quick__item {
-  flex: 0 0 auto;
-  padding: 8px 14px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-family: inherit;
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
-}
-
-.mt-quick__item:active {
-  transform: scale(0.95);
-  border-color: var(--fv-accent);
-  background: var(--fv-soft);
-}
-
-/* ---- Spinner del buscador ---- */
-.mt-search__spinner {
-  flex: 0 0 auto;
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
-  border: 2px solid var(--fv-soft);
+  border: 2px solid rgba(255, 255, 255, 0.2);
   border-top-color: var(--fv-accent);
   animation: mt-spin 700ms linear infinite;
 }
 
-.mt-search__spinner[hidden] { display: none; }
+.mt-field__spinner[hidden] { display: none; }
 
-@keyframes mt-spin {
-  to { transform: rotate(360deg); }
-}
+@keyframes mt-spin { to { transform: rotate(360deg); } }
 
-/* ---- Mensajes ---- */
+/* ---- Error ---- */
 .mt-error {
-  padding: 9px var(--space-3);
-  border-radius: var(--radius-sm);
-  font-size: 11.5px;
-  line-height: 1.45;
-  color: #ffb3b3;
-  background: rgba(255, 90, 90, 0.1);
-  border: 1px solid rgba(255, 90, 90, 0.24);
+  padding: 11px var(--space-4);
+  border-radius: 14px;
+  background: rgba(255, 92, 92, 0.12);
+  border: 1px solid rgba(255, 92, 92, 0.3);
+  color: #ffb4b4;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
 }
 
 .mt-error[hidden] { display: none; }
 
-/* ---- Resultados de búsqueda ----
-   `max-height` en unidades de viewport: con un valor fijo en px el sheet
-   crecía más que el área visible y el buscador quedaba recortado arriba.
-   Ahora la lista se adapta al alto disponible y hace su propio scroll. */
+/* ---- Resultados ---- */
 .mt-results {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  max-height: min(224px, 40vh);
+  max-height: 42vh;
   overflow-y: auto;
   overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  list-style: none;
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  /* Evita que el flexbox del sheet encoja la lista */
-  flex: 0 0 auto;
 }
 
 .mt-results[hidden] { display: none; }
@@ -623,350 +297,335 @@
 .mt-result {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
   width: 100%;
-  padding: 10px var(--space-3);
+  padding: 12px var(--space-3);
   border: 0;
-  border-bottom: 1px solid var(--color-border);
+  border-radius: 14px;
   background: transparent;
-  color: var(--color-text);
-  font-family: inherit;
+  color: #fff;
   text-align: left;
   cursor: pointer;
+  transition: background 160ms ease;
 }
 
-.mt-results li:last-child .mt-result { border-bottom: 0; }
-
-.mt-result:active { background: var(--fv-soft); }
+.mt-result:active,
+.mt-result:hover { background: rgba(255, 255, 255, 0.07); }
 
 .mt-result__icon {
-  flex: 0 0 auto;
   display: grid;
   place-items: center;
-  width: 16px;
-  height: 16px;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.07);
   color: var(--fv-accent);
 }
 
-.mt-result__icon svg { width: 16px; height: 16px; }
+.mt-result__icon svg { width: 18px; height: 18px; }
 
-/* Cada categoría con su color: se distingue de un vistazo en la lista */
-.mt-result__icon--park { color: #16a34a; }
-.mt-result__icon--store { color: #ea580c; }
-.mt-result__icon--food { color: #e11d48; }
-.mt-result__icon--health { color: #dc2626; }
-.mt-result__icon--beach { color: #0891b2; }
-.mt-result__icon--fuel { color: #65a30d; }
-.mt-result__icon--bank { color: #2563eb; }
-.mt-result__icon--hotel { color: #7c3aed; }
-.mt-result__icon--address { color: var(--fv-accent); }
+/* Cada tipo de lugar tiene su tono: se distingue una playa de una dirección
+   sin tener que leer el texto. */
+.mt-result__icon--playa { color: #64d2ff; }
+.mt-result__icon--hotel { color: #ffd60a; }
+.mt-result__icon--comida { color: #ff9f0a; }
+.mt-result__icon--tienda { color: #bf5af2; }
+.mt-result__icon--address { color: rgba(255, 255, 255, 0.6); }
 
 .mt-result__body {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
   min-width: 0;
 }
 
 .mt-result__name {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .mt-result__address {
-  font-size: 11px;
-  color: var(--color-text-secondary);
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.5);
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-/* ---- Resumen del viaje ---- */
-.mt-trip {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+/* ---- Accesos rápidos ---- */
+.mt-quick {
+  display: flex;
   gap: var(--space-2);
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--fv-soft);
-  border: 1px solid var(--color-border);
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.mt-quick[hidden] { display: none; }
+.mt-quick::-webkit-scrollbar { display: none; }
+
+.mt-quick__item {
+  flex: 0 0 auto;
+  padding: 9px 15px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mt-quick__item:active {
+  transition: none;
+  background: rgba(255, 255, 255, 0.16);
+}
+/* ---- Origen / destino ---------------------------------------------------
+   La ruta elegida se queda a la vista en todos los pasos siguientes: el
+   cliente nunca pierde de vista a dónde va. */
+.mt-route {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px var(--space-3);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.mt-route__line {
+  position: absolute;
+  left: 24px;
+  top: 27px;
+  bottom: 27px;
+  width: 1.5px;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.3) 0%,
+    rgba(255, 255, 255, 0.3) 45%,
+    var(--fv-accent) 55%,
+    var(--fv-accent) 100%
+  );
+}
+
+.mt-route__from,
+.mt-route__to {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mt-route__dot {
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+  margin-left: 6px;
+  border-radius: 50%;
+}
+
+.mt-route__dot--from {
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
+}
+
+.mt-route__dot--to {
+  background: var(--fv-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fv-accent) 22%, transparent);
+}
+
+.mt-route__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mt-route__from .mt-route__text {
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.mt-route__edit {
+  flex: 0 0 auto;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mt-route__edit:active { background: rgba(255, 255, 255, 0.18); }
+
+/* ---- Métricas del viaje ---- */
+.mt-trip {
+  display: flex;
+  gap: var(--space-2);
 }
 
 .mt-trip[hidden] { display: none; }
 
 .mt-trip__metric {
+  flex: 1 1 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .mt-trip__label {
-  font-size: 10px;
-  letter-spacing: 0.08em;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--color-text-secondary);
+  color: rgba(255, 255, 255, 0.45);
 }
 
 .mt-trip__metric strong {
-  font-size: var(--font-size-md);
-  letter-spacing: -0.01em;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
 }
 
-/* ---- Servicios ---- */
+/* ---- Vehículos ---- */
 .mt-services {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 .mt-service {
-  width: 100%;
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: 12px;
-  border-radius: var(--radius-md);
-  border: 1.5px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-family: inherit;
+  width: 100%;
+  padding: 13px var(--space-3);
+  border-radius: 17px;
+  border: 1.5px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
   text-align: left;
   cursor: pointer;
-  transition: border-color 200ms ease, background 200ms ease, transform 200ms ease;
+  transition: border-color 200ms ease, background 200ms ease, transform 150ms var(--ease-out);
 }
 
 .mt-service:active { transform: scale(0.985); }
 
 .mt-service.is-active {
-  border-color: var(--fv-accent);
-  background: linear-gradient(140deg, var(--fv-soft) 0%, var(--color-surface) 72%);
-  box-shadow: 0 0 0 1px var(--fv-accent) inset;
+  border-color: color-mix(in srgb, var(--fv-accent) 70%, transparent);
+  background: color-mix(in srgb, var(--fv-accent) 13%, transparent);
 }
 
 .mt-service__icon {
   display: grid;
   place-items: center;
+  flex: 0 0 auto;
   width: 44px;
   height: 44px;
-  flex: 0 0 auto;
   border-radius: 13px;
-  background: var(--color-surface-muted);
-  color: var(--color-text-secondary);
-  transition: background 200ms ease, color 200ms ease;
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
 }
-
-.mt-service__icon svg { width: 24px; height: 24px; }
 
 .mt-service.is-active .mt-service__icon {
-  background: var(--fv-soft);
+  background: color-mix(in srgb, var(--fv-accent) 20%, transparent);
   color: var(--fv-accent);
 }
+
+.mt-service__icon svg { width: 26px; height: 26px; }
 
 .mt-service__body {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  flex: 1 1 auto;
+  gap: 1px;
   min-width: 0;
+  flex: 1 1 auto;
 }
 
 .mt-service__name {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
+  font-size: 15px;
+  font-weight: 700;
   letter-spacing: -0.01em;
 }
 
-.mt-service__tag {
-  padding: 2px 7px;
-  border-radius: var(--radius-pill);
-  font-size: 9.5px;
-  font-style: normal;
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-text-inverse);
-  background: var(--fv-accent);
-}
-
 .mt-service__desc {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
-}
-
-.mt-service__eta {
-  font-size: 11px;
-  color: var(--fv-accent);
-  font-weight: var(--font-weight-medium);
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.48);
 }
 
 .mt-service__price {
   flex: 0 0 auto;
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-bold);
+  font-size: 16px;
+  font-weight: 800;
   letter-spacing: -0.02em;
 }
 
-/* ---- Forma de pago ---- */
-.mt-pay {
+/* ---- Pago ---- */
+.mt-pays {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-}
-
-.mt-pay__label {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--color-text-secondary);
-}
-
-/* Botón visible: fondo con acento y borde marcado para que no se pierda
-   sobre el tema oscuro. Se usa `.mt-pay .mt-pay__select` (especificidad
-   0,2,0) porque `styles/base.css` resetea `background` y `border` de todo
-   `button` con un shorthand. */
-.mt-pay .mt-pay__select {
-  display: flex;
-  align-items: center;
   gap: var(--space-2);
-  width: 100%;
-  padding: 13px var(--space-3);
-  border-radius: var(--radius-md);
-  border: 2px solid #f5a524;
-  background: #1c2431 linear-gradient(
-    rgba(245, 165, 36, 0.22),
-    rgba(245, 165, 36, 0.22)
-  );
-  color: var(--color-text);
-  font-family: inherit;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  text-align: left;
-  cursor: pointer;
-  -webkit-appearance: none;
-  appearance: none;
-  box-sizing: border-box;
-  transition: border-color 0.18s ease, transform 0.12s ease;
 }
 
-.mt-pay__select:active { transform: scale(0.985); }
-
-.mt-pay__select:focus-visible {
-  outline: 2px solid #f5a524;
-  outline-offset: 2px;
-}
-
-/* Ya elegido: borde y fondo con el acento de la categoría */
-.mt-pay.mt-pay--chosen .mt-pay__select {
-  border-color: var(--fv-accent);
-  background: #1c2431 linear-gradient(
-    var(--fv-soft),
-    var(--fv-soft)
-  );
-}
-
-.mt-pay--pending .mt-pay__value { color: #f5a524; }
-
-.mt-pay__icon {
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 7px;
-  color: var(--color-text-inverse);
-  background: #f5a524;
-}
-
-.mt-pay--chosen .mt-pay__icon { background: var(--fv-accent); }
-
-.mt-pay__icon svg { width: 14px; height: 14px; }
-
-.mt-pay__value {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mt-pay__change {
-  flex: 0 0 auto;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-inverse);
-  background: var(--fv-accent);
-}
-
-.mt-pay--pending .mt-pay__change { background: #f5a524; }
-
-/* ---- Opciones (efectivo / tarjeta) ---- */
-.mt-pay__options {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-border);
-  background: var(--color-surface-muted);
-}
-
-.mt-pay__options[hidden] { display: none; }
-
-.mt-pay__question {
-  margin: 0 0 2px;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-}
-
-.mt-pay .mt-pay__option {
+.mt-pay {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   width: 100%;
-  padding: 12px var(--space-3);
-  border-radius: var(--radius-md);
-  border: 1.5px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-family: inherit;
+  padding: 15px var(--space-3);
+  border-radius: 17px;
+  border: 1.5px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
   text-align: left;
   cursor: pointer;
-  -webkit-appearance: none;
-  appearance: none;
-  box-sizing: border-box;
-  transition: border-color 0.18s ease, background-color 0.18s ease;
+  transition: border-color 200ms ease, background 200ms ease, transform 150ms var(--ease-out);
 }
 
-.mt-pay__option:active { background: var(--fv-soft); }
+.mt-pay:active { transform: scale(0.985); }
 
-.mt-pay .mt-pay__option[aria-pressed="true"] {
-  border-color: var(--fv-accent);
-  background: #202a38;
-  box-shadow: inset 0 0 0 1px var(--fv-accent);
+.mt-pay.is-active {
+  border-color: color-mix(in srgb, var(--fv-accent) 70%, transparent);
+  background: color-mix(in srgb, var(--fv-accent) 13%, transparent);
 }
 
-.mt-pay__option-icon {
-  flex: 0 0 auto;
+.mt-pay__icon {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  color: var(--fv-accent);
-  background: var(--fv-soft);
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.8);
 }
 
-.mt-pay__option-icon svg { width: 19px; height: 19px; }
+.mt-pay.is-active .mt-pay__icon {
+  background: color-mix(in srgb, var(--fv-accent) 20%, transparent);
+  color: var(--fv-accent);
+}
 
-.mt-pay__option-body {
+.mt-pay__icon svg { width: 21px; height: 21px; }
+
+.mt-pay__body {
   display: flex;
   flex-direction: column;
   gap: 1px;
@@ -974,122 +633,253 @@
   min-width: 0;
 }
 
-.mt-pay__option-name {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
+.mt-pay__name {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
-.mt-pay__option-desc {
-  font-size: 11px;
-  color: var(--color-text-secondary);
+.mt-pay__desc {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.48);
 }
 
 .mt-pay__tick {
-  flex: 0 0 auto;
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
-  color: var(--color-text-inverse);
-  opacity: 0;
-  transition: opacity 0.15s ease;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  color: transparent;
+  transition: background 200ms ease, border-color 200ms ease, color 200ms ease;
 }
 
-.mt-pay__tick svg { width: 16px; height: 16px; }
+.mt-pay__tick svg { width: 13px; height: 13px; }
 
-.mt-pay__option[aria-pressed="true"] .mt-pay__tick {
-  opacity: 1;
-  color: var(--fv-accent);
+.mt-pay.is-active .mt-pay__tick {
+  background: var(--fv-accent);
+  border-color: var(--fv-accent);
+  color: #08110d;
+}
+/* ---- Confirmación -------------------------------------------------------
+   La cuenta atrás no es decorativa: es el plazo real que tiene el cliente
+   para aceptar. Círculo + número, legible de un vistazo. */
+.mt-count {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 76px;
+  height: 76px;
+  margin-bottom: var(--space-1);
+}
+
+.mt-count__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.mt-count__track,
+.mt-count__bar {
+  fill: none;
+  stroke-width: 3.5;
+}
+
+.mt-count__track { stroke: rgba(255, 255, 255, 0.1); }
+
+.mt-count__bar {
+  stroke: var(--fv-accent);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 950ms linear;
+}
+
+.mt-count__num {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.mt-summary {
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.62);
 }
 
 /* ---- Botón principal ---- */
 .mt-cta {
-  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
+  justify-content: center;
+  gap: 10px;
   width: 100%;
-  padding: 16px var(--space-4);
+  min-height: 56px;
+  padding: 0 var(--space-4);
   border: 0;
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  font-family: inherit;
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: -0.01em;
-  color: var(--color-text-inverse);
+  border-radius: 18px;
   background: var(--fv-accent);
+  color: #06110c;
+  font-size: 16.5px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
   cursor: pointer;
-  box-shadow: 0 14px 30px -16px var(--fv-accent);
-  transition: transform 180ms ease, box-shadow 180ms ease, background 240ms ease;
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--fv-accent) 34%, transparent);
+  transition: transform 150ms var(--ease-out), box-shadow 200ms ease, opacity 200ms ease;
 }
 
-.mt-cta:active { transform: scale(0.98); }
-
-.mt-cta::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
-  transform: translateX(-120%);
-  animation: mt-cta-shine 3.6s ease-in-out infinite;
+.mt-cta:active {
+  transform: scale(0.975);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--fv-accent) 30%, transparent);
 }
-
-@keyframes mt-cta-shine {
-  0%, 62% { transform: translateX(-120%); }
-  88%, 100% { transform: translateX(120%); }
-}
-
-.mt-cta > span { position: relative; z-index: 1; }
 
 .mt-cta__price {
-  font-weight: var(--font-weight-bold);
-  letter-spacing: -0.02em;
+  padding-left: 10px;
+  border-left: 1.5px solid rgba(6, 17, 12, 0.22);
+  font-variant-numeric: tabular-nums;
 }
 
-.mt-cta.is-loading { pointer-events: none; }
+/* Mientras busca, el botón pierde el brillo y no invita a volver a pulsarlo. */
+.mt-cta.is-loading {
+  opacity: 0.75;
+  pointer-events: none;
+}
 
 .mt-cta.is-loading::after {
-  animation: mt-cta-sweep 900ms linear infinite;
+  content: "";
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid rgba(6, 17, 12, 0.25);
+  border-top-color: #06110c;
+  animation: mt-spin 700ms linear infinite;
 }
 
-@keyframes mt-cta-sweep {
-  from { transform: translateX(-120%); }
-  to { transform: translateX(120%); }
+/* ---- Botón de salida ----------------------------------------------------
+   Cancelar siempre visible, siempre alcanzable, y visualmente secundario:
+   no compite con el botón de pedir, pero nunca está escondido. */
+.mt-ghost {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 var(--space-4);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: background 180ms ease, transform 150ms var(--ease-out);
 }
 
-.mt-cta.is-done {
-  background: #4fe08c;
-  box-shadow: 0 14px 30px -16px #4fe08c;
+.mt-ghost:active {
+  transform: scale(0.985);
+  background: rgba(255, 255, 255, 0.13);
 }
 
-/* ---- Nota final ---- */
+.mt-ghost--danger {
+  border-color: rgba(255, 92, 92, 0.32);
+  background: rgba(255, 92, 92, 0.1);
+  color: #ff8e8e;
+}
+
+.mt-ghost--danger:active { background: rgba(255, 92, 92, 0.2); }
+
+/* ---- Buscando conductor ---- */
+.mt-riding {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0 var(--space-1);
+}
+
+.mt-riding__pulse {
+  position: relative;
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--fv-accent);
+}
+
+.mt-riding__pulse::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--fv-accent) 55%, transparent);
+  animation: mt-pulse 1.7s ease-out infinite;
+}
+
+@keyframes mt-pulse {
+  0% { transform: scale(0.6); opacity: 1; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+
+.mt-ride-sub {
+  margin-top: 3px;
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* ---- Pie ---- */
 .mt-note {
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 0 var(--space-1);
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding-top: 2px;
   font-size: 11.5px;
-  line-height: 1.5;
-  color: var(--color-text-secondary);
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.35);
 }
 
 .mt-note__pulse {
-  flex: 0 0 auto;
-  width: 6px;
-  height: 6px;
-  margin-top: 5px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: var(--fv-accent);
-  animation: mt-blink 2s ease-in-out infinite;
+  animation: mt-blink 2.4s ease-in-out infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .mt-map__pin::after,
-  .mt-map__eta-dot,
-  .mt-cta::after,
-  .mt-note__pulse {
-    animation: none;
+@keyframes mt-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* ---- Responsive ---------------------------------------------------------
+   En pantallas anchas la hoja se vuelve una tarjeta flotante a la
+   izquierda; el mapa respira completo y nada se estira de borde a borde. */
+@media (min-width: 760px) {
+  .mt-sheet {
+    inset: auto auto calc(var(--space-5) + env(safe-area-inset-bottom)) var(--space-5);
+    width: min(420px, 44vw);
+    max-height: min(78vh, 720px);
+    border-radius: 26px;
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+    animation-name: mt-card-in;
   }
+
+  .mt-sheet__grab { display: none; }
+
+  @keyframes mt-card-in {
+    from { opacity: 0; transform: translateY(16px) scale(0.985); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+/* Quien pide movimiento reducido no debería ver pulsos ni desplazamientos. */
+@media (prefers-reduced-motion: reduce) {
+  .mt-sheet,
+  .mt-step { animation: none; }
+
+  .mt-riding__pulse::after,
+  .mt-note__pulse { animation: none; }
 }

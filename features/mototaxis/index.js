@@ -180,7 +180,7 @@ export default {
 
   render({ category }) {
     const html = `
-      <div class="fv-body mt-body mt-app">
+      <div class="fv-body mt-body mt-app" data-step="destino">
         <section class="mt-map" aria-label="Mapa de la zona">
           <div class="mt-map__canvas" id="mt-map-canvas" role="application"
                aria-label="Mapa interactivo de Cancún"></div>
@@ -198,14 +198,6 @@ export default {
             </button>
           </div>
 
-          <button type="button" class="mt-fab mt-fab--back" data-action="back"
-                  aria-label="Volver al inicio">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M15 18l-6-6 6-6" />
-            </svg>
-          </button>
-
           <button type="button" class="mt-fab mt-fab--locate" data-action="locate"
                   aria-label="Centrar en mi ubicación">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
@@ -217,87 +209,87 @@ export default {
           </button>
         </section>
 
-        <section class="mt-sheet">
+        <section class="mt-sheet" data-sheet aria-live="polite">
           <span class="mt-sheet__grab" aria-hidden="true"></span>
 
-          <h1 class="mt-sheet__title">¿A dónde vamos?</h1>
+          <!-- ══ Paso 1 · ¿A dónde vamos? ══ -->
+          <div class="mt-step" data-step-panel="destino">
+            <h1 class="mt-title">¿A dónde vamos?</h1>
 
-          <div class="mt-search">
-            <span class="mt-search__icon" aria-hidden="true">${pinIcon}</span>
-            <input class="mt-search__input" type="text" inputmode="search"
-                   placeholder="Busca tu destino"
-                   aria-label="Destino" autocomplete="off"
-                   data-search-input />
-            <span class="mt-search__spinner" data-search-spinner hidden aria-hidden="true"></span>
+            <div class="mt-field">
+              <span class="mt-field__icon" aria-hidden="true">${pinIcon}</span>
+              <input class="mt-field__input" type="text" inputmode="search"
+                     placeholder="Busca tu destino"
+                     aria-label="Destino" autocomplete="off"
+                     data-search-input />
+              <span class="mt-field__spinner" data-search-spinner hidden aria-hidden="true"></span>
+            </div>
+
+            <p class="mt-error" data-error hidden></p>
+            <ul class="mt-results" data-results hidden></ul>
+            <ul class="mt-quick" aria-label="Destinos frecuentes" data-quick hidden></ul>
           </div>
 
-          <p class="mt-error" data-error hidden></p>
-
-          <ul class="mt-results" data-results hidden></ul>
-
-          <ul class="mt-quick" aria-label="Destinos frecuentes" data-quick hidden></ul>
-
-          <div class="mt-trip" data-trip hidden>
-            <div class="mt-trip__metric">
-              <span class="mt-trip__label">Distancia</span>
-              <strong data-trip-distance>—</strong>
-            </div>
-            <div class="mt-trip__metric">
-              <span class="mt-trip__label">Tiempo</span>
-              <strong data-trip-duration>—</strong>
-            </div>
-            <div class="mt-trip__metric">
-              <span class="mt-trip__label">Mototaxi</span>
-              <strong data-trip-eta>—</strong>
-            </div>
-          </div>
-
-          <h2 class="mt-sheet__sub">Elige tu mototaxi</h2>
-
-          <ul class="mt-services">
-            ${services
-              .map(
-                (s) => `
-              <li>
-                <button type="button" class="mt-service${s.popular ? " is-active" : ""}"
-                        data-service="${s.id}"
-                        aria-pressed="${s.popular ? "true" : "false"}">
-                  <span class="mt-service__icon" aria-hidden="true">${s.icon}</span>
-                  <span class="mt-service__body">
-                    <span class="mt-service__name">${s.name}${
-                      s.popular ? `<em class="mt-service__tag">Más pedido</em>` : ""
-                    }</span>
-                    <span class="mt-service__desc">${s.desc}</span>
-                    <span class="mt-service__eta">Llega en ${s.eta}</span>
-                  </span>
-                  <span class="mt-service__price">${s.price}</span>
+          <!-- ══ Paso 2 · ¿En qué quieres viajar? ══ -->
+          <div class="mt-step" data-step-panel="vehiculo" hidden>
+            <div class="mt-route">
+              <div class="mt-route__line" aria-hidden="true"></div>
+              <div class="mt-route__from">
+                <span class="mt-route__dot mt-route__dot--from"></span>
+                <span class="mt-route__text" data-route-origin>Tu ubicación</span>
+              </div>
+              <div class="mt-route__to">
+                <span class="mt-route__dot mt-route__dot--to"></span>
+                <span class="mt-route__text" data-route-dest>Destino</span>
+                <button type="button" class="mt-route__edit" data-action="edit-dest">
+                  Cambiar
                 </button>
-              </li>`
-              )
-              .join("")}
-          </ul>
+              </div>
+            </div>
 
-          <div class="mt-pay" data-pay>
-            <span class="mt-pay__label">Forma de pago</span>
-            <button type="button" class="mt-pay__select" data-pay-toggle
-                    aria-haspopup="dialog" aria-expanded="false" data-pay-btn>
-              <span class="mt-pay__icon" data-pay-icon aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                     stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H18a2 2 0 0 1 2 2v1" />
-                  <rect x="3" y="7.5" width="18" height="11.5" rx="2.5" />
-                  <path d="M16.5 13.2h.01" />
-                </svg>
-              </span>
-              <span class="mt-pay__value" data-pay-value>Elige cómo pagar</span>
-              <span class="mt-pay__change">Elegir</span>
-            </button>
+            <h2 class="mt-title">¿En qué quieres viajar?</h2>
 
-            <div class="mt-pay__options" data-pay-options hidden>
-              <p class="mt-pay__question">¿Cómo vas a pagar tu mototaxi?</p>
-              <button type="button" class="mt-pay__option" data-pay-method="efectivo"
+            <div class="mt-trip" data-trip hidden>
+              <div class="mt-trip__metric">
+                <span class="mt-trip__label">Distancia</span>
+                <strong data-trip-distance>—</strong>
+              </div>
+              <div class="mt-trip__metric">
+                <span class="mt-trip__label">Tiempo</span>
+                <strong data-trip-duration>—</strong>
+              </div>
+            </div>
+
+            <ul class="mt-services">
+              ${services
+                .map(
+                  (s) => `
+                <li>
+                  <button type="button" class="mt-service${s.popular ? " is-active" : ""}"
+                          data-service="${s.id}"
+                          aria-pressed="${s.popular ? "true" : "false"}">
+                    <span class="mt-service__icon" aria-hidden="true">${s.icon}</span>
+                    <span class="mt-service__body">
+                      <span class="mt-service__name">${s.name}</span>
+                      <span class="mt-service__desc">${s.desc} · llega en ${s.eta}</span>
+                    </span>
+                    <span class="mt-service__price">${s.price}</span>
+                  </button>
+                </li>`
+                )
+                .join("")}
+            </ul>
+          </div>
+
+
+                    <!-- ══ Paso 3 · ¿Cómo vas a pagar? ══ -->
+          <div class="mt-step" data-step-panel="pago" hidden>
+            <h2 class="mt-title">¿Cómo vas a pagar?</h2>
+
+            <div class="mt-pays">
+              <button type="button" class="mt-pay" data-pay-method="efectivo"
                       aria-pressed="false">
-                <span class="mt-pay__option-icon" aria-hidden="true">
+                <span class="mt-pay__icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
                        stroke-linecap="round" stroke-linejoin="round">
                     <rect x="2" y="6" width="20" height="12" rx="2" />
@@ -305,28 +297,28 @@ export default {
                     <path d="M6 12h.01M18 12h.01" />
                   </svg>
                 </span>
-                <span class="mt-pay__option-body">
-                  <span class="mt-pay__option-name">Efectivo</span>
-                  <span class="mt-pay__option-desc">Pagas al conductor al bajar</span>
+                <span class="mt-pay__body">
+                  <span class="mt-pay__name">Efectivo</span>
+                  <span class="mt-pay__desc">Pagas al conductor al bajar</span>
                 </span>
                 <span class="mt-pay__tick" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
                        stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
                 </span>
               </button>
-              <button type="button" class="mt-pay__option" data-pay-method="tarjeta"
+
+              <button type="button" class="mt-pay" data-pay-method="tarjeta"
                       aria-pressed="false">
-                <span class="mt-pay__option-icon" aria-hidden="true">
+                <span class="mt-pay__icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
                        stroke-linecap="round" stroke-linejoin="round">
                     <rect x="2" y="5" width="20" height="14" rx="2.5" />
-                    <path d="M2 10h20" />
-                    <path d="M6 15h4" />
+                    <path d="M2 10h20M6 15h4" />
                   </svg>
                 </span>
-                <span class="mt-pay__option-body">
-                  <span class="mt-pay__option-name">Tarjeta</span>
-                  <span class="mt-pay__option-desc">Débito o crédito, sin efectivo</span>
+                <span class="mt-pay__body">
+                  <span class="mt-pay__name">Tarjeta</span>
+                  <span class="mt-pay__desc">Débito o crédito, sin efectivo</span>
                 </span>
                 <span class="mt-pay__tick" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
@@ -336,10 +328,44 @@ export default {
             </div>
           </div>
 
-          <button type="button" class="mt-cta" data-action="request">
-            <span>Pedir mototaxi</span>
-            <span class="mt-cta__price" data-price>$35</span>
-          </button>
+          <!-- ══ Paso 4 · Confirmar (5 s, o se cancela solo) ══ -->
+          <div class="mt-step" data-step-panel="confirmar" hidden>
+            <div class="mt-count" aria-hidden="true">
+              <svg class="mt-count__ring" viewBox="0 0 48 48">
+                <circle class="mt-count__track" cx="24" cy="24" r="21" />
+                <circle class="mt-count__bar" cx="24" cy="24" r="21"
+                        data-count-bar pathLength="100" />
+              </svg>
+              <span class="mt-count__num" data-count-num>5</span>
+            </div>
+
+            <h2 class="mt-title">Todo listo</h2>
+            <p class="mt-summary" data-summary></p>
+
+            <button type="button" class="mt-cta" data-action="request">
+              <span data-cta-label>Pedir ahora</span>
+              <span class="mt-cta__price" data-price>$35</span>
+            </button>
+
+            <button type="button" class="mt-ghost" data-action="cancel">
+              Cancelar
+            </button>
+          </div>
+
+          <!-- ══ Buscando conductor ══ -->
+          <div class="mt-step" data-step-panel="buscando" hidden>
+            <div class="mt-riding">
+              <span class="mt-riding__pulse" aria-hidden="true"></span>
+              <div>
+                <h2 class="mt-title" data-ride-title>Buscando tu mototaxi…</h2>
+                <p class="mt-ride-sub" data-ride-sub>Esto toma unos segundos</p>
+              </div>
+            </div>
+
+            <button type="button" class="mt-ghost mt-ghost--danger" data-action="cancel">
+              Cancelar viaje
+            </button>
+          </div>
 
           <p class="mt-note">
             <span class="mt-note__pulse" aria-hidden="true"></span>
@@ -360,11 +386,16 @@ export default {
       const spinner = $("[data-search-spinner]");
       const tripEl = $("[data-trip]");
       const quickEl = $("[data-quick]");
-      const payEl = $("[data-pay]");
-      const payBtn = $("[data-pay-btn]");
-      const payIconEl = $("[data-pay-icon]");
-      const payValueEl = $("[data-pay-value]");
-      const payOptionsEl = $("[data-pay-options]");
+      /* ---- Piezas del flujo por pasos ---- */
+      const appEl = root.querySelector(".mt-app");
+      const stepPanels = Array.from(root.querySelectorAll("[data-step-panel]"));
+      const summaryEl = $("[data-summary]");
+      const routeDestEl = $("[data-route-dest]");
+      const countNumEl = $("[data-count-num]");
+      const countBarEl = $("[data-count-bar]");
+      const rideTitleEl = $("[data-ride-title]");
+      const rideSubEl = $("[data-ride-sub]");
+      const ctaLabelEl = $("[data-cta-label]");
 
       let token = getToken();
       /* En Android el token puede agregarse después de montar la vista
@@ -390,38 +421,40 @@ export default {
       };
 
       /* ---------- Auto-posicionamiento ----------
-       * El scroller de la vista es `.screen` (#app-screen). Cualquier bloque que
-       * crezca (resultados, opciones de pago, viaje) puede quedar fuera de vista.
-       * `reveal()` lo deja visible sin que el usuario tenga que arrastrar.
+       * Cualquier bloque que crezca (resultados, métricas, pasos) puede
+       * quedar fuera de la ventana de la hoja. `reveal()` lo deja visible
+       * sin que el usuario tenga que arrastrar.
        * Se ejecuta tras pintar para medir el layout definitivo. */
-      const scroller = root.closest(".screen") || document.scrollingElement;
 
+      /* La hoja es flotante y tiene su propio scroll: si el bloque pedido
+         queda fuera de su ventana visible, se desplaza la hoja —no la
+         página— para que el paso nuevo entre a la vista. */
       const reveal = (el, { extra = 16 } = {}) => {
-        if (!el || !scroller) return;
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          if (destroyed || !el.isConnected) return;
-          const box = el.getBoundingClientRect();
-          if (!box.height) return;
+        const hoja = root.querySelector("[data-sheet]");
+        if (!el || !hoja) return;
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            if (destroyed || !el.isConnected || !hoja.isConnected) return;
+            const box = el.getBoundingClientRect();
+            if (!box.height) return;
 
-          const viewBox = scroller.getBoundingClientRect();
-          const headerH = parseFloat(
-            getComputedStyle(document.documentElement).getPropertyValue("--header-height")
-          ) || 0;
-          const viewTop = viewBox.top + headerH;
-          const viewBottom = viewBox.bottom;
+            const ventana = hoja.getBoundingClientRect();
+            const visibleArriba = ventana.top;
+            const visibleAbajo = ventana.bottom;
 
-          if (box.top >= viewTop - 1 && box.bottom <= viewBottom - 1) return;
+            if (box.top >= visibleArriba && box.bottom <= visibleAbajo) return;
 
-          const target = box.height > viewBottom - viewTop
-            ? scroller.scrollTop + (box.top - viewTop) - extra
-            : scroller.scrollTop + (box.bottom - viewBottom) + extra;
+            const desplazamiento =
+              box.height > visibleAbajo - visibleArriba
+                ? box.top - visibleArriba - extra
+                : box.bottom - visibleAbajo + extra;
 
-          const max = scroller.scrollHeight - scroller.clientHeight;
-          scroller.scrollTo({
-            top: Math.max(0, Math.min(target, max)),
-            behavior: "smooth",
-          });
-        }));
+            hoja.scrollTo({
+              top: Math.max(0, hoja.scrollTop + desplazamiento),
+              behavior: "smooth",
+            });
+          })
+        );
       };
 
       /* Respaldo visible: el mapa nunca queda negro en silencio */
@@ -1088,9 +1121,10 @@ export default {
       const paintTrip = () => {
         if (!tripEl || !routeData) return;
         tripEl.hidden = false;
-        $("[data-trip-distance]").textContent = formatDistance(routeData.distance);
-        $("[data-trip-duration]").textContent = formatDuration(routeData.duration);
-        $("[data-trip-eta]").textContent = "+3 min";
+        const distanciaEl = $("[data-trip-distance]");
+        const duracionEl = $("[data-trip-duration]");
+        if (distanciaEl) distanciaEl.textContent = formatDistance(routeData.distance);
+        if (duracionEl) duracionEl.textContent = formatDuration(routeData.duration);
         if (priceEl) priceEl.textContent = priceForDistance(routeData.distance);
       };
 
@@ -1184,10 +1218,10 @@ export default {
         if (quickEl) quickEl.hidden = true;
         setError("");
         planTrip();
-        /* Tras elegir destino aparece el bloque de viaje y, debajo, el selector
-           de pago. Se revela el conjunto (viaje + pago + CTA) para que el
-           siguiente paso quede a la vista sin arrastrar manualmente. */
-        reveal(payEl || tripEl, { extra: 12 });
+        /* Al elegir destino se avanza al paso del vehículo: es la pregunta
+           siguiente y no se pregunta nada antes de tiempo. */
+        pintarResumen();
+        irA("vehiculo");
       };
 
       const runSearch = async (query) => {
@@ -1256,6 +1290,11 @@ export default {
             el.classList.toggle("is-active", active);
             el.setAttribute("aria-pressed", active ? "true" : "false");
           });
+          servicioElegido = btn.dataset.service || "moto";
+          pintarResumen();
+          /* Elegir vehículo lleva a la pregunta del pago: el orden es
+             destino → vehículo → pago → confirmar. */
+          irA("pago");
           return;
         }
         const quick = event.target.closest(".mt-quick__item");
@@ -1267,51 +1306,20 @@ export default {
       };
 
       /* ---------- Forma de pago ---------- */
-      const CASH_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-        stroke-linecap="round" stroke-linejoin="round">
-        <rect x="2" y="6" width="20" height="12" rx="2" />
-        <circle cx="12" cy="12" r="2.6" />
-        <path d="M6 12h.01M18 12h.01" />
-      </svg>`;
-      const CARD_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-        stroke-linecap="round" stroke-linejoin="round">
-        <rect x="2" y="5" width="20" height="14" rx="2.5" />
-        <path d="M2 10h20" />
-        <path d="M6 15h4" />
-      </svg>`;
-
-      const setPayOpen = (open) => {
-        if (!payOptionsEl || !payBtn) return;
-        payOptionsEl.hidden = !open;
-        payBtn.setAttribute("aria-expanded", open ? "true" : "false");
-        if (open) {
-          /* Auto-posicionar: el panel crece hacia abajo y puede salir de vista.
-             Se revela el bloque completo para que las dos opciones queden a mano. */
-          reveal(payOptionsEl, { extra: 12 });
-          payOptionsEl.querySelector(".mt-pay__option")?.focus({ preventScroll: true });
-        }
-      };
-
       const setPayMethod = (method) => {
         if (method !== "efectivo" && method !== "tarjeta") return;
         payMethod = method;
-        if (payEl) {
-          payEl.classList.toggle("mt-pay--chosen", true);
-          payEl.classList.toggle("mt-pay--pending", false);
-        }
-        if (payValueEl) {
-          payValueEl.textContent = method === "efectivo" ? "Efectivo" : "Tarjeta";
-        }
-        if (payIconEl) {
-          payIconEl.innerHTML = method === "efectivo" ? CASH_ICON : CARD_ICON;
-        }
-        const change = payEl?.querySelector(".mt-pay__change");
-        if (change) change.textContent = "Cambiar";
-        payOptionsEl?.querySelectorAll("[data-pay-method]").forEach((btn) => {
-          btn.setAttribute("aria-pressed", btn.dataset.payMethod === method ? "true" : "false");
+        root.querySelectorAll("[data-pay-method]").forEach((btn) => {
+          const active = btn.dataset.payMethod === method;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-pressed", active ? "true" : "false");
         });
-        setPayOpen(false);
         setError("");
+        pintarResumen();
+        /* Con el pago elegido queda todo definido: se muestra el resumen
+           con la cuenta atrás de 5 s para confirmar o cancelar. */
+        irA("confirmar");
+        iniciarCuenta();
       };
 
       const onPayClick = (event) => {
@@ -1320,37 +1328,168 @@ export default {
           setPayMethod(option.dataset.payMethod);
           return true;
         }
-        if (event.target.closest("[data-pay-toggle]")) {
-          setPayOpen(Boolean(payOptionsEl?.hidden));
-          return true;
-        }
         return false;
       };
 
-      /* El aviso de "elige cómo pagar" se retira al primer toque en otra parte */
-      const onDocClick = (event) => {
-        if (!payEl || payEl.contains(event.target)) return;
-        setPayOpen(false);
+      let servicioElegido = "moto";
+
+      /* Estado del viaje: se declara aquí arriba porque la cancelación lo
+         consulta antes de que se defina buscarConductorReal(). */
+      let viajeId = null;
+      let viajeAsignado = false;
+      let terminarEspera = () => {};
+
+      /* ---------- Cancelar ----------
+         El cliente siempre puede salir: en la confirmación cancela el pedido
+         antes de que exista, y mientras se busca cancela el viaje de verdad
+         en la base para que el conductor lo deje de ver. */
+      hacerCancelar = () => {
+        const enEspera = paso === "buscando";
+        if (enEspera && viajeId) {
+          traza("[viaje]", "cancelado por el cliente", { viajeId });
+          cancelarViaje(viajeId).then(({ error }) => {
+            if (error) traza("[viaje]", "no se pudo cancelar", { error });
+          });
+          terminarEspera();
+          viajeId = null;
+          viajeAsignado = false;
+        }
+      };
+
+      const onCancel = () => {
+        hacerCancelar();
+        /* Vuelve al paso del vehículo si ya había destino: cancelar el pedido
+           no debería borrar lo que al cliente le costó elegir. */
+        if (destination) {
+          payMethod = null;
+          root.querySelectorAll("[data-pay-method]").forEach((b) => {
+            b.classList.remove("is-active");
+            b.setAttribute("aria-pressed", "false");
+          });
+          if (cta) cta.classList.remove("is-loading", "is-done");
+          if (ctaLabelEl) ctaLabelEl.textContent = "Pedir ahora";
+          setError("");
+          pintarResumen();
+          irA("vehiculo");
+        } else {
+          reiniciar();
+        }
+      };
+
+      /* ---------- Máquina de pasos ----------
+         Cada paso es una tarjeta dentro de la misma hoja. Se oculta y se
+         muestra en vez de navegar: el mapa nunca se recarga y se puede
+         volver atrás sin perder lo elegido.
+
+         Se declaran con `var` porque chooseDestination() —definido más
+         arriba— ya llama a irA(): así se izan y no hay zona muerta. */
+      var paso = "destino";
+      var countdownTimer = null;
+
+      const PASOS = ["destino", "vehiculo", "pago", "confirmar", "buscando"];
+
+      var irA = (nuevo) => {
+        if (!PASOS.includes(nuevo)) return;
+
+        /* Al salir de "confirmar" se frena la cuenta atrás, si no seguiría
+           corriendo y cancelaría un viaje que ya no está en pantalla. */
+        if (paso === "confirmar" && nuevo !== "confirmar") detenerCuenta();
+
+        paso = nuevo;
+        if (appEl) appEl.dataset.step = nuevo;
+        stepPanels.forEach((p) => {
+          p.hidden = p.dataset.stepPanel !== nuevo;
+        });
+
+        /* La hoja cambia de alto en cada paso; se revela para que el título
+           nuevo quede a la vista aunque se viniera desplazado. */
+        reveal(root.querySelector(`[data-step-panel="${nuevo}"]`), { extra: 12 });
+      };
+
+      /* ---------- Cuenta atrás de confirmación ---------- */
+      const SEGUNDOS = 5;
+
+      var detenerCuenta = () => {
+        if (countdownTimer) clearInterval(countdownTimer);
+        countdownTimer = null;
+      };
+
+      var iniciarCuenta = () => {
+        detenerCuenta();
+        let restante = SEGUNDOS;
+
+        const pintar = () => {
+          if (countNumEl) countNumEl.textContent = String(restante);
+          if (countBarEl) {
+            countBarEl.style.strokeDasharray = "100";
+            countBarEl.style.strokeDashoffset = String(100 - (restante / SEGUNDOS) * 100);
+          }
+        };
+        pintar();
+
+        countdownTimer = setInterval(() => {
+          restante -= 1;
+          if (restante <= 0) {
+            detenerCuenta();
+            /* Se venció el tiempo: se cancela solo y vuelve al inicio.
+               Nunca se pide un viaje que el usuario no alcanzó a confirmar. */
+            traza("[viaje]", "confirmación vencida", { paso });
+            reiniciar();
+            return;
+          }
+          pintar();
+        }, 1000);
+      };
+
+      /* Vuelve al primer paso dejando todo limpio. */
+      var reiniciar = () => {
+        detenerCuenta();
+        hacerCancelar();
+        payMethod = null;
+        root.querySelectorAll("[data-pay-method]").forEach((b) => {
+          b.classList.remove("is-active");
+          b.setAttribute("aria-pressed", "false");
+        });
+        if (input) input.value = "";
+        if (resultsEl) resultsEl.hidden = true;
+        destination = null;
+        setError("");
+        irA("destino");
+      };
+
+      /* Se resuelve más abajo; se declara aquí para que reiniciar() pueda
+         llamarla sin depender del orden de definición. */
+      let hacerCancelar = () => {};
+
+      /* ---------- Resumen antes de pedir ---------- */
+      const pintarResumen = () => {
+        const servicio = services.find((s) => s.id === servicioElegido) || services[0];
+        const nombre = destination?.name || "tu destino";
+        const pago = payMethod === "tarjeta" ? "Tarjeta" : "Efectivo";
+        if (summaryEl) {
+          summaryEl.textContent = `${servicio.name} a ${nombre} · pagas con ${pago.toLowerCase()}`;
+        }
+        if (routeDestEl) routeDestEl.textContent = nombre;
       };
 
       const onRequest = () => {
         if (!cta || cta.classList.contains("is-loading")) return;
         if (!destination) {
           setError("Elige primero a dónde quieres ir.");
+          irA("destino");
           input?.focus();
           return;
         }
         /* OBLIGATORIO: sin forma de pago no se pide el mototaxi */
         if (!payMethod) {
           setError("Antes de pedir, elige cómo vas a pagar: efectivo o tarjeta.");
-          payEl?.classList.add("mt-pay--pending");
-          /* Abrir el selector ya dispara el auto-posicionamiento correcto */
-          setPayOpen(true);
+          irA("pago");
           return;
         }
-        const label = cta.querySelector("span");
+        detenerCuenta();
         cta.classList.add("is-loading");
-        label.textContent = "Buscando tu mototaxi…";
+        if (ctaLabelEl) ctaLabelEl.textContent = "Buscando tu mototaxi…";
+        irA("buscando");
 
         /* Primero se intenta pedir el viaje de verdad. Si el pedido no se
            pudo guardar, buscarConductorReal ya mostró el motivo y aquí NO
@@ -1366,10 +1505,8 @@ export default {
 
       /* ---------- Pedido real contra Supabase ---------- */
 
-      let viajeId = null;
       let cerrarEscucha = null;
       let respaldoTimer = null;
-      let viajeAsignado = false; // ya hay conductor: se deja de buscar
 
       async function buscarConductorReal() {
         const { viaje, error } = await crearViaje({
@@ -1412,12 +1549,13 @@ export default {
           codigo: viaje.codigo_abordaje,
         });
 
-        const terminarEspera = () => {
+        const detener = () => {
           if (cerrarEscucha) cerrarEscucha();
           if (respaldoTimer) clearInterval(respaldoTimer);
           cerrarEscucha = null;
           respaldoTimer = null;
         };
+        terminarEspera = detener;
 
         const aplicar = async (fila) => {
           if (!fila || !fila.estado) return;
@@ -1437,7 +1575,7 @@ export default {
             traza("[viaje]", "cancelado", { viajeId });
             terminarEspera();
             cta.classList.remove("is-loading", "is-done");
-            label.textContent = "Pedir mototaxi";
+            if (ctaLabelEl) ctaLabelEl.textContent = "Pedir ahora";
             setError("El viaje se canceló.");
             return;
           }
@@ -1470,7 +1608,7 @@ export default {
           ultimoEstado = fila.estado;
 
           const texto = TEXTOS[fila.estado];
-          if (texto) label.textContent = texto;
+          if (texto && ctaLabelEl) ctaLabelEl.textContent = texto;
 
           if (fila.estado === "completado") {
             terminarEspera();
@@ -1549,7 +1687,7 @@ export default {
             if (destroyed) return;
             cta.classList.remove("is-loading");
             cta.classList.add("is-done");
-            label.textContent = "¡Mototaxi asignado!";
+            if (ctaLabelEl) ctaLabelEl.textContent = "¡Mototaxi asignado!";
             if (priceEl) {
               const km = (rider?.startDistance || 1500) / 1000;
               priceEl_text(km);
@@ -1581,20 +1719,34 @@ export default {
       };
 
       /* ---------- Arranque ---------- */
-      payEl?.classList.add("mt-pay--pending");
       root.addEventListener("click", onClick);
       input?.addEventListener("input", onInput);
       input?.addEventListener("focus", onFocusSearch);
       cta?.addEventListener("click", onRequest);
       locateBtn?.addEventListener("click", onLocate);
-      document.addEventListener("click", onDocClick);
 
-      /* El selector de pago se resuelve en su propio contenedor antes de que
-         el click suba a la raíz. */
-      payEl?.addEventListener("click", onPayClick);
+      /* Pago: tarjetas de un toque dentro de su propio contenedor. */
+      $("[data-step-panel=\"pago\"]")?.addEventListener("click", onPayClick);
+
+      /* Cancelar y cambiar destino se resuelven en la hoja completa, así
+         funcionan tanto en la confirmación como mientras se busca. */
+      root.querySelector("[data-sheet]")?.addEventListener("click", (event) => {
+        if (event.target.closest('[data-action="cancel"]')) {
+          onCancel();
+          return;
+        }
+        if (event.target.closest('[data-action="edit-dest"]')) {
+          irA("destino");
+          input?.focus();
+        }
+      });
 
       root.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && !payOptionsEl?.hidden) setPayOpen(false);
+        /* Escape cancela el pedido: la salida de emergencia siempre responde. */
+        if (event.key === "Escape") {
+          if (paso === "confirmar" || paso === "buscando") onCancel();
+          else if (paso !== "destino") irA("destino");
+        }
 
         /* Enter en el buscador: busca de inmediato, sin esperar el debounce.
            Si ya hay resultados, elige el primero — así "sm 22" + Enter resuelve. */
@@ -1628,8 +1780,7 @@ export default {
         input?.removeEventListener("focus", onFocusSearch);
         cta?.removeEventListener("click", onRequest);
         locateBtn?.removeEventListener("click", onLocate);
-        document.removeEventListener("click", onDocClick);
-        payEl?.removeEventListener("click", onPayClick);
+        detenerCuenta();
         clearRiders();
         markers.forEach((entry) => entry.marker.remove());
         markers = [];
