@@ -28,12 +28,33 @@
 .mt-app {
   position: relative;
   display: block;
-  flex: 1 1 auto;
-  min-height: 0;
+  /* Ocupa exactamente el alto del área de contenido, ni más ni menos.
+     `flex: 1 1 auto` con `min-height` grande hace que el contenedor se
+     estire y se salga por arriba (queda detrás del header). */
+  flex: 0 0 auto;
+  align-self: stretch;
   margin-inline: calc(var(--space-3) * -1);
   padding: 0;
-  /* Alto real del contenedor, sin depender de la ventana */
-  min-height: calc(100dvh - var(--header-height));
+  /* Alto exacto entre el borde superior de la pantalla y el borde inferior:
+     el mapa se extiende también detrás de la barra de navegación. La barra
+     tiene su propio fondo translúcido, así que el mapa se ve a través de
+     ella y la pantalla se siente verdaderamente inmersiva. */
+  height: calc(100dvh - var(--header-height) - var(--safe-top));
+}
+
+/* El shell reserva el alto del header con padding; aquí el mapa tiene que
+   llegar hasta arriba del todo. La clase la pone el JS al montar.
+   Además `.feature-view` trae `margin-top: -header` (para meterse bajo la
+   barra en las demás vistas): con el padding ya en 0 ese margen empujaba
+   todo 68 px hacia arriba y el mapa nacía fuera de pantalla. */
+.screen.mt-fullbleed {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.screen.mt-fullbleed > .feature-view {
+  margin-top: 0;
+  padding: 0;
 }
 
 .mt-map {
@@ -56,31 +77,39 @@
 .mt-map__canvas .maplibregl-ctrl-attrib { display: none; }
 
 /* Velo inferior: sin él, el texto blanco de la hoja se pierde sobre calles
-   claras. Es un degradado, no un bloque: el mapa sigue viéndose. */
+   claras. Es un degradado, no un bloque: el mapa sigue viéndose. Tiene dos
+   capas para que la transición sea larga y suave, sin corte visible. */
 .mt-map::after {
   content: "";
   position: absolute;
   inset: auto 0 0 0;
-  height: 62%;
+  height: 72%;
   pointer-events: none;
-  background: linear-gradient(
-    to top,
-    rgba(6, 8, 12, 0.92) 0%,
-    rgba(6, 8, 12, 0.72) 34%,
-    rgba(6, 8, 12, 0.28) 66%,
-    transparent 100%
-  );
+  z-index: 1;
+  background:
+    linear-gradient(
+      to top,
+      rgba(6, 8, 12, 0.9) 0%,
+      rgba(6, 8, 12, 0.74) 22%,
+      rgba(6, 8, 12, 0.42) 48%,
+      rgba(6, 8, 12, 0.14) 74%,
+      transparent 100%
+    );
 }
 
-/* Velo superior muy leve: da contraste a los botones flotantes. */
+/* Velo superior: da contraste a la barra superior y remata el borde como
+   una barra de estado real. Es corto: no debe comer mapa. */
 .mt-map::before {
   content: "";
   position: absolute;
   inset: 0 0 auto 0;
-  height: 160px;
+  height: 132px;
   pointer-events: none;
   z-index: 1;
-  background: linear-gradient(to bottom, rgba(6, 8, 12, 0.55), transparent);
+  background:
+    linear-gradient(to bottom, rgba(6, 8, 12, 0.58), rgba(6, 8, 12, 0.16) 62%, transparent),
+    /* Viñeta lateral izquierda tenue: profundidad de lente. */
+    linear-gradient(to right, rgba(6, 8, 12, 0.2), transparent 24%);
 }
 
 /* ---- Botones flotantes ---- */
@@ -157,19 +186,34 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  max-height: min(80dvh, 620px);
+  /* 72dvh deja ver una franja generosa del mapa detrás del cristal; antes la
+     hoja lo tapaba casi por completo y se perdía el efecto inmersivo. */
+  max-height: min(72dvh, 560px);
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: var(--space-3) var(--space-4)
-           calc(var(--space-5) + env(safe-area-inset-bottom));
+  padding: var(--space-3) var(--space-5)
+           /* La hoja termina por encima de la barra inferior: el mapa se
+              extiende debajo, pero los botones no deben quedar tapados. */
+           calc(var(--space-5) + 72px + env(safe-area-inset-bottom));
   border-radius: 26px 26px 0 0;
-  background: var(--mt-glass);
-  -webkit-backdrop-filter: blur(30px) saturate(190%);
-  backdrop-filter: blur(30px) saturate(190%);
-  border-top: 1px solid rgba(255, 255, 255, 0.13);
-  box-shadow: 0 -18px 52px rgba(0, 0, 0, 0.5);
-  animation: mt-sheet-up 480ms var(--ease-out) both;
+  /* Cristal real: el color va en una capa aparte y el blur se aplica
+     encima. Un fondo muy opaco mata el efecto y parece un panel gris. */
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.07) 0%,
+      rgba(255, 255, 255, 0.02) 42%,
+      rgba(255, 255, 255, 0.01) 100%
+    ),
+    var(--mt-glass);
+  -webkit-backdrop-filter: blur(34px) saturate(185%) brightness(1.06);
+  backdrop-filter: blur(34px) saturate(185%) brightness(1.06);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 -18px 52px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  animation: mt-sheet-up 520ms var(--ease-out) both;
 }
 
 /* Halo superior tipo Apple: una línea de luz separa el cristal del mapa. */
@@ -198,20 +242,21 @@
 
 /* ---- Pasos --------------------------------------------------------------
    Un paso visible a la vez. Entra con un desplazamiento mínimo: se siente
-   continuo, no como un cambio de pantalla. */
+   continuo, no como un cambio de pantalla. La curva es suave al final para
+   que no "rebote" ni se vea tosco. */
 .mt-step {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   width: 100%;
-  animation: mt-step-in 300ms var(--ease-out) both;
+  animation: mt-step-in 340ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
 /* `hidden` debe ganar al `display: flex` de arriba. */
 .mt-step[hidden] { display: none; }
 
 @keyframes mt-step-in {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(14px) scale(0.99); }
   to { opacity: 1; transform: none; }
 }
 
@@ -221,6 +266,8 @@
   letter-spacing: -0.03em;
   line-height: 1.15;
   color: #fff;
+  /* Sin esto el título arranca con el "¿" pegado al borde del cristal. */
+  padding-left: 2px;
 }
 
 /* ---- Buscador ---- */
@@ -228,7 +275,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: 15px var(--space-4);
+  min-height: 56px;
+  padding: 0 var(--space-4);
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.13);
@@ -253,15 +301,38 @@
 .mt-field__input {
   flex: 1 1 auto;
   min-width: 0;
+  /* Sin esto el texto se recorta arriba: la caja del input hereda un
+     line-height mayor que el alto útil y corta la primera letra (también
+     las mayúsculas acentuadas y las tildes). */
+  padding: 0;
   border: 0;
   background: transparent;
   color: #fff;
+  font-family: inherit;
   font-size: 16px;
+  line-height: 1.4;
   font-weight: 500;
+  /* 16px exactos: por debajo, iOS hace zoom al enfocar. */
+  height: 24px;
   outline: none;
+  appearance: none;
+  -webkit-appearance: none;
 }
 
-.mt-field__input::placeholder { color: rgba(255, 255, 255, 0.42); }
+.mt-field__input::placeholder {
+  color: rgba(255, 255, 255, 0.42);
+  opacity: 1;
+}
+
+/* En iOS el placeholder se recorta distinto: se alinea con el texto real. */
+.mt-field__input::-webkit-input-placeholder {
+  line-height: normal;
+}
+
+.mt-field__input:focus-visible { outline: none; }
+
+/* El campo completo da el foco visual, no solo el borde del input. */
+.mt-field:focus-within .mt-field__icon { color: #fff; }
 
 .mt-field__spinner {
   flex: 0 0 auto;
@@ -673,45 +744,118 @@
 }
 /* ---- Confirmación -------------------------------------------------------
    La cuenta atrás no es decorativa: es el plazo real que tiene el cliente
-   para aceptar. Círculo + número, legible de un vistazo. */
+   para aceptar. Anillo grande tipo reloj, trazo de luz y halo que respira
+   al ritmo del segundo, para que se sienta vivo y no un temporizador. */
 .mt-count {
   position: relative;
   display: grid;
   place-items: center;
   align-self: center;
-  width: 76px;
-  height: 76px;
-  margin-bottom: var(--space-1);
+  /* Tamaño explícito: el anillo es absoluto y depende de esta caja; si el
+     padre no lo fija, el SVG colapsa a la altura de la línea de texto. */
+  width: 132px;
+  height: 132px;
+  flex: 0 0 132px;
+  margin-block: var(--space-1) var(--space-2);
+  isolation: isolate;
+}
+
+/* Halo suave detrás del anillo: da profundidad sobre el cristal. */
+.mt-count::before {
+  content: "";
+  position: absolute;
+  inset: 14%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--fv-accent) 34%, transparent) 0%,
+    transparent 70%
+  );
+  filter: blur(10px);
+  animation: mt-count-breathe 3s ease-in-out infinite;
 }
 
 .mt-count__ring {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  width: 132px;
+  height: 132px;
+  /* Sin tamaño en px el SVG se queda en la altura de la línea (15 px): su
+     `width:100%` es contra una caja que no tiene alto propio. */
   transform: rotate(-90deg);
+  overflow: visible;
 }
 
 .mt-count__track,
 .mt-count__bar {
   fill: none;
-  stroke-width: 3.5;
+  stroke-width: 3;
 }
 
-.mt-count__track { stroke: rgba(255, 255, 255, 0.1); }
+.mt-count__track { stroke: rgba(255, 255, 255, 0.09); }
 
 .mt-count__bar {
   stroke: var(--fv-accent);
   stroke-linecap: round;
-  transition: stroke-dashoffset 950ms linear;
+  /* Sin transición: el JS ya actualiza cada 50 ms. Una transición encima
+     "persigue" el valor y produce ese avance elástico que se veía mal. */
+  transition: none;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--fv-accent) 65%, transparent));
 }
 
 .mt-count__num {
-  font-size: 28px;
+  font-size: 46px;
   font-weight: 800;
-  letter-spacing: -0.04em;
+  line-height: 1;
+  letter-spacing: -0.05em;
   color: #fff;
   font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+}
+
+.mt-count__unit {
+  position: absolute;
+  bottom: 26px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* Últimos segundos: el rojo avisa sin gritar. */
+.mt-count.is-urgent .mt-count__bar {
+  stroke: #ff9f45;
+  filter: drop-shadow(0 0 8px rgba(255, 159, 69, 0.7));
+}
+
+.mt-count.is-urgent .mt-count__num { color: #ffc795; }
+
+.mt-count.is-urgent::before {
+  background: radial-gradient(circle, rgba(255, 159, 69, 0.36) 0%, transparent 70%);
+  animation-duration: 1s;
+}
+
+@keyframes mt-count-breathe {
+  0%, 100% { opacity: 0.55; transform: scale(0.94); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+
+/* En confirmar la hoja se encoge: el protagonista es el reloj y, detrás, el
+   mapa. Así la pantalla respira en vez de ser un panel opaco. */
+.mt-app[data-step="confirmar"] .mt-sheet {
+  max-height: min(58dvh, 460px);
+}
+
+.mt-app[data-step="confirmar"] .mt-step {
+  align-items: stretch;
+  text-align: center;
+}
+
+.mt-app[data-step="confirmar"] .mt-title,
+.mt-app[data-step="confirmar"] .mt-summary {
+  text-align: center;
 }
 
 .mt-summary {
@@ -799,35 +943,90 @@
 
 .mt-ghost--danger:active { background: rgba(255, 92, 92, 0.2); }
 
-/* ---- Buscando conductor ---- */
+/* ---- Buscando conductor ----
+   Onda tipo radar: dos anillos que salen del punto y se disuelven, más una
+   barra indeterminada. Comunica "está trabajando" sin números falsos. */
 .mt-riding {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-2) 0 var(--space-1);
+  /* Aire a la izquierda: el radar crece más allá de su caja y sin esto los
+     anillos chocan con el borde del cristal y parecen recortados. */
+  padding: 6px 0 6px 10px;
 }
 
 .mt-riding__pulse {
   position: relative;
+  display: grid;
+  place-items: center;
   flex: 0 0 auto;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--fv-accent);
+  width: 40px;
+  height: 40px;
 }
 
+/* Los dos anillos salen del centro y crecen hasta desvanecerse. */
+.mt-riding__pulse::before,
 .mt-riding__pulse::after {
   content: "";
   position: absolute;
-  inset: -8px;
+  inset: 0;
   border-radius: 50%;
-  border: 2px solid color-mix(in srgb, var(--fv-accent) 55%, transparent);
-  animation: mt-pulse 1.7s ease-out infinite;
+  border: 2px solid color-mix(in srgb, var(--fv-accent) 70%, transparent);
+  animation: mt-radar 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
 }
 
-@keyframes mt-pulse {
-  0% { transform: scale(0.6); opacity: 1; }
-  100% { transform: scale(1.9); opacity: 0; }
+.mt-riding__pulse::after { animation-delay: 1.2s; }
+
+/* Núcleo: el punto de "aquí estoy", con brillo propio. */
+.mt-riding__core {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--fv-accent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--fv-accent) 80%, transparent);
+  animation: mt-core-beat 1.8s ease-in-out infinite;
+}
+
+@keyframes mt-radar {
+  0% { transform: scale(0.28); opacity: 0; }
+  25% { opacity: 0.9; }
+  100% { transform: scale(1.05); opacity: 0; }
+}
+
+@keyframes mt-core-beat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.16); }
+}
+
+.mt-riding__text { min-width: 0; }
+
+/* Barra indeterminada: un segmento de luz recorre el carril. */
+.mt-riding__bar {
+  position: relative;
+  height: 3px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.mt-riding__bar span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 42%;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--fv-accent) 35%,
+    color-mix(in srgb, var(--fv-accent) 55%, #fff) 60%,
+    transparent
+  );
+  animation: mt-slide 1.7s cubic-bezier(0.5, 0, 0.4, 1) infinite;
+}
+
+@keyframes mt-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(240%); }
 }
 
 .mt-ride-sub {
@@ -836,29 +1035,24 @@
   color: rgba(255, 255, 255, 0.55);
 }
 
-/* ---- Pie ---- */
-.mt-note {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding-top: 2px;
-  font-size: 11.5px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.35);
-}
+/* Quien pide movimiento reducido no debería ver pulsos ni desplazamientos. */
+@media (prefers-reduced-motion: reduce) {
+  .mt-sheet,
+  .mt-step { animation: none; }
 
-.mt-note__pulse {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--fv-accent);
-  animation: mt-blink 2.4s ease-in-out infinite;
-}
+  .mt-riding__pulse::before,
+  .mt-riding__pulse::after,
+  .mt-riding__core,
+  .mt-riding__bar span,
+  .mt-count::before {
+    animation: none;
+  }
 
-@keyframes mt-blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
+  /* Sin animación, el radar deja dos aros quietos visibles: sin esto queda
+     un círculo vacío que parece roto. */
+  .mt-riding__pulse::before { opacity: 0.5; transform: scale(0.7); }
+  .mt-riding__pulse::after { opacity: 0.22; }
+  .mt-riding__bar span { width: 100%; background: var(--fv-accent); }
 }
 
 /* ---- Responsive ---------------------------------------------------------

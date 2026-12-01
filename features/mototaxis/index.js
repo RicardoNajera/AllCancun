@@ -35,6 +35,23 @@ const motoIcon = `
     <path d="M11 12 9 8H6" />
   </svg>`;
 
+const carIcon = `
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 16.5V13l1.8-4.2A2 2 0 0 1 7.6 7.5h8.8a2 2 0 0 1 1.8 1.3L20 13v3.5" />
+    <path d="M4 13h16" />
+    <circle cx="7.5" cy="16.8" r="1.9" />
+    <circle cx="16.5" cy="16.8" r="1.9" />
+  </svg>`;
+
+const boxIcon = `
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9L12 3z" />
+    <path d="M3.5 7.5 12 12l8.5-4.5M12 12v9" />
+    <path d="M7.8 5.3 16.3 9.8" />
+  </svg>`;
+
 const pinIcon = `
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -155,7 +172,7 @@ const riderPinIcon = `
 const services = [
   {
     id: "moto",
-    name: "Moto Taxi",
+    name: "Mototaxi",
     desc: "Casco incluido",
     eta: "3 min",
     price: "$35",
@@ -163,12 +180,20 @@ const services = [
     popular: true,
   },
   {
-    id: "moto-envio",
-    name: "Moto Envío",
+    id: "auto",
+    name: "Auto",
+    desc: "Con aire acondicionado",
+    eta: "6 min",
+    price: "$70",
+    icon: carIcon,
+  },
+  {
+    id: "envio",
+    name: "Envío",
     desc: "Paquetes y mandados",
     eta: "4 min",
     price: "$45",
-    icon: motoIcon,
+    icon: boxIcon,
   },
 ];
 
@@ -328,15 +353,16 @@ export default {
             </div>
           </div>
 
-          <!-- ══ Paso 4 · Confirmar (5 s, o se cancela solo) ══ -->
+          <!-- ══ Paso 4 · Confirmar (15 s, o se cancela solo) ══ -->
           <div class="mt-step" data-step-panel="confirmar" hidden>
             <div class="mt-count" aria-hidden="true">
-              <svg class="mt-count__ring" viewBox="0 0 48 48">
-                <circle class="mt-count__track" cx="24" cy="24" r="21" />
-                <circle class="mt-count__bar" cx="24" cy="24" r="21"
+              <svg class="mt-count__ring" viewBox="0 0 120 120" width="132" height="132">
+                <circle class="mt-count__track" cx="60" cy="60" r="54" />
+                <circle class="mt-count__bar" cx="60" cy="60" r="54"
                         data-count-bar pathLength="100" />
               </svg>
-              <span class="mt-count__num" data-count-num>5</span>
+              <span class="mt-count__num" data-count-num>15</span>
+              <span class="mt-count__unit">seg</span>
             </div>
 
             <h2 class="mt-title">Todo listo</h2>
@@ -355,22 +381,21 @@ export default {
           <!-- ══ Buscando conductor ══ -->
           <div class="mt-step" data-step-panel="buscando" hidden>
             <div class="mt-riding">
-              <span class="mt-riding__pulse" aria-hidden="true"></span>
-              <div>
+              <span class="mt-riding__pulse" aria-hidden="true">
+                <span class="mt-riding__core"></span>
+              </span>
+              <div class="mt-riding__text">
                 <h2 class="mt-title" data-ride-title>Buscando tu mototaxi…</h2>
                 <p class="mt-ride-sub" data-ride-sub>Esto toma unos segundos</p>
               </div>
             </div>
 
+            <div class="mt-riding__bar" aria-hidden="true"><span></span></div>
+
             <button type="button" class="mt-ghost mt-ghost--danger" data-action="cancel">
               Cancelar viaje
             </button>
           </div>
-
-          <p class="mt-note">
-            <span class="mt-note__pulse" aria-hidden="true"></span>
-            ${content.message}
-          </p>
         </section>
       </div>
     `;
@@ -393,9 +418,15 @@ export default {
       const routeDestEl = $("[data-route-dest]");
       const countNumEl = $("[data-count-num]");
       const countBarEl = $("[data-count-bar]");
+      const countEl = root.querySelector(".mt-count");
       const rideTitleEl = $("[data-ride-title]");
       const rideSubEl = $("[data-ride-sub]");
       const ctaLabelEl = $("[data-cta-label]");
+
+      /* El mapa va de borde a borde: se quita el padding que el shell
+         reserva para el header. Se restaura al salir de la vista. */
+      const pantalla = root.closest(".screen");
+      pantalla?.classList.add("mt-fullbleed");
 
       let token = getToken();
       /* En Android el token puede agregarse después de montar la vista
@@ -1424,8 +1455,11 @@ export default {
         reveal(root.querySelector(`[data-step-panel="${nuevo}"]`), { extra: 12 });
       };
 
-      /* ---------- Cuenta atrás de confirmación ---------- */
-      const SEGUNDOS = 5;
+      /* ---------- Cuenta atrás de confirmación ----------
+         15 s para decidir: tiempo de sobra para leer el resumen sin que se
+         quede colgado. El anillo avanza de forma continua (cada 50 ms), no
+         a saltos de un segundo: así se siente fluido y no "trabado". */
+      const SEGUNDOS = 15;
 
       var detenerCuenta = () => {
         if (countdownTimer) clearInterval(countdownTimer);
@@ -1434,35 +1468,41 @@ export default {
 
       var iniciarCuenta = () => {
         detenerCuenta();
-        let restante = SEGUNDOS;
+        const inicio = Date.now();
 
         const pintar = () => {
-          if (countNumEl) countNumEl.textContent = String(restante);
+          const transcurrido = (Date.now() - inicio) / 1000;
+          const restante = Math.max(0, SEGUNDOS - transcurrido);
+
+          if (countNumEl) countNumEl.textContent = String(Math.ceil(restante));
           if (countBarEl) {
             countBarEl.style.strokeDasharray = "100";
-            countBarEl.style.strokeDashoffset = String(100 - (restante / SEGUNDOS) * 100);
+            countBarEl.style.strokeDashoffset = String(
+              Math.min(100, (transcurrido / SEGUNDOS) * 100)
+            );
           }
+          /* Los últimos 3 segundos se avisan con color: el número se vuelve
+             ámbar y el anillo lo sigue. */
+          if (countEl) countEl.classList.toggle("is-urgent", restante <= 3);
         };
         pintar();
 
         countdownTimer = setInterval(() => {
-          restante -= 1;
-          if (restante <= 0) {
+          if (Date.now() - inicio >= SEGUNDOS * 1000) {
             detenerCuenta();
-            /* Se venció el tiempo: se cancela solo y vuelve al inicio.
-               Nunca se pide un viaje que el usuario no alcanzó a confirmar. */
             traza("[viaje]", "confirmación vencida", { paso });
             reiniciar();
             return;
           }
           pintar();
-        }, 1000);
+        }, 50);
       };
 
       /* Vuelve al primer paso dejando todo limpio. */
       var reiniciar = () => {
         detenerCuenta();
         hacerCancelar();
+        countEl?.classList.remove("is-urgent");
         payMethod = null;
         root.querySelectorAll("[data-pay-method]").forEach((b) => {
           b.classList.remove("is-active");
@@ -1796,6 +1836,7 @@ export default {
         locateBtn?.removeEventListener("click", onLocate);
         detenerCuenta();
         clearRiders();
+        pantalla?.classList.remove("mt-fullbleed");
         resizeObserver?.disconnect();
         resizeObserver = null;
         markers.forEach((entry) => entry.marker.remove());
