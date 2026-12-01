@@ -18,31 +18,38 @@
 
 /* ---- Lienzo completo ----------------------------------------------------
    La vista se sale del padding del shell para que el mapa llegue a los
-   cuatro bordes. `position: fixed` lo ancla a la ventana: así ni el header
-   ni el scroll del contenedor lo recortan. */
+   cuatro bordes. Para eso necesita ser su propia "ventana" y que el mapa
+   se ancle a ella.
+
+   OJO: aquí NO se usa `position: fixed`. El shell anima `.feature-view`
+   con un `transform`, y cualquier ancestro con `transform` (o `filter`)
+   convierte a `fixed` en relativo a ese ancestro, no a la pantalla: el
+   mapa se colapsaba a 0 px y solo se veía el fondo negro del shell. */
 .mt-app {
   position: relative;
   display: block;
+  flex: 1 1 auto;
+  min-height: 0;
   margin-inline: calc(var(--space-3) * -1);
   padding: 0;
-  min-height: 100%;
+  /* Alto real del contenedor, sin depender de la ventana */
+  min-height: calc(100dvh - var(--header-height));
 }
 
 .mt-map {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 0;
   overflow: hidden;
   background: #0b0e13;
-  /* Alto real del viewport móvil: con `100%/inset:0` el navegador puede
-     contar la barra de direcciones y recortar el mapa. */
-  height: 100vh;
-  height: 100dvh;
 }
 
 .mt-map__canvas {
   position: absolute;
   inset: 0;
+  /* MapLibre mide este nodo: si queda en 0 el mapa no pinta nada y solo se
+     ve el negro del fondo. El alto está garantizado por `.mt-map`. */
+  min-height: 100%;
 }
 
 .mt-map__canvas .maplibregl-canvas { outline: none; }
@@ -141,15 +148,16 @@
 }
 /* ---- Hoja inferior ------------------------------------------------------
    Flota sobre el mapa. No es un panel que empuja: se lee como una tarjeta
-   de cristal y deja ver el mapa por los lados y por arriba. */
+   de cristal y deja ver el mapa por los lados y por arriba.
+   Se ancla a `.mt-app` (absolute), no a la ventana: ver la nota del mapa. */
 .mt-sheet {
-  position: fixed;
+  position: absolute;
   z-index: 4;
   inset: auto 0 0 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  max-height: 80vh;
+  max-height: min(80dvh, 620px);
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;

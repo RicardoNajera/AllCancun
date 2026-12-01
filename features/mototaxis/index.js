@@ -405,6 +405,7 @@ export default {
         return token;
       };
       let map = null;
+      let resizeObserver = null;
       let markers = [];
       let routeData = null;
       let origin = { ...CANCUN };
@@ -1043,7 +1044,17 @@ export default {
             if (event?.error) console.warn("[mt-map]", event.error?.message || event.error);
           });
 
-          // El canvas a veces nace con tamaño 0 si el contenedor aún no se mide
+          /* El canvas nace con el tamaño que tenga el contenedor en ese
+             instante. Si el shell aún no ha terminado de medir (fuente,
+             barra del navegador, transición de entrada), queda corto o en
+             cero. Un ResizeObserver lo mantiene sincronizado sin adivinar
+             con temporizadores. */
+          const contenedorMapa = map.getContainer();
+          if (window.ResizeObserver && contenedorMapa) {
+            const observar = () => map?.resize();
+            resizeObserver = new ResizeObserver(observar);
+            resizeObserver.observe(contenedorMapa);
+          }
           setTimeout(() => map?.resize(), 260);
           setTimeout(() => map?.resize(), 900);
           setTimeout(() => {
@@ -1331,13 +1342,20 @@ export default {
         return false;
       };
 
+      /* Estado del viaje y de la selección. Se declara todo aquí arriba
+         porque los handlers se registran más abajo pero pueden dispararse
+         (o leerse) antes de que el archivo termine de evaluarse. Declarar
+         con `let` y usar antes de la línea de declaración lanza TDZ y
+         rompe el montaje completo de la vista. */
       let servicioElegido = "moto";
-
-      /* Estado del viaje: se declara aquí arriba porque la cancelación lo
-         consulta antes de que se defina buscarConductorReal(). */
       let viajeId = null;
       let viajeAsignado = false;
       let terminarEspera = () => {};
+      /* Se declara junto al resto del estado porque `onCancel` la usa antes
+         de que aparezca su definición más abajo. Un `let` sin inicializar
+         en ese punto lanzaba "Cannot access before initialization" y roto
+         el montaje completo de la vista. */
+      let hacerCancelar = () => {};
 
       /* ---------- Cancelar ----------
          El cliente siempre puede salir: en la confirmación cancela el pedido
@@ -1456,10 +1474,6 @@ export default {
         setError("");
         irA("destino");
       };
-
-      /* Se resuelve más abajo; se declara aquí para que reiniciar() pueda
-         llamarla sin depender del orden de definición. */
-      let hacerCancelar = () => {};
 
       /* ---------- Resumen antes de pedir ---------- */
       const pintarResumen = () => {
@@ -1782,6 +1796,8 @@ export default {
         locateBtn?.removeEventListener("click", onLocate);
         detenerCuenta();
         clearRiders();
+        resizeObserver?.disconnect();
+        resizeObserver = null;
         markers.forEach((entry) => entry.marker.remove());
         markers = [];
         map?.remove();
