@@ -112,38 +112,300 @@
     linear-gradient(to right, rgba(6, 8, 12, 0.2), transparent 24%);
 }
 
-/* ---- Botones flotantes ---- */
-.mt-fab {
-  position: absolute;
-  z-index: 3;
+/* ---- Pon tu precio ------------------------------------------------------
+   El paso que decide cuánto cuesta el viaje. Es una tarjeta con borde
+   propio: se separa de la lista de vehículos para que se lea como una
+   decisión aparte y no como una opción más del mismo grupo.
+
+   Jerarquía visual: primero la cifra (lo que el usuario controla), luego
+   los controles, y el rango como ajuste fino. */
+
+.mt-offer {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--fv-accent) 9%, transparent),
+      transparent 62%
+    ),
+    rgba(255, 255, 255, 0.035);
+  animation: mt-offer-in 420ms var(--ease-out) both;
+}
+
+@keyframes mt-offer-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.mt-offer__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.mt-offer__badge {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(18, 22, 30, 0.62);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  backdrop-filter: blur(18px) saturate(180%);
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  margin-top: 1px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--fv-accent) 22%, transparent);
+  color: var(--fv-accent);
+}
+
+.mt-offer__intro { min-width: 0; }
+
+.mt-offer__title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
   color: #fff;
+}
+
+.mt-offer__hint {
+  margin: 2px 0 0;
+  font-size: var(--font-size-xs);
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.mt-offer__hint strong { color: rgba(255, 255, 255, 0.82); font-weight: 600; }
+
+/* Cifra + botones −/+ en una sola pieza centrada. */
+.mt-offer__stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.mt-offer__step {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-size: 1.32rem;
+  font-weight: 500;
+  line-height: 1;
   cursor: pointer;
-  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  transition: transform 160ms var(--ease-out), background 200ms ease;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 140ms var(--ease-out), background 180ms ease,
+    border-color 180ms ease, opacity 180ms ease;
 }
 
-.mt-fab:active {
+.mt-offer__step:active:not(:disabled) {
   transform: scale(0.9);
-  background: rgba(30, 36, 46, 0.8);
+  background: rgba(255, 255, 255, 0.12);
 }
 
-.mt-fab svg { width: 21px; height: 21px; }
+.mt-offer__step:disabled { opacity: 0.3; cursor: default; }
 
-.mt-fab--locate {
-  top: calc(var(--header-height) + var(--space-2));
-  right: var(--space-3);
+.mt-offer__amount {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 1px;
+  flex: 1 1 auto;
+  min-width: 0;
+  /* La cifra es el protagonista: ancho fijo de dígitos para que el número
+     no baile al cambiar (20 → 200) ni mueva los botones de sitio. */
+  font-variant-numeric: tabular-nums;
 }
 
-.mt-fab--back { display: none; }
+.mt-offer__sign {
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.5);
+  transform: translateY(-0.1em);
+}
+
+.mt-offer__value {
+  font-size: 2.35rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: #fff;
+  transition: color 200ms ease;
+}
+
+/* Al superar el sugerido se tiñe del acento: refuerza "estás ofreciendo más". */
+.mt-offer.is-boosted .mt-offer__value { color: var(--fv-accent); }
+
+.mt-offer__cur {
+  margin-left: 4px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* Rango: pista fina con relleno del acento vía --mt-offer-fill. */
+.mt-offer__range {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 26px;
+  margin: var(--space-2) 0 0;
+  background: transparent;
+  cursor: pointer;
+  --mt-offer-fill: 8%;
+}
+
+.mt-offer__range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--fv-accent) 0 var(--mt-offer-fill),
+    rgba(255, 255, 255, 0.12) var(--mt-offer-fill) 100%
+  );
+}
+
+.mt-offer__range::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.mt-offer__range::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--fv-accent);
+}
+
+.mt-offer__range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--fv-accent);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  transition: transform 140ms var(--ease-out);
+}
+
+.mt-offer__range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--fv-accent);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+.mt-offer__range:active::-webkit-slider-thumb { transform: scale(1.12); }
+
+.mt-offer__chips {
+  display: flex;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.mt-chip {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 7px 4px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.045);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease,
+    transform 140ms var(--ease-out);
+}
+
+.mt-chip:active { transform: scale(0.95); }
+
+.mt-chip[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--fv-accent) 65%, transparent);
+  background: color-mix(in srgb, var(--fv-accent) 18%, transparent);
+  color: #fff;
+}
+
+.mt-offer__status {
+  margin: var(--space-2) 0 0;
+  min-height: 15px;
+  font-size: var(--font-size-xs);
+  line-height: 1.3;
+  color: color-mix(in srgb, var(--fv-accent) 85%, #fff);
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.mt-offer__status.is-on { opacity: 1; }
+
+/* ---- Aviso de cancelación -----------------------------------------------
+   Aparece en la hoja cuando el viaje dejó de existir (conductor o panel).
+   Antes, la pantalla se quedaba en "buscando" para siempre: el pasajero
+   esperaba un viaje que ya nadie iba a tomar. */
+
+.mt-alert {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border-radius: 15px;
+  border: 1px solid rgba(255, 120, 120, 0.26);
+  background: rgba(255, 90, 90, 0.09);
+  animation: mt-alert-in 380ms var(--ease-out) both;
+}
+
+.mt-alert[hidden] { display: none; }
+
+@keyframes mt-alert-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+
+.mt-alert__icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  color: #ff8a8a;
+}
+
+.mt-alert__body { min-width: 0; }
+
+.mt-alert__title {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 650;
+  color: #ffd2d2;
+}
+
+.mt-alert__text {
+  margin: 2px 0 0;
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+/* Estado cancelado: el radar deja de latir y pierde el color de "vivo". */
+.mt-is-cancelled .mt-riding__core { background: rgba(255, 138, 138, 0.9); }
+.mt-is-cancelled .mt-riding__pulse::before,
+.mt-is-cancelled .mt-riding__pulse::after { animation: none; opacity: 0.18; }
+.mt-is-cancelled .mt-riding__bar { display: none; }
 
 /* ---- Mapa sin conexión ---- */
 .mt-map__fallback {

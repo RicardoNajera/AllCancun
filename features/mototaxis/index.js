@@ -222,16 +222,6 @@ export default {
               Reintentar
             </button>
           </div>
-
-          <button type="button" class="mt-fab mt-fab--locate" data-action="locate"
-                  aria-label="Centrar en mi ubicación">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
-                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="3" />
-              <path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21" />
-              <circle cx="12" cy="12" r="7.6" />
-            </svg>
-          </button>
         </section>
 
         <section class="mt-sheet" data-sheet aria-live="polite">
@@ -304,6 +294,53 @@ export default {
                 )
                 .join("")}
             </ul>
+
+            <!-- ══ Pon tu precio ══
+                 La oferta es opcional. Se manda como "ofrecido_centavos"
+                 y el conductor la ve antes de aceptar: así decide si le
+                 conviene. Sin oferta, se usa la tarifa sugerida. -->
+            <section class="mt-offer" data-offer aria-labelledby="mt-offer-title">
+              <div class="mt-offer__head">
+                <span class="mt-offer__badge" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none"
+                       stroke="currentColor" stroke-width="1.9"
+                       stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z" />
+                  </svg>
+                </span>
+                <div class="mt-offer__intro">
+                  <h3 class="mt-offer__title" id="mt-offer-title">Pon tu precio</h3>
+                  <p class="mt-offer__hint" data-offer-hint>
+                    Sugerido: <strong data-offer-suggested>$35</strong>. Ofrece más y te recogen antes.
+                  </p>
+                </div>
+              </div>
+
+              <div class="mt-offer__stepper">
+                <button type="button" class="mt-offer__step" data-offer-down
+                        aria-label="Bajar el precio" disabled>−</button>
+                <div class="mt-offer__amount">
+                  <span class="mt-offer__sign" aria-hidden="true">$</span>
+                  <span class="mt-offer__value" data-offer-value>35</span>
+                  <span class="mt-offer__cur">MXN</span>
+                </div>
+                <button type="button" class="mt-offer__step" data-offer-up
+                        aria-label="Subir el precio">+</button>
+              </div>
+
+              <input class="mt-offer__range" type="range" min="20" max="200" step="5"
+                     value="35" data-offer-range aria-label="Precio ofrecido en pesos" />
+
+              <div class="mt-offer__chips" role="group" aria-label="Precios rápidos">
+                <button type="button" class="mt-chip" data-offer-chip="sugerido"
+                        aria-pressed="true">Sugerido</button>
+                <button type="button" class="mt-chip" data-offer-chip="5">+$5</button>
+                <button type="button" class="mt-chip" data-offer-chip="10">+$10</button>
+                <button type="button" class="mt-chip" data-offer-chip="20">+$20</button>
+              </div>
+
+              <p class="mt-offer__status" data-offer-status aria-live="polite"></p>
+            </section>
           </div>
 
 
@@ -392,8 +429,28 @@ export default {
 
             <div class="mt-riding__bar" aria-hidden="true"><span></span></div>
 
+            <!-- Aviso de cancelación: lo pinta el JS cuando el viaje se
+                 cancela por el otro lado (conductor o panel). -->
+            <div class="mt-alert" data-cancel-alert hidden>
+              <span class="mt-alert__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none"
+                     stroke="currentColor" stroke-width="1.9"
+                     stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7.6v5.2M12 16.4h.01" />
+                </svg>
+              </span>
+              <div class="mt-alert__body">
+                <strong class="mt-alert__title" data-cancel-title>Viaje cancelado</strong>
+                <p class="mt-alert__text" data-cancel-text></p>
+              </div>
+            </div>
+
             <button type="button" class="mt-ghost mt-ghost--danger" data-action="cancel">
               Cancelar viaje
+            </button>
+            <button type="button" class="mt-ghost" data-action="retry" hidden>
+              Pedir otro viaje
             </button>
           </div>
         </section>
@@ -404,6 +461,7 @@ export default {
       const $ = (sel) => root.querySelector(sel);
 
       const priceEl = $("[data-price]");
+      const offerEl = $("[data-offer]");
       const input = $("[data-search-input]");
       const cta = $(".mt-cta");
       const resultsEl = $("[data-results]");
@@ -1168,6 +1226,9 @@ export default {
         if (distanciaEl) distanciaEl.textContent = formatDistance(routeData.distance);
         if (duracionEl) duracionEl.textContent = formatDuration(routeData.duration);
         if (priceEl) priceEl.textContent = priceForDistance(routeData.distance);
+        /* La tarifa sugerida manda sobre "Pon tu precio": al cambiar el
+           destino, la oferta vuelve al sugerido de la ruta nueva. */
+        sincronizarOferta(precioDeRuta(routeData.distance));
       };
 
       const planTrip = async () => {
@@ -1526,6 +1587,133 @@ export default {
         if (routeDestEl) routeDestEl.textContent = nombre;
       };
 
+      /* ---------- Pon tu precio ----------
+         Lógica: la tarifa sugerida la calcula la ruta (`precioDeRuta`).
+         El usuario puede ofrecer MÁS para que lo recojan antes (lo que en
+         la calle funciona de verdad), pero nunca por debajo del sugerido:
+         por debajo la oferta no le conviene a nadie y el conductor la
+         ignora, así que solo genera viajes que nadie toma.
+
+         `ofertaPesos` manda sobre el precio guardado. Sin tocar nada,
+         ofertaPesos === sugerido → se envía el viaje a tarifa normal. */
+
+      const PASO_OFERTA = 5;
+      let ofertaPesos = 0;     // 0 = todavía no se calculó (sin ruta)
+      let sugeridoPesos = 0;
+
+      const offerValueEl = $("[data-offer-value]");
+      const offerRangeEl = $("[data-offer-range]");
+      const offerSuggestedEl = $("[data-offer-suggested]");
+      const offerStatusEl = $("[data-offer-status]");
+      const offerDownEl = $("[data-offer-down]");
+      const offerUpEl = $("[data-offer-up]");
+
+      /* Traduce la oferta en una frase corta que se entienda de un vistazo. */
+      function textoOferta() {
+        if (!sugeridoPesos || !ofertaPesos) return "";
+        const extra = ofertaPesos - sugeridoPesos;
+        if (extra <= 0) return "";
+        if (extra >= 30) return "Oferta alta: es lo primero que ven los conductores.";
+        if (extra >= 15) return "Buena oferta: te van a aceptar rápido.";
+        return "Ofreces un poco más que la tarifa sugerida.";
+      }
+
+      function pintarOferta() {
+        if (!offerValueEl) return;
+        offerValueEl.textContent = String(ofertaPesos || 0);
+
+        const activa = sugeridoPesos > 0 && ofertaPesos > sugeridoPesos;
+        offerEl?.classList.toggle("is-boosted", activa);
+
+        if (offerDownEl) offerDownEl.disabled = !sugeridoPesos || ofertaPesos <= sugeridoPesos;
+        if (offerUpEl) offerUpEl.disabled = ofertaPesos >= topeOferta();
+
+        if (offerSuggestedEl) offerSuggestedEl.textContent = `$${sugeridoPesos || 0}`;
+
+        if (offerRangeEl) {
+          const min = sugeridoPesos || 20;
+          const max = topeOferta();
+          offerRangeEl.min = String(min);
+          offerRangeEl.max = String(max);
+          offerRangeEl.value = String(Math.min(Math.max(ofertaPesos, min), max));
+          /* Relleno de la pista: se calcula aquí porque el CSS no puede
+             saber en qué punto del rango va el valor. */
+          const pct = max > min ? ((ofertaPesos - min) / (max - min)) * 100 : 0;
+          offerRangeEl.style.setProperty("--mt-offer-fill", `${pct}%`);
+        }
+
+        /* Chips: el activo es el que coincide exactamente con el extra. */
+        const extra = ofertaPesos - sugeridoPesos;
+        offerEl?.querySelectorAll("[data-offer-chip]").forEach((chip) => {
+          const k = chip.dataset.offerChip;
+          const coincide = k === "sugerido" ? extra === 0 : Number(k) === extra;
+          chip.setAttribute("aria-pressed", coincide ? "true" : "false");
+        });
+
+        if (offerStatusEl) {
+          const txt = textoOferta();
+          offerStatusEl.textContent = txt;
+          offerStatusEl.classList.toggle("is-on", Boolean(txt));
+        }
+
+        /* El precio grande del botón de pedir sigue a la oferta: lo que el
+           usuario ve es exactamente lo que se va a cobrar. */
+        if (priceEl && ofertaPesos) priceEl.textContent = `$${ofertaPesos}`;
+      }
+
+      function topeOferta() {
+        return Math.max((sugeridoPesos || 20) + 100, 100);
+      }
+
+      function fijarOferta(pesos, { anunciar = true } = {}) {
+        if (!sugeridoPesos) return;
+        const min = sugeridoPesos;
+        const max = topeOferta();
+        const limpio = Math.round(Math.min(Math.max(Number(pesos) || min, min), max));
+        const antes = ofertaPesos;
+        ofertaPesos = limpio;
+        pintarOferta();
+        if (anunciar && antes !== limpio) traza("[oferta]", "cambio", { pesos: limpio, extra: limpio - sugeridoPesos });
+      }
+
+      /* Se llama cuando la ruta cambia: el sugerido manda y la oferta se
+         reinicia a la tarifa sugerida (nadie espera conservar un extra de
+         la ruta anterior si cambió el destino). */
+      function sincronizarOferta(pesosSugeridos) {
+        if (!offerEl) return;
+        sugeridoPesos = Math.max(0, Math.round(Number(pesosSugeridos) || 0));
+        ofertaPesos = sugeridoPesos;
+        pintarOferta();
+      }
+
+      /* Sin ruta calculada (sin token, sin red) el sugerido sería 0 y los
+         controles quedarían muertos: el botón "+" no haría nada y se vería
+         roto. Se arranca con la tarifa base de la moto para que el apartado
+         siempre responda desde el primer toque. */
+      sincronizarOferta(35);
+
+      const onOfferClick = (event) => {
+        const chip = event.target.closest?.("[data-offer-chip]");
+        if (chip) {
+          const k = chip.dataset.offerChip;
+          fijarOferta(k === "sugerido" ? sugeridoPesos : sugeridoPesos + Number(k));
+          return;
+        }
+        if (event.target.closest?.("[data-offer-up]")) {
+          fijarOferta((ofertaPesos || sugeridoPesos) + PASO_OFERTA);
+          return;
+        }
+        if (event.target.closest?.("[data-offer-down]")) {
+          fijarOferta((ofertaPesos || sugeridoPesos) - PASO_OFERTA);
+        }
+      };
+
+      const onOfferRange = (event) => {
+        if (!offerRangeEl || event.target !== offerRangeEl) return;
+        /* Sin anuncio: el rango dispara decenas de eventos por segundo. */
+        fijarOferta(Number(offerRangeEl.value), { anunciar: false });
+      };
+
       const onRequest = () => {
         if (!cta || cta.classList.contains("is-loading")) return;
         if (!destination) {
@@ -1569,8 +1757,12 @@ export default {
              {lat,lng}, que aquí viven en .center (igual que fetchRoute). */
           destino: destination?.center || null,
           /* Se calcula con la distancia de la ruta, no leyendo el texto
-             de la UI: ese elemento pasa a mostrar el estado del viaje. */
-          precio: routeData?.distance ? precioDeRuta(routeData.distance) : 0,
+             de la UI: ese elemento pasa a mostrar el estado del viaje.
+             Si el usuario subió la oferta, se manda ESA cifra: es el
+             precio que va a pagar y el que el conductor debe ver. */
+          precio: ofertaPesos || (routeData?.distance ? precioDeRuta(routeData.distance) : 0),
+          ofrecido: ofertaPesos || null,
+          sugerido: routeData?.distance ? precioDeRuta(routeData.distance) : 0,
           notas: null,
         });
 
@@ -1656,6 +1848,57 @@ export default {
 
         let ultimoEstado = null;
 
+        /**
+         * Pinta el aviso de cancelación y deja la pantalla en un estado
+         * cerrado (no "buscando" para siempre).
+         *
+         * `propio` = lo canceló el pasajero desde aquí; entonces no hace
+         * falta explicarle nada, solo confirmar.
+         */
+        function avisarCancelacion(fila, propio) {
+          const alertEl = $("[data-cancel-alert]");
+          const titleEl = $("[data-cancel-title]");
+          const textEl = $("[data-cancel-text]");
+          const retryEl = $("[data-action=\"retry\"]");
+          const cancelEl = $(".mt-ghost--danger");
+
+          root.classList.remove("mt-is-simulating");
+          root.classList.add("mt-is-cancelled");
+
+          if (titleEl) {
+            titleEl.textContent = propio ? "Cancelaste el viaje" : "El viaje se canceló";
+          }
+          if (textEl) {
+            const motivo = String(fila?.cancelado_motivo || "").trim();
+            if (propio) {
+              textEl.textContent = "No se cobró nada. Puedes pedir otro cuando quieras.";
+            } else if (motivo) {
+              textEl.textContent = `Motivo: ${motivo}`;
+            } else {
+              textEl.textContent =
+                "El conductor no pudo tomar el viaje. Puedes intentarlo de nuevo.";
+            }
+          }
+          if (alertEl) alertEl.hidden = false;
+          if (cancelEl) cancelEl.hidden = true;
+          if (retryEl) retryEl.hidden = false;
+
+          if (rideTitleEl) {
+            rideTitleEl.textContent = propio ? "Viaje cancelado" : "No se pudo completar";
+          }
+          if (rideSubEl) {
+            rideSubEl.textContent = propio
+              ? "Sin cargos"
+              : "El conductor liberó el viaje";
+          }
+          traza("[viaje]", "cancelación visible", {
+            viajeId,
+            propio,
+            por: fila?.cancelado_por || null,
+            motivo: fila?.cancelado_motivo || null,
+          });
+        }
+
         async function pintarEstado(fila) {
           if (destroyed || !fila?.estado) return;
           if (fila.estado === ultimoEstado) return;
@@ -1664,6 +1907,18 @@ export default {
           const texto = TEXTOS[fila.estado];
           if (texto && ctaLabelEl) ctaLabelEl.textContent = texto;
 
+          /* Cancelado: puede haberlo cancelado el pasajero (aquí mismo) o
+             el conductor desde su panel. Si el origen no fue este cliente,
+             hay que decirlo: antes la pantalla se quedaba "buscando" para
+             siempre y el pasajero esperaba un viaje que ya no existía. */
+          if (fila.estado === "cancelado") {
+            terminarEspera();
+            cta.classList.remove("is-loading");
+            const propio = fila.cancelado_por === "cliente";
+            avisarCancelacion(fila, propio);
+            return;
+          }
+
           if (fila.estado === "completado") {
             terminarEspera();
             cta.classList.remove("is-loading");
@@ -1671,14 +1926,26 @@ export default {
             return;
           }
 
-          /* El nombre del conductor solo se pinta al asignarse. */
-          if (priceEl && fila.conductor_id) {
+          /* El nombre del conductor solo se pinta al asignarse. Se usa para
+             dos cosas: el subtítulo de la pantalla ("Ana va por ti") y el
+             texto del botón. Es lo primero que el pasajero quiere saber. */
+          if (fila.conductor_id) {
             const { conductor } = await getConductorPublico(fila.conductor_id);
-            const nombre =
-              conductor?.nombre_completo || conductor?.apodo || "Conductor";
-            if (fila.estado === "aceptado") priceEl.textContent = `${nombre} en camino`;
-            else if (fila.estado === "a_bordo") priceEl.textContent = `A bordo con ${nombre}`;
-            else if (fila.estado === "completado") priceEl.textContent = "Viaje terminado";
+            const nombre = String(
+              conductor?.nombre_completo || conductor?.apodo || ""
+            ).trim().split(/\s+/)[0] || "Tu conductor";
+
+            if (rideSubEl) {
+              if (fila.estado === "aceptado") rideSubEl.textContent = `${nombre} aceptó y va en camino`;
+              else if (fila.estado === "en_camino") rideSubEl.textContent = `${nombre} va por ti`;
+              else if (fila.estado === "a_bordo") rideSubEl.textContent = `Vas con ${nombre}`;
+            }
+
+            if (priceEl) {
+              if (fila.estado === "aceptado") priceEl.textContent = `${nombre} en camino`;
+              else if (fila.estado === "a_bordo") priceEl.textContent = `A bordo con ${nombre}`;
+              else if (fila.estado === "completado") priceEl.textContent = "Viaje terminado";
+            }
           }
         }
 
@@ -1755,10 +2022,10 @@ export default {
         if (priceEl) priceEl.textContent = `${Math.max(3, Math.round(km * 2.2) + 2)} min`;
       }
 
-      /* ---------- Botón de mapa: centrar en mi ubicación ---------- */
-      const onLocate = () => detectLocation();
-      const locateBtn = root.querySelector('[data-action="locate"]');
-
+      /* ---------- Ubicación ----------
+         El botón flotante de "centrar en mí" se quitó: estorbaba sobre el
+         mapa y tapaba la esquina. La geolocalización ahora la pide el
+         buscador al enfocarse (y el origen ya se detecta al montar). */
       let askedLocation = false;
       const onFocusSearch = () => {
         if (askedLocation) return;
@@ -1777,7 +2044,8 @@ export default {
       input?.addEventListener("input", onInput);
       input?.addEventListener("focus", onFocusSearch);
       cta?.addEventListener("click", onRequest);
-      locateBtn?.addEventListener("click", onLocate);
+      offerEl?.addEventListener("click", onOfferClick);
+      offerRangeEl?.addEventListener("input", onOfferRange);
 
       /* Pago: tarjetas de un toque dentro de su propio contenedor. */
       $("[data-step-panel=\"pago\"]")?.addEventListener("click", onPayClick);
@@ -1787,6 +2055,19 @@ export default {
       root.querySelector("[data-sheet]")?.addEventListener("click", (event) => {
         if (event.target.closest('[data-action="cancel"]')) {
           onCancel();
+          return;
+        }
+        /* Tras una cancelación, "Pedir otro viaje" rehace la solicitud con
+           el mismo destino y la misma oferta. */
+        if (event.target.closest('[data-action="retry"]')) {
+          root.classList.remove("mt-is-cancelled");
+          const alertEl = $("[data-cancel-alert]");
+          if (alertEl) alertEl.hidden = true;
+          const retryEl = $('[data-action="retry"]');
+          if (retryEl) retryEl.hidden = true;
+          const cancelEl = root.querySelector(".mt-ghost--danger");
+          if (cancelEl) cancelEl.hidden = false;
+          onRequest();
           return;
         }
         if (event.target.closest('[data-action="edit-dest"]')) {
@@ -1833,7 +2114,8 @@ export default {
         input?.removeEventListener("input", onInput);
         input?.removeEventListener("focus", onFocusSearch);
         cta?.removeEventListener("click", onRequest);
-        locateBtn?.removeEventListener("click", onLocate);
+        offerEl?.removeEventListener("click", onOfferClick);
+        offerRangeEl?.removeEventListener("input", onOfferRange);
         detenerCuenta();
         clearRiders();
         pantalla?.classList.remove("mt-fullbleed");

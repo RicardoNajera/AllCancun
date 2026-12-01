@@ -51,6 +51,8 @@ export async function crearViaje({
   origen,
   destino,
   precio,
+  ofrecido = null,
+  sugerido = null,
   notas = null,
   tipo = "mototaxi",
 }) {
@@ -99,6 +101,11 @@ export async function crearViaje({
       destino_lat: destino?.lat ?? null,
       destino_lng: destino?.lng ?? null,
       precio_centavos: Math.round(Number(precio || 0) * 100),
+      /* La oferta se guarda aparte del precio para que el conductor (y el
+         panel) puedan ver de un vistazo cuánto ofreció el pasajero por
+         encima de la tarifa sugerida. */
+      ofrecido_centavos: ofrecido ? Math.round(Number(ofrecido) * 100) : null,
+      tarifa_sugerida_centavos: sugerido ? Math.round(Number(sugerido) * 100) : null,
       moneda: "MXN",
       notas: notas ? String(notas).slice(0, 500) : null,
       codigo_abordaje: codigoAbordaje(),
@@ -188,7 +195,10 @@ export async function leerViaje(viajeId) {
 
   const { data, error } = await supabase
     .from("viajes")
-    .select("id, estado, conductor_id, codigo_abordaje, precio_centavos, aceptado_en")
+    .select(
+      "id, estado, conductor_id, codigo_abordaje, precio_centavos, aceptado_en, " +
+        "cancelado_en, cancelado_por, cancelado_motivo"
+    )
     .eq("id", viajeId)
     .maybeSingle();
 
