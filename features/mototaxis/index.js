@@ -593,6 +593,18 @@ export default {
           el.innerHTML = kawaiiPinIcon;
           el.setAttribute("role", "img");
           el.setAttribute("aria-label", label || "Tu ubicación");
+        } else {
+          /* Sin esto el marcador de destino se creaba vacío: existía en el
+             DOM pero no se veía nada en el mapa, así que al elegir destino
+             no aparecía la ruta completa. */
+          el.innerHTML = `
+            <svg viewBox="0 0 28 36" width="28" height="36" fill="none" aria-hidden="true">
+              <path d="M14 35s12-11.4 12-20A12 12 0 0 0 2 15c0 8.6 12 20 12 20Z"
+                    fill="var(--fv-accent)" stroke="rgba(6,17,12,0.55)" stroke-width="1.6" />
+              <circle cx="14" cy="15" r="4.4" fill="#06110c" opacity="0.55" />
+            </svg>`;
+          el.setAttribute("role", "img");
+          el.setAttribute("aria-label", label || "Destino");
         }
         const marker = new window.maplibregl.Marker({
           element: el,
@@ -1054,6 +1066,41 @@ export default {
         source?.setData(data);
       };
 
+      /* Encuadre de la ruta. El hueco útil no es la pantalla entera: arriba
+         manda el header (68 px) y abajo la hoja, que crece con los
+         resultados. Se mide en vivo para que la ruta entera quede a la vista
+         y no con un extremo debajo de la hoja. */
+      const encuadrarPuntos = (puntos) => {
+        if (!map || !window.maplibregl || !puntos?.length) return;
+        const validos = puntos.filter((p) => p && Number.isFinite(p.lat) && Number.isFinite(p.lng));
+        if (!validos.length) return;
+        const bounds = new window.maplibregl.LngLatBounds(
+          [validos[0].lng, validos[0].lat],
+          [validos[0].lng, validos[0].lat]
+        );
+        validos.forEach((p) => bounds.extend([p.lng, p.lat]));
+        /* El tamaño del mapa lo mantiene sincronizado un ResizeObserver;
+           aquí no se toca para no dejar el lienzo en blanco a medio pintar. */
+        /* El hueco útil NO es la pantalla: arriba está el header y abajo la
+           hoja. Con un padding fijo la ruta se centraba en los 844 px y el
+           destino caía debajo de la hoja. Se mide la hoja en vivo. */
+        const hoja = root.querySelector("[data-sheet]");
+        const arribaHeader = root.querySelector(".app-header")?.getBoundingClientRect().bottom || 68;
+        const abajo = hoja
+          ? Math.round(window.innerHeight - hoja.getBoundingClientRect().top)
+          : Math.round(window.innerHeight * 0.4);
+        map.fitBounds(bounds, {
+          padding: {
+            top: Math.round(arribaHeader) + 16,
+            bottom: Math.max(96, abajo + 16),
+            left: 46,
+            right: 46,
+          },
+          maxZoom: 15.5,
+          duration: 700,
+        });
+      };
+
       const fitRoute = (geometry) => {
         if (!map || !geometry?.coordinates?.length) return;
         const bounds = geometry.coordinates.reduce(
@@ -1061,7 +1108,18 @@ export default {
           new window.maplibregl.LngLatBounds(geometry.coordinates[0], geometry.coordinates[0])
         );
         map.fitBounds(bounds, {
-          padding: { top: 60, bottom: 60, left: 50, right: 50 },
+          /* El encuadre tiene que dejar la ruta entera a la vista, no solo
+             centrada. Arriba manda el header (68 px) y abajo la hoja, que
+             crece cuando aparecen resultados: con 60 fijos la parte baja de
+             la ruta quedaba debajo de la hoja. Se mide en vivo. */
+          padding: (() => {
+            const hoja = root.querySelector("[data-sheet]");
+            const arriba = 68 + 14;
+            const abajo = hoja
+              ? Math.max(70, Math.round(window.innerHeight - hoja.getBoundingClientRect().top + 14))
+              : 200;
+            return { top: arriba, bottom: Math.min(abajo, window.innerHeight * 0.5), left: 46, right: 46 };
+          })(),
           maxZoom: 15.5,
           duration: 700,
         });
@@ -1338,6 +1396,11 @@ export default {
         });
         clearMarkers("destination");
         setMarker("destination", place.center, place.name);
+        /* Con ruta, fitRoute() encuadra el trazado. Sin ruta (falta el
+           token de Mapbox) hay que encuadrar igual los dos puntos; si no,
+           el destino elegido se quedaba fuera de la pantalla y no se veía
+           de dónde a dónde se va. */
+        encuadrarPuntos([origin, place.center]);
         if (input) input.value = place.name;
         if (resultsEl) {
           resultsEl.hidden = true;
@@ -1550,6 +1613,27 @@ export default {
         /* La hoja cambia de alto en cada paso; se revela para que el título
            nuevo quede a la vista aunque se viniera desplazado. */
         reveal(root.querySelector(`[data-step-panel="${nuevo}"]`), { extra: 12 });
+
+        /* Y el mapa se re-encuadra: al cambiar de paso la hoja crece o
+           decrece, y la ruta tiene que seguir entera en el hueco que queda
+           entre el header y la hoja. Sin esto, el encuadre se hacía con el
+           alto del paso anterior y un extremo de la ruta quedaba tapado. */
+        if (routeData?.geometry) {
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              if (!destroyed && routeData?.geometry) fitRoute(routeData.geometry);
+            })
+          );
+        } else if (destination?.center) {
+          /* Sin ruta (falta el token) también hay que reencuadrar: al cambiar
+             de paso la hoja se hace más baja y el destino, que estaba justo
+             arriba de ella, se quedaba fuera del mapa. */
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              if (!destroyed) encuadrarPuntos([origin, destination.center]);
+            })
+          );
+        }
       };
 
       /* ---------- Cuenta atrás de confirmación ----------
