@@ -472,10 +472,11 @@
   gap: var(--space-3);
   /* 72dvh deja ver una franja generosa del mapa detrás del cristal; antes la
      hoja lo tapaba casi por completo y se perdía el efecto inmersivo.
-     El tope en píxeles sube a 600 justo para que el paso de vehículos
-     (577 px con su botón Continuar) entre entero: con 560 la hoja se
-     desplazaba 17 px y el usuario tenía que deslizar para ver el avance. */
-  max-height: min(72dvh, 620px);
+     El tope en píxeles (620) es el que manda en pantallas altas; en las
+     bajas manda 82dvh, que es lo que hace que el paso de vehículos entre
+     entero. Con 72dvh un iPhone SE (667 px) dejaba 141 px fuera y la hoja
+     deslizaba. */
+  max-height: min(82dvh, 620px);
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
@@ -1152,6 +1153,53 @@
 }
 
 /* ---- Botón principal ---- */
+/* ---- Pantallas bajas ----------------------------------------------------
+   En un iPhone SE (667 px) o un Android de 640 el paso de vehículos medía
+   620 px y la hoja solo ofrecía 546: sobraban 74 px y la hoja deslizaba,
+   justo lo que no debe pasar. Aquí se aprieta sin quitar nada: la ruta se
+   hace de una línea, los vehículos bajan de relleno y el título se acorta.
+   Todo sigue visible y el botón queda igual de alcanzable. */
+@media (max-height: 730px) {
+  .mt-route {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .mt-route__line,
+  .mt-route__from { display: none; }
+
+  .mt-route__to {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .mt-route__text {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .mt-route__edit { padding: 5px 11px; font-size: 12.5px; }
+
+  .mt-app[data-step="vehiculo"] .mt-title { font-size: 19px; }
+
+  .mt-service { padding: 9px 11px; }
+  .mt-service__icon { width: 36px; height: 36px; border-radius: 11px; }
+  .mt-service__icon svg { width: 18px; height: 18px; }
+  .mt-service__name { font-size: 14.5px; }
+  .mt-service__desc { font-size: 11.5px; }
+
+  .mt-services { gap: 6px; }
+  .mt-step { gap: var(--space-2); }
+  .mt-offer { padding: 10px; }
+  .mt-offer__stepper { margin-top: 6px; }
+}
+
 /* ---- Avance entre pasos -------------------------------------------------
    Botón "Continuar" de los pasos vehículo y precio. Vive dentro del panel,
    no flotando: así el avance es explícito y la hoja nunca necesita
