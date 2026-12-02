@@ -10,7 +10,7 @@
  * Los archivos pesados que no cambian (imágenes, iconos) siguen en
  * "cache primero": ahí sí conviene no volver a bajarlos.
  */
-const CACHE_VERSION = "v108";
+const CACHE_VERSION = "v109";
 const CACHE_NAME = `all-cancun-${CACHE_VERSION}`;
 /* Respuestas de Supabase (lista de comercios, menús). Se separa del shell
    para poder borrarlo solo cuando cambia la versión, no en cada visita. */

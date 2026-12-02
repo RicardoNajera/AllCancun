@@ -40,11 +40,12 @@
      negativo en `.mt-map`. */
   margin-inline: 0;
   padding: 0;
-  /* Alto exacto entre el borde superior de la pantalla y el borde inferior:
-     el mapa se extiende también detrás de la barra de navegación. La barra
-     tiene su propio fondo translúcido, así que el mapa se ve a través de
-     ella y la pantalla se siente verdaderamente inmersiva. */
-  height: calc(100dvh - var(--header-height) - var(--safe-top));
+  /* El alto era `100dvh - header`: el `.feature-view` padre ya reserva ese
+     hueco, así que el mapa se quedaba 68 px corto y dejaba una franja negra
+     encima de la barra inferior. `height: 100%` tampoco sirve: el padre es un
+     flex con `min-height: 0` y el cálculo da 0. Se toma el alto de pantalla
+     completo, que es justo lo que ocupa la vista. */
+  height: 100dvh;
 }
 
 /* El shell reserva el alto del header con padding; aquí el mapa tiene que
