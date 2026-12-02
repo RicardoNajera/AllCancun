@@ -288,7 +288,6 @@ export default {
                       <span class="mt-service__name">${s.name}</span>
                       <span class="mt-service__desc">${s.desc} · llega en ${s.eta}</span>
                     </span>
-                    <span class="mt-service__price">${s.price}</span>
                   </button>
                 </li>`
                 )
