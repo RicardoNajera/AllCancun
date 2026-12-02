@@ -475,7 +475,7 @@
      El tope en píxeles sube a 600 justo para que el paso de vehículos
      (577 px con su botón Continuar) entre entero: con 560 la hoja se
      desplazaba 17 px y el usuario tenía que deslizar para ver el avance. */
-  max-height: min(72dvh, 600px);
+  max-height: min(72dvh, 620px);
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
@@ -1183,6 +1183,21 @@
 }
 
 .mt-next svg { flex: none; }
+
+/* El botón de avance no debe tocar la barra inferior: sin este aire queda
+   a 23 px de Inicio/Carrito/Asistente y se lee como parte de esa barra.
+   Se resta de la lista de vehículos, que es la que puede ceder espacio. */
+.mt-app[data-step="vehiculo"] .mt-services,
+.mt-app[data-step="oferta"] .mt-offer {
+  margin-bottom: var(--space-2);
+}
+
+/* El aire se toma del relleno de la hoja y no de márgenes: los márgenes
+   agrandan la hoja y el botón vuelve a caer al mismo píxel. */
+.mt-app[data-step="vehiculo"] [data-sheet],
+.mt-app[data-step="oferta"] [data-sheet] {
+  padding-bottom: calc(var(--space-5) + 92px + env(safe-area-inset-bottom));
+}
 
 /* ---- Paso de destino ---------------------------------------------------
    La hoja se ajusta al contenido, y este paso es corto (título + campo):
