@@ -264,13 +264,59 @@ export default {
 
             <h2 class="mt-title">¿En qué quieres viajar?</h2>
 
-            <!-- ══ Pon tu precio ══
-                 Va ANTES de la lista de vehículos a propósito. Al final de
-                 la hoja quedaba a y≈842 sobre una pantalla de 844: fuera de
-                 la vista y tapada por la barra, así que nadie descubría que
-                 se podía deslizar. Arriba se ve al entrar.
-                 La oferta es opcional: se manda como "ofrecido_centavos" y
-                 el conductor la ve antes de aceptar. -->
+            <div class="mt-trip" data-trip hidden>
+              <div class="mt-trip__metric">
+                <span class="mt-trip__label">Distancia</span>
+                <strong data-trip-distance>—</strong>
+              </div>
+              <div class="mt-trip__metric">
+                <span class="mt-trip__label">Tiempo</span>
+                <strong data-trip-duration>—</strong>
+              </div>
+            </div>
+
+            <ul class="mt-services">
+              ${services
+                .map(
+                  (s) => `
+                <li>
+                  <button type="button" class="mt-service${s.popular ? " is-active" : ""}"
+                          data-service="${s.id}"
+                          aria-pressed="${s.popular ? "true" : "false"}">
+                    <span class="mt-service__icon" aria-hidden="true">${s.icon}</span>
+                    <span class="mt-service__body">
+                      <span class="mt-service__name">${s.name}</span>
+                      <span class="mt-service__desc">${s.desc} · llega en ${s.eta}</span>
+                    </span>
+                    <span class="mt-service__price">${s.price}</span>
+                  </button>
+                </li>`
+                )
+                .join("")}
+            </ul>
+
+            <!-- Elegir el vehículo ya no salta al pago: primero se pregunta
+                 el precio. Este botón está en el flujo inicial para que el
+                 avance sea explícito y nunca se dependa de deslizar. -->
+            <button type="button" class="mt-next" data-action="a-oferta">
+              Continuar
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none"
+                   stroke="currentColor" stroke-width="2.2"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h13M13 6l6 6-6 6" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- ══ Paso 3 · Pon tu precio ══
+               Separado de la lista de vehículos a propósito. Antes iban en
+               el mismo panel y juntos medían 673 px en una hoja de 559: la
+               hoja se deslizaba y el precio quedaba debajo de la barra.
+               Ahora cada pregunta ocupa su pantalla y ninguna se desplaza.
+               La oferta es opcional: se manda como "ofrecido_centavos" y el
+               conductor la ve antes de aceptar; sin oferta se usa la
+               tarifa sugerida. -->
+          <div class="mt-step" data-step-panel="oferta" hidden>
             <section class="mt-offer" data-offer aria-labelledby="mt-offer-title">
               <div class="mt-offer__head">
                 <span class="mt-offer__badge" aria-hidden="true">
@@ -314,40 +360,17 @@ export default {
               <p class="mt-offer__status" data-offer-status aria-live="polite"></p>
             </section>
 
-            <div class="mt-trip" data-trip hidden>
-              <div class="mt-trip__metric">
-                <span class="mt-trip__label">Distancia</span>
-                <strong data-trip-distance>—</strong>
-              </div>
-              <div class="mt-trip__metric">
-                <span class="mt-trip__label">Tiempo</span>
-                <strong data-trip-duration>—</strong>
-              </div>
-            </div>
-
-            <ul class="mt-services">
-              ${services
-                .map(
-                  (s) => `
-                <li>
-                  <button type="button" class="mt-service${s.popular ? " is-active" : ""}"
-                          data-service="${s.id}"
-                          aria-pressed="${s.popular ? "true" : "false"}">
-                    <span class="mt-service__icon" aria-hidden="true">${s.icon}</span>
-                    <span class="mt-service__body">
-                      <span class="mt-service__name">${s.name}</span>
-                      <span class="mt-service__desc">${s.desc} · llega en ${s.eta}</span>
-                    </span>
-                    <span class="mt-service__price">${s.price}</span>
-                  </button>
-                </li>`
-                )
-                .join("")}
-            </ul>
+            <button type="button" class="mt-next" data-action="a-pago">
+              Continuar
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none"
+                   stroke="currentColor" stroke-width="2.2"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h13M13 6l6 6-6 6" />
+              </svg>
+            </button>
           </div>
 
-
-                    <!-- ══ Paso 3 · ¿Cómo vas a pagar? ══ -->
+          <!-- ══ Paso 4 · ¿Cómo vas a pagar? ══ -->
           <div class="mt-step" data-step-panel="pago" hidden>
             <h2 class="mt-title">¿Cómo vas a pagar?</h2>
 
@@ -1379,6 +1402,17 @@ export default {
 
       /* ---------- Servicios / CTA ---------- */
       const onClick = (event) => {
+        /* Avance explícito entre pasos: vehículo → precio → pago. */
+        const aOferta = event.target.closest('[data-action="a-oferta"]');
+        if (aOferta) {
+          irA("oferta");
+          return;
+        }
+        const aPago = event.target.closest('[data-action="a-pago"]');
+        if (aPago) {
+          irA("pago");
+          return;
+        }
         const reload = event.target.closest('[data-action="reload"]');
         if (reload) {
           // Limpia todo y recarga: garantiza la última versión sin caché vieja
@@ -1398,9 +1432,9 @@ export default {
           });
           servicioElegido = btn.dataset.service || "moto";
           pintarResumen();
-          /* Elegir vehículo lleva a la pregunta del pago: el orden es
-             destino → vehículo → pago → confirmar. */
-          irA("pago");
+          /* Elegir vehículo ya no salta al pago: el orden es
+             destino → vehículo → precio → pago → confirmar.
+             El salto ocurre en el botón "Continuar" de este panel. */
           return;
         }
         const quick = event.target.closest(".mt-quick__item");
@@ -1499,7 +1533,7 @@ export default {
       var paso = "destino";
       var countdownTimer = null;
 
-      const PASOS = ["destino", "vehiculo", "pago", "confirmar", "buscando"];
+      const PASOS = ["destino", "vehiculo", "oferta", "pago", "confirmar", "buscando"];
 
       var irA = (nuevo) => {
         if (!PASOS.includes(nuevo)) return;
