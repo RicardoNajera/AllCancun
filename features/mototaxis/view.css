@@ -269,6 +269,10 @@
   margin: var(--space-2) 0 0;
   background: transparent;
   cursor: pointer;
+  /* El deslizamiento horizontal debe quedarse en el rango y no lo roba el
+     scroll vertical de la hoja: sin esto, en móvil el gesto se pierde y
+     parece que el control no responde. */
+  touch-action: pan-y;
   --mt-offer-fill: 8%;
 }
 

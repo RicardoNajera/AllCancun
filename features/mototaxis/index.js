@@ -264,41 +264,13 @@ export default {
 
             <h2 class="mt-title">¿En qué quieres viajar?</h2>
 
-            <div class="mt-trip" data-trip hidden>
-              <div class="mt-trip__metric">
-                <span class="mt-trip__label">Distancia</span>
-                <strong data-trip-distance>—</strong>
-              </div>
-              <div class="mt-trip__metric">
-                <span class="mt-trip__label">Tiempo</span>
-                <strong data-trip-duration>—</strong>
-              </div>
-            </div>
-
-            <ul class="mt-services">
-              ${services
-                .map(
-                  (s) => `
-                <li>
-                  <button type="button" class="mt-service${s.popular ? " is-active" : ""}"
-                          data-service="${s.id}"
-                          aria-pressed="${s.popular ? "true" : "false"}">
-                    <span class="mt-service__icon" aria-hidden="true">${s.icon}</span>
-                    <span class="mt-service__body">
-                      <span class="mt-service__name">${s.name}</span>
-                      <span class="mt-service__desc">${s.desc} · llega en ${s.eta}</span>
-                    </span>
-                    <span class="mt-service__price">${s.price}</span>
-                  </button>
-                </li>`
-                )
-                .join("")}
-            </ul>
-
             <!-- ══ Pon tu precio ══
-                 La oferta es opcional. Se manda como "ofrecido_centavos"
-                 y el conductor la ve antes de aceptar: así decide si le
-                 conviene. Sin oferta, se usa la tarifa sugerida. -->
+                 Va ANTES de la lista de vehículos a propósito. Al final de
+                 la hoja quedaba a y≈842 sobre una pantalla de 844: fuera de
+                 la vista y tapada por la barra, así que nadie descubría que
+                 se podía deslizar. Arriba se ve al entrar.
+                 La oferta es opcional: se manda como "ofrecido_centavos" y
+                 el conductor la ve antes de aceptar. -->
             <section class="mt-offer" data-offer aria-labelledby="mt-offer-title">
               <div class="mt-offer__head">
                 <span class="mt-offer__badge" aria-hidden="true">
@@ -341,6 +313,37 @@ export default {
 
               <p class="mt-offer__status" data-offer-status aria-live="polite"></p>
             </section>
+
+            <div class="mt-trip" data-trip hidden>
+              <div class="mt-trip__metric">
+                <span class="mt-trip__label">Distancia</span>
+                <strong data-trip-distance>—</strong>
+              </div>
+              <div class="mt-trip__metric">
+                <span class="mt-trip__label">Tiempo</span>
+                <strong data-trip-duration>—</strong>
+              </div>
+            </div>
+
+            <ul class="mt-services">
+              ${services
+                .map(
+                  (s) => `
+                <li>
+                  <button type="button" class="mt-service${s.popular ? " is-active" : ""}"
+                          data-service="${s.id}"
+                          aria-pressed="${s.popular ? "true" : "false"}">
+                    <span class="mt-service__icon" aria-hidden="true">${s.icon}</span>
+                    <span class="mt-service__body">
+                      <span class="mt-service__name">${s.name}</span>
+                      <span class="mt-service__desc">${s.desc} · llega en ${s.eta}</span>
+                    </span>
+                    <span class="mt-service__price">${s.price}</span>
+                  </button>
+                </li>`
+                )
+                .join("")}
+            </ul>
           </div>
 
 
@@ -1635,7 +1638,12 @@ export default {
           const max = topeOferta();
           offerRangeEl.min = String(min);
           offerRangeEl.max = String(max);
-          offerRangeEl.value = String(Math.min(Math.max(ofertaPesos, min), max));
+          /* BUG IMPORTANTE: escribir `.value` mientras el pulgar está
+             arrastrando reinicia el arrastre y el valor se queda clavado.
+             Por eso el precio no se movía al deslizar (los +/chips sí
+             funcionaban). Solo se sincroniza si el valor cambió de verdad. */
+          const objetivo = String(Math.min(Math.max(ofertaPesos, min), max));
+          if (offerRangeEl.value !== objetivo) offerRangeEl.value = objetivo;
           /* Relleno de la pista: se calcula aquí porque el CSS no puede
              saber en qué punto del rango va el valor. */
           const pct = max > min ? ((ofertaPesos - min) / (max - min)) * 100 : 0;
