@@ -452,7 +452,17 @@
 .mt-sheet {
   position: absolute;
   z-index: 4;
-  inset: auto 0 0 0;
+  /* Se ancla con left/right explícitos y `margin-inline: auto` para quedar
+     centrada dentro del marco del teléfono. Con `inset` la hoja se pegaba a
+     los bordes del contenedor, que es más ancho que el marco visible, y en
+     tablet/PC aparecía corrida a la izquierda (20 px izq vs 99 px der). */
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin-inline: auto;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -1326,12 +1336,14 @@
 }
 
 /* ---- Responsive ---------------------------------------------------------
-   En pantallas anchas la hoja se vuelve una tarjeta flotante a la
-   izquierda; el mapa respira completo y nada se estira de borde a borde. */
+   En pantallas anchas la hoja se vuelve una tarjeta flotante. Se mantiene
+   CENTRADA con el marco del teléfono: antes se anclaba a la izquierda y se
+   veía corrida (20 px a un lado y 99 px al otro en tablet). */
 @media (min-width: 760px) {
   .mt-sheet {
-    inset: auto auto calc(var(--space-5) + env(safe-area-inset-bottom)) var(--space-5);
-    width: min(420px, 44vw);
+    inset: auto 0 calc(var(--space-5) + env(safe-area-inset-bottom)) 0;
+    margin-inline: auto;
+    width: min(420px, calc(100% - var(--space-5) * 2));
     max-height: min(78vh, 720px);
     border-radius: 26px;
     border: 1px solid rgba(255, 255, 255, 0.13);
