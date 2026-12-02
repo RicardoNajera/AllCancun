@@ -33,7 +33,12 @@
      estire y se salga por arriba (queda detrás del header). */
   flex: 0 0 auto;
   align-self: stretch;
-  margin-inline: calc(var(--space-3) * -1);
+  /* El negativo solo sirve para que el MAPA llegue a los bordes del shell.
+     Aplicado en el contenedor arrastraba también a la hoja: medía 414 px en
+     una pantalla de 390 y todo quedaba descentrado (el título pegado a la
+     izquierda y el contenido cortado a la derecha). El mapa lleva su propio
+     negativo en `.mt-map`. */
+  margin-inline: 0;
   padding: 0;
   /* Alto exacto entre el borde superior de la pantalla y el borde inferior:
      el mapa se extiende también detrás de la barra de navegación. La barra
@@ -59,7 +64,9 @@
 
 .mt-map {
   position: absolute;
-  inset: 0;
+  /* Compensa el padding del contenedor para que el mapa siga llegando a los
+     cuatro bordes aunque el contenedor ya no se salga de la pantalla. */
+  inset: 0 calc(var(--space-3) * -1) 0 calc(var(--space-3) * -1);
   z-index: 0;
   overflow: hidden;
   background: #0b0e13;
