@@ -77,7 +77,9 @@ export function renderDock(mount) {
 
   mount.innerHTML = `
     <div class="dock" id="app-dock">
+      <div class="dock__grabber" aria-hidden="true"></div>
       <nav class="dock__bar" role="tablist" aria-label="Navegación principal">
+        <span class="dock__glider" aria-hidden="true"></span>
         ${TABS.slice(0, 2).map(tab).join("")}
         ${aiButton()}
         ${TABS.slice(2).map(tab).join("")}
@@ -90,9 +92,11 @@ export function renderDock(mount) {
 
   bindTabs(root);
   bindAi(root);
+  bindDynamicBar(root);
   sync(root);
 
   return () => {
+    unbindDynamicBar();
     listeners.clear();
     root.remove();
   };
@@ -122,6 +126,149 @@ function bindAi(root) {
   button.dataset.alert = state.live > 0 ? "true" : "false";
 }
 
+/* ---- Barra desplegable ---- */
+
+/* Se oculta al bajar (leer contenido), reaparece al subir o al detenerse.
+   El scroll se escucha pasivo: cero costo en el hilo principal. */
+const SCROLL_HIDE = 18;   // px de bajada antes de esconderse
+const SCROLL_SHOW = 6;    // px de subida antes de mostrarse
+const IDLE_SHOW = 700;    // ms quieto arriba -> reaparece
+
+let lastY = 0;
+let idleTimer = 0;
+let cleanupBar = () => {};
+
+function bindDynamicBar(root) {
+  const bar = root.querySelector(".dock__bar");
+  if (!bar) return;
+
+  // El scroller se resuelve en cada evento: al montar la pantalla todavía no
+  // tiene contenido y `main.screen` aún no desborda.
+  const getScroller = () => findScroller();
+
+  const onScroll = (ev) => {
+    const el = ev.currentTarget;
+    const isDoc = el === document || el === window;
+    const y = isDoc ? window.scrollY || 0 : el.scrollTop;
+    const delta = y - lastY;
+
+    if (y <= 8) {
+      // Cerca del inicio siempre visible y completa
+      bar.dataset.hidden = "false";
+      bar.dataset.compact = "false";
+    } else if (delta > SCROLL_HIDE) {
+      bar.dataset.hidden = "true";
+      bar.dataset.compact = "false";
+    } else if (delta < -SCROLL_SHOW) {
+      bar.dataset.hidden = "false";
+      bar.dataset.compact = "false";
+    }
+
+    // Quieto en mitad de la página: la barra vuelve sola
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      const sc = getScroller();
+      if ((sc ? sc.scrollTop : window.scrollY || 0) <= 8) return;
+      bar.dataset.hidden = "false";
+    }, IDLE_SHOW);
+
+    lastY = y;
+  };
+
+  // El cinturón inferior y la propia barra la devuelven al instante
+  const forceShow = () => {
+    bar.dataset.hidden = "false";
+    bar.dataset.compact = "false";
+  };
+
+  const grabber = root.querySelector(".dock__grabber");
+  grabber?.addEventListener("pointerenter", forceShow);
+  grabber?.addEventListener("click", forceShow);
+  bar.addEventListener("pointerenter", forceShow);
+  bar.addEventListener("touchstart", forceShow, { passive: true });
+
+  // Se escucha en el documento y en cualquier contenedor con overflow: el
+  // scroller real puede no existir al montar (la pantalla aún está vacía), así
+  // que se resuelve en caliente y se engancha en cuanto aparece.
+  const watched = new WeakSet();
+  const targets = [];
+
+  function watch(el) {
+    if (!el || watched.has(el)) return;
+    watched.add(el);
+    el.addEventListener("scroll", onScroll, { passive: true });
+    targets.push(el);
+  }
+
+  watch(document);
+  watch(window);
+  watch(getScroller());
+
+  // Reintenta tras el primer render real de la pantalla
+  const scanTimer = setInterval(() => {
+    const sc = getScroller();
+    if (sc) {
+      watch(sc);
+      lastY = sc.scrollTop;
+      clearInterval(scanTimer);
+    }
+  }, 300);
+
+  // La píldora se recoloca si cambia el ancho (rotación, teclado, resize)
+  const onResize = () => placeGlider(root);
+  window.addEventListener("resize", onResize, { passive: true });
+
+  cleanupBar = () => {
+    targets.forEach((t) => t.removeEventListener("scroll", onScroll));
+    window.removeEventListener("resize", onResize);
+    clearInterval(scanTimer);
+    clearTimeout(idleTimer);
+  };
+
+  // Estado inicial: visible, completa y con la píldora en su pestaña
+  bar.dataset.hidden = "false";
+  bar.dataset.compact = "false";
+  placeGlider(root);
+}
+
+function unbindDynamicBar() {
+  cleanupBar();
+}
+
+/* Busca el contenedor real que scrollea (la app usa <main class="screen"> con
+   overflow propio; el body no se desplaza). */
+function findScroller() {
+  const candidates = document.querySelectorAll(
+    "main.screen, main, .app, .app__main, .screen, #app-main"
+  );
+  for (const el of candidates) {
+    const style = getComputedStyle(el);
+    if (/(auto|scroll)/.test(style.overflowY) && el.scrollHeight > el.clientHeight + 4) {
+      return el;
+    }
+  }
+  return null;
+}
+
+/* Posiciona la píldora bajo la pestaña activa; en el asistente se apaga */
+function placeGlider(root) {
+  const bar = root.querySelector(".dock__bar");
+  const glider = root.querySelector(".dock__glider");
+  if (!bar || !glider) return;
+
+  const tabs = [...root.querySelectorAll("[data-dock-tab]")];
+  const index = tabs.findIndex((t) => t.dataset.active === "true");
+
+  if (index < 0) {
+    bar.dataset.glider = "off";
+    return;
+  }
+
+  bar.dataset.glider = "on";
+  const cell = (bar.clientWidth - 12) / 5;
+  glider.style.transform = `translate3d(${6 + index * cell}px, 0, 0)`;
+}
+
 /* ---- Render sincronizado ---- */
 
 function sync(root) {
@@ -141,6 +288,8 @@ function sync(root) {
 
   const ai = root.querySelector("#dock-ai");
   if (ai) ai.dataset.alert = state.live > 0 ? "true" : "false";
+
+  placeGlider(root);
 }
 
 /* ---- API pública ---- */
