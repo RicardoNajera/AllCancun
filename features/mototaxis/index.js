@@ -247,18 +247,22 @@ export default {
 
           <!-- ══ Paso 2 · ¿En qué quieres viajar? ══ -->
           <div class="mt-step" data-step-panel="vehiculo" hidden>
+            <!-- El destino va ARRIBA y en blanco: es lo que el pasajero acaba
+                 de elegir y lo que necesita confirmar. El origen queda abajo
+                 y en gris porque casi siempre es "Tu ubicación" y no se toca.
+                 También coincide con el mapa: el pin azul está arriba. -->
             <div class="mt-route">
               <div class="mt-route__line" aria-hidden="true"></div>
-              <div class="mt-route__from">
-                <span class="mt-route__dot mt-route__dot--from"></span>
-                <span class="mt-route__text" data-route-origin>Tu ubicación</span>
-              </div>
               <div class="mt-route__to">
                 <span class="mt-route__dot mt-route__dot--to"></span>
                 <span class="mt-route__text" data-route-dest>Destino</span>
                 <button type="button" class="mt-route__edit" data-action="edit-dest">
                   Cambiar
                 </button>
+              </div>
+              <div class="mt-route__from">
+                <span class="mt-route__dot mt-route__dot--from"></span>
+                <span class="mt-route__text" data-route-origin>Tu ubicación</span>
               </div>
             </div>
 
@@ -453,6 +457,26 @@ export default {
             </div>
 
             <div class="mt-riding__bar" aria-hidden="true"><span></span></div>
+
+            <!-- Etapas del viaje: se revela al asignarse conductor y
+                 avanza con cada estado (aceptado → en_camino → a_bordo). -->
+            <div class="mt-track" data-ride-track hidden>
+              <div class="mt-track__rail" aria-hidden="true">
+                <div class="mt-track__fill" data-ride-fill></div>
+              </div>
+              <div class="mt-track__step" data-step="0">
+                <span class="mt-track__dot">1</span>
+                <span class="mt-track__label">Asignado</span>
+              </div>
+              <div class="mt-track__step" data-step="1">
+                <span class="mt-track__dot">2</span>
+                <span class="mt-track__label">En camino</span>
+              </div>
+              <div class="mt-track__step" data-step="2">
+                <span class="mt-track__dot">3</span>
+                <span class="mt-track__label">A bordo</span>
+              </div>
+            </div>
 
             <!-- Aviso de cancelación: lo pinta el JS cuando el viaje se
                  cancela por el otro lado (conductor o panel). -->
@@ -1091,10 +1115,13 @@ export default {
           : Math.round(window.innerHeight * 0.4);
         map.fitBounds(bounds, {
           padding: {
-            top: Math.round(arribaHeader) + 16,
-            bottom: Math.max(96, abajo + 16),
-            left: 46,
-            right: 46,
+            top: Math.round(arribaHeader) + 20,
+            /* La hoja ahora se ajusta a su contenido, así que vale medirla
+               en vivo sin topes fijos: el destino queda por encima del
+               cristal y no debajo. */
+            bottom: Math.max(90, abajo + 20),
+            left: 34,
+            right: 34,
           },
           maxZoom: 15.5,
           duration: 700,
@@ -1118,7 +1145,17 @@ export default {
             const abajo = hoja
               ? Math.max(70, Math.round(window.innerHeight - hoja.getBoundingClientRect().top + 14))
               : 200;
-            return { top: arriba, bottom: Math.min(abajo, window.innerHeight * 0.5), left: 46, right: 46 };
+            /* El tope ya no es la mitad de la pantalla: ahora los paneles se
+               ajustan a su contenido y la hoja puede ser muy baja, así que
+               limitar el padding recortaba la ruta sin motivo. Se deja que
+               mande la hoja real, con un margen de 8 px para que el trazo no
+               roce el borde superior del cristal. */
+            return {
+              top: arriba,
+              bottom: Math.min(abajo, window.innerHeight - arriba - 120),
+              left: 34,
+              right: 34,
+            };
           })(),
           maxZoom: 15.5,
           duration: 700,
@@ -1377,8 +1414,22 @@ export default {
 
         resultsEl.querySelectorAll("[data-result]").forEach((btn) => {
           const place = places[Number(btn.dataset.result)];
-          btn.querySelector(".mt-result__name").textContent = place.name;
-          btn.querySelector(".mt-result__address").textContent = place.address;
+          const nameEl = btn.querySelector(".mt-result__name");
+          const addrEl = btn.querySelector(".mt-result__address");
+          /* El geocodificador a veces devuelve un nombre de una letra ("A")
+             y la dirección real en `address`. En ese caso se intercambian:
+             la dirección pasa arriba y el nombre corto deja de ocupar la
+             línea principal, porque "A" no le dice nada a nadie. */
+          const corto = String(place.name || "").trim().length <= 2;
+          if (corto && place.address) {
+            nameEl.textContent = place.address;
+            addrEl.textContent = "";
+            addrEl.hidden = true;
+          } else {
+            nameEl.textContent = place.name;
+            addrEl.textContent = place.address || "";
+            addrEl.hidden = !place.address;
+          }
           btn.addEventListener("click", () => chooseDestination(place));
         });
 
@@ -1395,13 +1446,13 @@ export default {
           direccion: place.address || null,
         });
         clearMarkers("destination");
-        setMarker("destination", place.center, place.name);
+        setMarker("destination", place.center, nombreLugar(place));
         /* Con ruta, fitRoute() encuadra el trazado. Sin ruta (falta el
            token de Mapbox) hay que encuadrar igual los dos puntos; si no,
            el destino elegido se quedaba fuera de la pantalla y no se veía
            de dónde a dónde se va. */
         encuadrarPuntos([origin, place.center]);
-        if (input) input.value = place.name;
+        if (input) input.value = place.name && place.name.length > 2 ? place.name : (place.address || place.name || "");
         if (resultsEl) {
           resultsEl.hidden = true;
           resultsEl.innerHTML = "";
@@ -1430,15 +1481,26 @@ export default {
             signal: searchController.signal,
           });
           if (destroyed) return;
+          /* El geocodificador devuelve a veces la misma entrada dos veces
+             (mismo punto y mismo texto). Se ve como una lista repetida y
+             hace creer que hay más opciones de las que hay. */
+          const vistos = new Set();
+          const unicos = places.filter((pl) => {
+            const clave = `${pl.name}|${pl.address}|${pl.center?.lat},${pl.center?.lng}`;
+            if (vistos.has(clave)) return false;
+            vistos.add(clave);
+            return true;
+          });
           traza("[mapa]", "búsqueda", {
             consulta: text,
-            resultados: places.length,
+            resultados: unicos.length,
             corregido: places.corrected || null,
           });
-          renderResults(places);
-          if (places.length) {
+          unicos.corrected = places.corrected;
+          renderResults(unicos);
+          if (unicos.length) {
             /* Si el motor corrigió la escritura, se avisa sin interrumpir. */
-            const fixed = places.corrected;
+            const fixed = unicos.corrected;
             setError(fixed ? `Mostrando resultados para “${fixed}”.` : "");
           } else {
             setError("Sin resultados. Prueba con otra palabra o una dirección.");
@@ -1697,14 +1759,61 @@ export default {
       };
 
       /* ---------- Resumen antes de pedir ---------- */
+      /* El geocodificador devuelve `name` corto ("A", "Palacio Municipal") y
+         `address` con la calle y la ciudad. Mostrar solo el nombre dejaba la
+         ruta con una letra suelta; aquí se prefiere el nombre y, si es muy
+         corto para orientarse, se muestra la dirección, que es lo que el
+         pasajero reconoce en la calle.
+
+         Se declara con `var` porque chooseDestination() —definido más
+         arriba— ya lo usa para el marcador y el buscador. */
+      var nombreLugar = (place) => {
+        if (!place) return "tu destino";
+        const n = String(place.name || "").trim();
+        const d = String(place.address || "").trim();
+        if (!n) return d || "tu destino";
+        /* Un nombre de 1-2 caracteres no dice nada: manda la dirección. */
+        if (n.length <= 2 && d) return d;
+        return n;
+      };
+
       const pintarResumen = () => {
         const servicio = services.find((s) => s.id === servicioElegido) || services[0];
-        const nombre = destination?.name || "tu destino";
+        const nombre = nombreLugar(destination);
         const pago = payMethod === "tarjeta" ? "Tarjeta" : "Efectivo";
         if (summaryEl) {
-          summaryEl.textContent = `${servicio.name} a ${nombre} · pagas con ${pago.toLowerCase()}`;
+          /* El nombre ya puede ser la dirección entera (cuando el POI venía
+             con un nombre de una letra). Se recorta a la primera parte para
+             que el resumen no repita la misma cadena dos veces. */
+          const corto = nombre.split(",")[0].trim();
+          const paraResumen = corto.length >= 4 ? corto : nombre;
+          summaryEl.textContent = `${servicio.name} a ${paraResumen} · pagas con ${pago.toLowerCase()}`;
         }
-        if (routeDestEl) routeDestEl.textContent = nombre;
+        if (routeDestEl) {
+          /* Dos líneas: el nombre arriba y la calle/zona abajo, sin repetir
+             texto. Si el nombre es solo la dirección completa, se recorta a
+             su primera parte (antes de la primera coma) para que destaque lo
+             relevante y el resto quede como apoyo. */
+          const completo = nombre;
+          const corto = completo.split(",")[0].trim();
+          const arriba = corto.length >= 6 && corto.length <= 34 ? corto : completo;
+          routeDestEl.textContent = arriba;
+
+          const detalle = arriba !== completo
+            ? completo.slice(completo.indexOf(arriba) + arriba.length).replace(/^[,\s]+/, "")
+            : "";
+          let sub = routeDestEl.parentElement?.querySelector(".mt-route__sub");
+          if (detalle) {
+            if (!sub) {
+              sub = document.createElement("span");
+              sub.className = "mt-route__sub";
+              routeDestEl.insertAdjacentElement("afterend", sub);
+            }
+            sub.textContent = detalle;
+          } else if (sub) {
+            sub.remove();
+          }
+        }
       };
 
       /* ---------- Pon tu precio ----------
@@ -1971,7 +2080,57 @@ export default {
           completado: "¡Llegaste a tu destino!",
         };
 
+        /* Título grande de la tarjeta: es lo primero que se lee y lo
+           que debe dejar claro en qué momento va el viaje. */
+        const TITULOS = {
+          aceptado: "Tu mototaxi fue asignado",
+          en_camino: "Tu mototaxi va en camino",
+          a_bordo: "¡Ya vas a bordo!",
+          completado: "¡Llegaste a tu destino!",
+        };
+
         let ultimoEstado = null;
+
+        /* Orden de los estados para la barra de etapas del pasajero.
+           'solicitado' no entra: mientras se busca conductor la barra
+           está oculta, porque todavía no hay viaje que mostrar. */
+        const ORDEN_ETAPAS = ["aceptado", "en_camino", "a_bordo"];
+
+        /**
+         * Pinta la barra de 3 etapas y da un destello al cambiar.
+         * Deja al pasajero saber en qué punto va sin leer nada.
+         */
+        function pintarEtapasPasajero(estado) {
+          const track = $("[data-ride-track]");
+          const panel = $("[data-step-panel='buscando']");
+          const fill = $("[data-ride-fill]");
+          if (!track) return;
+
+          const idx = ORDEN_ETAPAS.indexOf(estado);
+          if (idx === -1) {
+            track.hidden = true;
+            return;
+          }
+          track.hidden = false;
+
+          track.querySelectorAll(".mt-track__step").forEach((el, i) => {
+            el.classList.toggle("is-done", i < idx);
+            el.classList.toggle("is-now", i === idx);
+          });
+
+          /* 0% en asignado, 50% en camino, 100% a bordo: la tercera
+             etapa es el destino del recorrido, no un paso más. */
+          const pct = idx === 0 ? 0 : idx === 1 ? 50 : 100;
+          if (fill) fill.style.width = `${pct}%`;
+
+          /* Destello solo si de verdad cambió el estado: repetirlo en
+             cada re-render haría parpadear la tarjeta sin motivo. */
+          const riding = panel?.querySelector(".mt-riding");
+          if (riding && !riding.classList.contains("is-flash")) {
+            riding.classList.add("is-flash");
+            setTimeout(() => riding.classList.remove("is-flash"), 1200);
+          }
+        }
 
         /**
          * Pinta el aviso de cancelación y deja la pantalla en un estado
@@ -2032,6 +2191,14 @@ export default {
           const texto = TEXTOS[fila.estado];
           if (texto && ctaLabelEl) ctaLabelEl.textContent = texto;
 
+          /* Título grande: cambia con cada estado para que el momento
+             se entienda incluso si no se lee el subtítulo. */
+          const titulo = TITULOS[fila.estado];
+          if (titulo && rideTitleEl) rideTitleEl.textContent = titulo;
+
+          /* La barra de etapas: se entiende sin leer el subtítulo. */
+          pintarEtapasPasajero(fila.estado);
+
           /* Cancelado: puede haberlo cancelado el pasajero (aquí mismo) o
              el conductor desde su panel. Si el origen no fue este cliente,
              hay que decirlo: antes la pantalla se quedaba "buscando" para
@@ -2061,9 +2228,9 @@ export default {
             ).trim().split(/\s+/)[0] || "Tu conductor";
 
             if (rideSubEl) {
-              if (fila.estado === "aceptado") rideSubEl.textContent = `${nombre} aceptó y va en camino`;
-              else if (fila.estado === "en_camino") rideSubEl.textContent = `${nombre} va por ti`;
-              else if (fila.estado === "a_bordo") rideSubEl.textContent = `Vas con ${nombre}`;
+              if (fila.estado === "aceptado") rideSubEl.textContent = `${nombre} va por ti`;
+              else if (fila.estado === "en_camino") rideSubEl.textContent = `${nombre} ya llegó al punto`;
+              else if (fila.estado === "a_bordo") rideSubEl.textContent = `Vas con ${nombre} camino al destino`;
             }
 
             if (priceEl) {
