@@ -253,8 +253,50 @@
 
 .dock__ai-core svg {
   display: block;
-  width: 21px;
-  height: 21px;
+  width: 22px;
+  height: 22px;
+  overflow: visible;
+}
+
+/* El dibujo ocupa 21px de alto dentro del viewBox de 24: se agranda el grupo
+   para que el ícono empate en altura óptica con los demás del dock. */
+.ico-idea__body {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(1.1);
+}
+
+/* El bombillo se enciende: el filamento sube de tono y la chispa parpadea.
+   Amplitud mínima (60–100% de opacidad) para que sea curiosidad, no ruido:
+   llama la mirada por contraste de luz, no por movimiento. */
+.ico-idea__fil {
+  opacity: 0.45;
+  animation: idea-fil 3.4s var(--ease-out) infinite;
+}
+
+.ico-idea__spark {
+  opacity: 0.75;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: idea-spark 3.4s var(--ease-out) infinite;
+}
+
+@keyframes idea-fil {
+  0%, 100% { opacity: 0.35; }
+  35%, 62% { opacity: 1; }
+}
+
+@keyframes idea-spark {
+  0%, 100% { opacity: 0.55; transform: scale(0.9) rotate(0deg); }
+  35% { opacity: 1; transform: scale(1.12) rotate(25deg); }
+  62% { opacity: 0.85; transform: scale(1) rotate(0deg); }
+}
+
+/* Con actividad en curso el bombillo se queda encendido */
+.dock__ai[data-alert="true"] .ico-idea__fil,
+.dock__ai[data-alert="true"] .ico-idea__spark {
+  opacity: 1;
+  animation-duration: 1.8s;
 }
 
 .dock__ai-label {
@@ -320,5 +362,12 @@
   .dock__bar,
   .dock__glider {
     transition-duration: 1ms;
+  }
+
+  /* Bombillo encendido y quieto: se conserva la idea, se apaga el pulso */
+  .ico-idea__fil,
+  .ico-idea__spark {
+    animation: none;
+    opacity: 1;
   }
 }

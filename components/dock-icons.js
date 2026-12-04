@@ -34,8 +34,19 @@ export const dockIcons = {
     <path d="M4.9 20.2c0-3.7 3.2-6.2 7.1-6.2s7.1 2.5 7.1 6.2"/>
   `),
 
-  spark: svg(`
-    <path d="M12 3.4l1.7 4.3 4.3 1.7-4.3 1.7L12 15.4l-1.7-4.3L6 9.4l4.3-1.7Z"/>
-    <path d="M18.2 15.2l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z"/>
-  `),
+  /* Asistente: bombillo que se enciende. Es el símbolo universal de "se me
+     ocurrió algo" — funciona para cualquier edad y cultura — y la chispa que
+     sale de él siembra curiosidad sin resultar infantil. Capas separadas para
+     animar el filamento (ico-idea__fil) y el destello (ico-idea__spark). */
+  spark: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"
+        class="ico-idea">
+    <g class="ico-idea__body">
+      <path class="ico-idea__glass" d="M12 2.9a6.6 6.6 0 0 0-4 11.9c.7.6 1.1 1.5 1.1 2.4v.4h5.8v-.4c0-.9.4-1.8 1.1-2.4A6.6 6.6 0 0 0 12 2.9Z"/>
+      <path class="ico-idea__fil" d="M12 7.2l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9Z"/>
+      <path d="M9.4 19.9h5.2"/>
+      <path d="M10.3 21.7h3.4"/>
+      <path class="ico-idea__spark" d="M20.6 2.4l.55 1.5 1.5.55-1.5.55-.55 1.5-.55-1.5-1.5-.55 1.5-.55Z"/>
+    </g>
+  </svg>`,
 };
