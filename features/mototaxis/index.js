@@ -620,13 +620,30 @@ export default {
           /* Sin esto el marcador de destino se creaba vacío: existía en el
              DOM pero no se veía nada en el mapa, así que al elegir destino
              no aparecía la ruta completa.
-             El destino va en NEGRO, como el pin de Apple Maps y como la ruta:
-             el color de la meta es el color del trazo. El azul se queda para
-             el pasajero. */
+             El destino va en ÁMBAR CORAL, el mismo color que la ruta: la meta
+             y el trazo hablan el mismo idioma. El azul se queda para el
+             pasajero, así que origen y destino nunca se confunden.
+             El degradado vertical (claro arriba, profundo abajo) le da volumen
+             de objeto físico en vez de parecer una calcomanía plana. */
           el.innerHTML = `
             <svg viewBox="0 0 30 38" width="30" height="38" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="mt-dest-body" x1="15" y1="2" x2="15" y2="37"
+                                gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#ff9a52" />
+                  <stop offset="1" stop-color="#ff6b4a" />
+                </linearGradient>
+                <radialGradient id="mt-dest-shine" cx="0" cy="0" r="1"
+                                gradientUnits="userSpaceOnUse"
+                                gradientTransform="translate(11 11) rotate(52) scale(9)">
+                  <stop stop-color="#ffffff" stop-opacity="0.55" />
+                  <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+                </radialGradient>
+              </defs>
               <path d="M15 37s13-12.2 13-21.4A13 13 0 0 0 2 15.6C2 24.8 15 37 15 37Z"
-                    fill="#0b0f15" stroke="rgba(255,255,255,0.92)" stroke-width="2" />
+                    fill="url(#mt-dest-body)" stroke="rgba(255,255,255,0.95)" stroke-width="2" />
+              <path d="M15 37s13-12.2 13-21.4A13 13 0 0 0 2 15.6C2 24.8 15 37 15 37Z"
+                    fill="url(#mt-dest-shine)" />
               <circle cx="15" cy="15.6" r="4.6" fill="#ffffff" />
             </svg>`;
           el.setAttribute("role", "img");
@@ -1151,24 +1168,29 @@ export default {
          padding persistente del mapa. */
       const huecoUtil = () => {
         const hoja = root.querySelector("[data-sheet]");
-        const header = root.querySelector(".app-header")?.getBoundingClientRect().bottom || 68;
+        /* El header ya no lleva velo: es solo texto flotando. Aun así su
+           altura cuenta, porque el título no puede quedar tapado por el pin.
+           `--safe-top` se suma porque el mapa ahora sube hasta el notch. */
+        const headerEl = document.querySelector(".app-header");
+        const header = headerEl?.getBoundingClientRect().bottom || 68;
         const alto = window.innerHeight;
         /* El pin del destino mide 43 px y se ancla por la PUNTA: la punta es
            la coordenada, y la cabeza sobresale 43 px hacia arriba. Por eso el
            margen superior nunca puede bajar del alto del pin más un respiro,
            o la cabeza queda bajo el header (en pantallas bajas se veía el pin
-           cortado por la barra). */
-        const ALTO_PIN = 43;
-        const arribaDeseado = Math.round(header) + 76;
+           cortado por la barra).
+           64 en vez de 76: sin velo oscuro arriba, 12 px más de mapa a la vista
+           sin que la punta del pin toque el botón "regresar". */
+        const arribaDeseado = Math.round(header) + 64;
         const abajoDeseado = hoja
           ? Math.round(alto - hoja.getBoundingClientRect().top + 18)
           : Math.round(alto * 0.4);
-        /* TOPE: la hoja manda. Su margen real (404 px aquí) se respeta casi
-           entero, porque la ruta no puede dibujarse debajo del cristal. Solo
-           se recorta si con eso dejaría menos de 150 px de hueco útil, y en
-           ese caso cede la hoja un poco, nunca el pin de arriba. */
+        /* TOPE: la hoja manda. Su margen real se respeta casi entero, porque
+           la ruta no puede dibujarse debajo del cristal. Solo se recorta si
+           con eso dejaría menos de 150 px de hueco útil, y en ese caso cede la
+           hoja un poco, nunca el pin de arriba. */
         const minimoUtil = 150;
-        let arriba = arribaDeseado;
+        const arriba = arribaDeseado;
         let abajo = abajoDeseado;
         const maxAbajo = Math.max(40, alto - arriba - minimoUtil);
         if (abajo > maxAbajo) abajo = maxAbajo;
@@ -1226,10 +1248,12 @@ export default {
           data: { type: "FeatureCollection", features: [] },
         });
 
-        /* Ruta NEGRA, como Uber y Apple Maps: una sola línea oscura con un
-           borde claro alrededor (`casing`). El borde es lo que la hace legible
-           sobre cualquier mapa —asfalto claro, agua, parques— sin recurrir a
-           un color fuerte. El azul queda reservado para el pasajero. */
+        /* Ruta en ÁMBAR CORAL. Antes era negra (estilo Uber/Apple), pero el
+           negro no contrastaba con el azul del pasajero y en un mapa claro se
+           leía como un dato, no como una meta. El ámbar es el opuesto
+           cromático del azul: los dos puntos se separan al instante incluso
+           con daltonismo rojo-verde. El casing blanco es lo que la mantiene
+           legible sobre asfalto, agua y parques. */
         map.addLayer({
           id: "mt-route-casing",
           type: "line",
@@ -1238,7 +1262,7 @@ export default {
           paint: {
             "line-color": "#ffffff",
             "line-width": 10,
-            "line-opacity": 0.9,
+            "line-opacity": 0.92,
             /* Desenfocado: no es una segunda línea, es la separación entre la
                ruta y el mapa. */
             "line-blur": 0.4,
@@ -1250,21 +1274,21 @@ export default {
           source: "mt-route",
           layout: { "line-cap": "round", "line-join": "round" },
           paint: {
-            "line-color": "#0b0f15",
+            "line-color": "#ff8a3d",
             "line-width": 5.5,
           },
         });
-        /* Reflejo tenue en el primer tramo: da volumen a la línea negra y
-           marca de dónde sale el viaje, sin teñirla de azul. */
+        /* Reflejo cálido en el primer tramo: da volumen a la línea y marca de
+           dónde sale el viaje. */
         map.addLayer({
           id: "mt-route-glow",
           type: "line",
           source: "mt-route",
           layout: { "line-cap": "round", "line-join": "round" },
           paint: {
-            "line-color": "#ffffff",
+            "line-color": "#ffc59a",
             "line-width": 2,
-            "line-opacity": 0.16,
+            "line-opacity": 0.22,
             "line-blur": 1.6,
           },
         });

@@ -14,6 +14,17 @@
   --fv-soft: var(--accent-viajes-soft);
   --mt-glass: rgba(12, 15, 21, 0.66);
   --mt-edge: rgba(255, 255, 255, 0.1);
+  /* ---- Paleta del viaje ------------------------------------------------
+     Azul = pasajero ("Mi ubicación"). Ámbar coral = destino.
+     Son complementarios opuestos en el círculo cromático, así que se separan
+     al instante y funcionan incluso con daltonismo rojo-verde (el par más
+     seguro que existe). El ámbar es cálido y no está codificado ni masculino
+     ni femenino: es energía, no género. Y salta sobre el mapa de Cancún,
+     que es arena y selva. */
+  --mt-dest: #ff8a3d;
+  --mt-dest-deep: #ff6b4a;
+  --mt-origin: #4fa8ff;
+  --mt-origin-deep: #2f8ff0;
 }
 
 /* ---- Lienzo completo ----------------------------------------------------
@@ -61,6 +72,119 @@
 .screen.mt-fullbleed > .feature-view {
   margin-top: 0;
   padding: 0;
+}
+
+/* ---- Pantalla completa de verdad --------------------------------------
+   `.screen` mide pantalla − header − dock (700 de 844). Ninguna cuenta de
+   "alto menos márgenes" da la pantalla entera, porque el dock es flotante y
+   su reserva (`--dock-height`) no es parte del mapa. La única forma limpia:
+   la vista sale del flujo del `.screen` y se ancla al `#app`, que sí mide
+   exactamente la ventana.
+
+   `.mt-app` está en `position: relative` y NADA dentro usa `position: fixed`
+   (el shell anima con `transform`, y un ancestro con transform rompe `fixed`:
+   ver la nota de `.mt-app`). Por eso anclar aquí es seguro. */
+.screen.mt-fullbleed {
+  position: static;
+}
+
+.screen.mt-fullbleed > .feature-view {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Alto real: el de `#app`, más las dos franjas de safe-area que se anularon
+   para que el mapa llegue al notch y al indicador de inicio. */
+.screen.mt-fullbleed .mt-app {
+  height: calc(100% + var(--safe-top) + var(--safe-bottom));
+  margin-top: calc(var(--safe-top) * -1);
+  margin-bottom: calc(var(--safe-bottom) * -1);
+}
+
+/* Header transparente sobre el mapa: en mototaxis el mapa ES la pantalla y
+   la barra no necesita tapar la mitad superior con un degradado. Se quita el
+   degradado y el desenfoque de la barra entera, pero el bloque de marca
+   conserva una pastilla de cristal propia: sin ella el texto se perdía sobre
+   las avenidas claras (la sombra sola no alcanzaba) y el eslogan quedaba
+   ilegible. La pastilla es pequeña: tapa una franja mínima y deja respirar el
+   mapa, que es lo que se quería.
+
+   OJO con el selector: en `#app` el orden es header → screen → dock, así que
+   el header es HERMANO ANTERIOR del `.screen`. Con `~` no se aplicaba nunca
+   y el header seguía con su degradado. */
+#app-header-slot:has(~ .screen.mt-fullbleed) .app-header {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  pointer-events: none;
+}
+
+#app-header-slot:has(~ .screen.mt-fullbleed) .app-header > * {
+  pointer-events: auto;
+}
+
+#app-header-slot:has(~ .screen.mt-fullbleed) .brand {
+  padding: 4px 14px;
+  border-radius: 999px;
+  /* Más opaco que un cristal fino: aquí abajo hay avenidas muy claras y el
+     texto debe leerse siempre. Sigue siendo translúcido, así que el mapa se
+     intuye detrás. */
+  background: rgba(9, 12, 18, 0.66);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 6px 18px rgba(4, 6, 10, 0.38);
+  /* Los 44 px del carril del botón "regresar" a la izquierda, para que la
+     pastilla no quede montada sobre el botón. */
+  max-width: calc(100% - 64px);
+}
+
+/* El botón "Instalar" es `position: fixed` fuera del header y se anclaba a la
+   esquina, justo donde vive la marca: con el header flotando se pisaban. En
+   esta vista estorba más que ayuda (el mapa y el destino son la tarea), así
+   que se retira en modo inmersivo. Los ajustes de instalación siguen
+   accesibles desde el dock. */
+body:has(.screen.mt-fullbleed) .install-button {
+  display: none;
+}
+
+/* SIN `text-shadow` en el nombre: usa `background-clip: text` con relleno
+   transparente, y la sombra se pinta rellena por detrás, ensuciendo el
+   degradado del logotipo. La pastilla ya resuelve el contraste. */
+#app-header-slot:has(~ .screen.mt-fullbleed) .brand__text {
+  width: 100%;
+  align-items: center;
+  min-width: 0;
+}
+
+#app-header-slot:has(~ .screen.mt-fullbleed) .brand__name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#app-header-slot:has(~ .screen.mt-fullbleed) .brand__tagline {
+  color: #cfd8e4;
+  max-width: 100%;
+  /* El eslogan completo no cabe al lado del botón "Instalar": se achica y se
+     recorta el tracking en vez de cortarse con puntos suspensivos. */
+  font-size: 0.625rem;
+  letter-spacing: 0.03em;
+}
+
+/* El botón de regresar también flota: mismo cristal que la marca para que
+   los tres elementos de arriba se lean como un conjunto. */
+#app-header-slot:has(~ .screen.mt-fullbleed) .app-header__back {
+  background: rgba(8, 11, 16, 0.52);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 6px 18px rgba(4, 6, 10, 0.35);
 }
 /* ---- Pines del mapa ---------------------------------------------------
    Los marcadores son <span> creados por JS. Sin estas reglas el span mide
@@ -124,20 +248,10 @@
     );
 }
 
-/* Velo superior: da contraste a la barra superior y remata el borde como
-   una barra de estado real. Es corto: no debe comer mapa. */
-.mt-map::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 132px;
-  pointer-events: none;
-  z-index: 1;
-  background:
-    linear-gradient(to bottom, rgba(6, 8, 12, 0.58), rgba(6, 8, 12, 0.16) 62%, transparent),
-    /* Viñeta lateral izquierda tenue: profundidad de lente. */
-    linear-gradient(to right, rgba(6, 8, 12, 0.2), transparent 24%);
-}
+/* Sin velo superior. Antes había un `.mt-map::before` con un degradado oscuro
+   de 132 px que "apoyaba" el header, pero comía mapa y ensuciaba la parte de
+   arriba. La vista es inmersiva: el mapa llega al borde y el header flota
+   transparente sobre él. Solo el velo INFERIOR (`::after`) sigue en pie. */
 
 /* ---- Pon tu precio ------------------------------------------------------
    El paso que decide cuánto cuesta el viaje. Es una tarjeta con borde
@@ -1018,15 +1132,18 @@
   }
 }
 
-/* Destino (ARRIBA): punto negro macizo con borde claro. Es el extremo que
-   manda en la pantalla y el color de la ruta, como el pin negro de Uber. */
+/* Destino (ARRIBA): punto ámbar coral macizo con borde claro. Es el extremo
+   que manda en la pantalla y lleva el mismo color que la ruta y que el pin,
+   así que el ojo une los tres sin pensarlo. */
 .mt-route__dot--to {
   width: 11px;
   height: 11px;
   margin-left: -0.5px;
-  background: #0b0f15;
-  border: 2px solid rgba(255, 255, 255, 0.82);
-  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.35);
+  background: var(--mt-dest);
+  border: 2px solid rgba(255, 255, 255, 0.86);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--mt-dest) 22%, transparent),
+    0 0 10px color-mix(in srgb, var(--mt-dest) 45%, transparent);
 }
 
 /* ---- Barra conectora ---------------------------------------------------
