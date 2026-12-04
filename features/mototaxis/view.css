@@ -1063,17 +1063,31 @@
   padding: 0;
 }
 
+/* ---- Vehículos en una sola línea ---------------------------------------
+   Antes cada tarjeta llevaba dos renglones (nombre + "Casco incluido · llega
+   en 3 min") y medía 85 px. Tres tarjetas se comían 483 px de hoja y dejaban
+   el mapa en 361 px. Ahora van en UNA fila de tres columnas: el ícono arriba
+   y el nombre debajo. Todo el bloque mide 76 px en lugar de 267. */
+.mt-services {
+  flex-direction: row;
+  gap: 6px;
+}
+
+.mt-services > li { flex: 1 1 0; min-width: 0; }
+
 .mt-service {
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  height: 100%;
+  padding: 9px 6px;
+  text-align: center;
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
   width: 100%;
-  padding: 13px var(--space-3);
-  border-radius: 17px;
+  border-radius: 14px;
   border: 1.5px solid rgba(255, 255, 255, 0.1);
   background: rgba(255, 255, 255, 0.05);
   color: #fff;
-  text-align: left;
   cursor: pointer;
   transition: border-color 200ms ease, background 200ms ease, transform 150ms var(--ease-out);
 }
@@ -1089,9 +1103,9 @@
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 44px;
-  height: 44px;
-  border-radius: 13px;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
   background: rgba(255, 255, 255, 0.07);
   color: #fff;
 }
@@ -1101,25 +1115,43 @@
   color: var(--fv-accent);
 }
 
-.mt-service__icon svg { width: 26px; height: 26px; }
+.mt-service__icon svg { width: 19px; height: 19px; }
 
+/* Nombre centrado bajo el ícono. El detalle largo ("Casco incluido · llega en
+   3 min") no cabe en una columna de 110 px y era justo lo que empujaba la
+   hoja hacia arriba; el dato sigue disponible en el aria-label del botón. */
 .mt-service__body {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
+  display: block;
   min-width: 0;
-  flex: 1 1 auto;
+  max-width: 100%;
 }
 
 .mt-service__name {
-  font-size: 15px;
+  display: block;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: -0.01em;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .mt-service__desc {
-  font-size: 12.5px;
-  color: rgba(255, 255, 255, 0.48);
+  display: none;
+}
+
+/* El estado activo se marca con un punto: sin descripción, la selección
+   necesita una señal inequívoca además del color. */
+.mt-service.is-active .mt-service__name::after {
+  content: "";
+  display: block;
+  width: 4px;
+  height: 4px;
+  margin: 3px auto 0;
+  border-radius: 50%;
+  background: var(--fv-accent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--fv-accent) 80%, transparent);
 }
 
 .mt-service__price {
@@ -1288,13 +1320,23 @@
 
 .mt-count__unit {
   position: absolute;
-  bottom: 26px;
-  font-size: 10px;
-  font-weight: 600;
+  /* El número de 29 px ocupa hasta ~25 px bajo el centro; con `bottom: 26px`
+     el texto "seg" caía justo sobre las cifras y se sobreponían. Se ancla al
+     borde inferior del anillo y se le da su propio renglón. */
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.42);
+  pointer-events: none;
 }
+
+/* El número se centra un poco hacia arriba para dejar sitio a la unidad. */
+.mt-count__num { transform: translateY(-4px); }
 
 /* Últimos segundos: el rojo avisa sin gritar. */
 .mt-count.is-urgent .mt-count__bar {
@@ -1971,6 +2013,57 @@
 
 .mt-app[data-step="oferta"] .mt-next {
   margin-top: var(--space-1);
+}
+
+/* ---- Paso · ¿En qué quieres viajar? ------------------------------------
+   La ruta va en una sola línea (destino → origen) y el título queda como
+   rótulo fino: todo el alto ahorrado se lo queda el mapa. */
+.mt-app[data-step="vehiculo"] .mt-route {
+  padding: 7px 11px;
+  gap: 5px;
+  border-radius: 13px;
+}
+
+.mt-app[data-step="vehiculo"] .mt-route__line { top: 18px; bottom: 18px; }
+
+.mt-app[data-step="vehiculo"] .mt-route__text { font-size: 13px; }
+
+.mt-app[data-step="vehiculo"] .mt-route__to .mt-route__text { font-size: 13.5px; }
+
+.mt-app[data-step="vehiculo"] .mt-route__edit {
+  padding: 4px 10px;
+  font-size: 11.5px;
+}
+
+.mt-app[data-step="vehiculo"] .mt-title {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.mt-app[data-step="vehiculo"] .mt-trip {
+  padding: 5px 10px;
+  border-radius: 11px;
+}
+
+.mt-app[data-step="vehiculo"] .mt-next {
+  min-height: 42px;
+  margin-top: 2px;
+  font-size: 14.5px;
+}
+
+/* La hoja de vehículos se sostiene por encima del dock flotante: el botón
+   Continuar debe quedar visible, no debajo del cristal de la barra. Se
+   reserva el alto del dock (68 px) más su aire inferior. */
+.mt-app[data-step="vehiculo"] .mt-sheet {
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+}
+
+.mt-app[data-step="vehiculo"] .mt-step {
+  gap: 8px;
+  padding-bottom: 0;
 }
 
 /* ---- Paso · Todo listo -------------------------------------------------

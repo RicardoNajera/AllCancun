@@ -286,6 +286,7 @@ export default {
                 <li>
                   <button type="button" class="mt-service${s.popular ? " is-active" : ""}"
                           data-service="${s.id}"
+                          aria-label="${s.name}: ${s.desc}, llega en ${s.eta}"
                           aria-pressed="${s.popular ? "true" : "false"}">
                     <span class="mt-service__icon" aria-hidden="true">${s.icon}</span>
                     <span class="mt-service__body">
