@@ -103,7 +103,7 @@ function categoryIcon(place) {
 
 /* Marcador kawaii: gatito con mejillas rosadas dentro de un pin */
 const kawaiiPinIcon = `
-  <svg viewBox="0 0 44 56" fill="none" aria-hidden="true">
+  <svg viewBox="0 0 44 56" width="30" height="38" fill="none" aria-hidden="true">
     <defs>
       <linearGradient id="mt-origin-body" x1="8" y1="4" x2="36" y2="52" gradientUnits="userSpaceOnUse">
         <stop stop-color="#9fd4ff" />
@@ -116,7 +116,7 @@ const kawaiiPinIcon = `
     </defs>
 
     <!-- Halo del pasajero: una mancha difusa bajo el pin, del mismo azul que
-         "Tu ubicación" en la hoja. Refuerza que este punto eres tú. -->
+         "Mi ubicación" en la hoja. Refuerza que este punto eres tú. -->
     <ellipse cx="22" cy="30" rx="20" ry="19" fill="url(#mt-origin-halo)" />
 
     <!-- Cuerpo del pin, azul: el mismo color que el origen en el bloque de
@@ -234,18 +234,22 @@ export default {
 
           <!-- ══ Paso 2 · ¿En qué quieres viajar? ══ -->
           <div class="mt-step" data-step-panel="vehiculo" hidden>
-            <!-- Orden de lectura de un viaje real: primero de dónde SALES y
-                 luego a dónde VAS.
-                   1. "Tu ubicación" arriba, en AZUL y con el punto lleno: es
-                      el punto de partida, el único que ya está confirmado.
-                   2. El destino abajo, en GRIS: todavía no se ha llegado a él.
-                 Entre los dos corre una barra que se dibuja del azul al gris,
-                 con un pulso que viaja hacia el destino y se detiene antes de
-                 llegar: comunica "en camino" sin mentir. -->
+            <!-- Orden visual del viaje: primero A DÓNDE VAS y luego de dónde
+                 SALES, como en Uber y Apple Maps (el destino manda).
+                   1. Arriba el DESTINO: lo que el usuario acaba de elegir.
+                      Va en blanco roto y con pin negro, el color de la ruta.
+                   2. Abajo "Mi ubicación", en AZUL: el punto de partida, el
+                      único que ya se conoce sin preguntar.
+                 Entre los dos corre una barra que se dibuja de arriba (destino)
+                 hacia abajo (origen), con un pulso que viaja hacia el origen y
+                 se detiene antes de llegar: el vehículo viene a por ti. -->
             <div class="mt-route">
-              <div class="mt-route__from">
-                <span class="mt-route__dot mt-route__dot--from"></span>
-                <span class="mt-route__text" data-route-origin>Tu ubicación</span>
+              <div class="mt-route__to">
+                <span class="mt-route__dot mt-route__dot--to"></span>
+                <span class="mt-route__text" data-route-dest>Destino</span>
+                <button type="button" class="mt-route__edit" data-action="edit-dest">
+                  Cambiar
+                </button>
               </div>
 
               <!-- Barra conectora: el trazo animado vive aquí. -->
@@ -254,12 +258,9 @@ export default {
                 <span class="mt-route__track-pulse"></span>
               </div>
 
-              <div class="mt-route__to">
-                <span class="mt-route__dot mt-route__dot--to"></span>
-                <span class="mt-route__text" data-route-dest>Destino</span>
-                <button type="button" class="mt-route__edit" data-action="edit-dest">
-                  Cambiar
-                </button>
+              <div class="mt-route__from">
+                <span class="mt-route__dot mt-route__dot--from"></span>
+                <span class="mt-route__text" data-route-origin>Mi ubicación</span>
               </div>
             </div>
 
@@ -614,18 +615,19 @@ export default {
         if (kind === "origin") {
           el.innerHTML = kawaiiPinIcon;
           el.setAttribute("role", "img");
-          el.setAttribute("aria-label", label || "Tu ubicación");
+          el.setAttribute("aria-label", label || "Mi ubicación");
         } else {
           /* Sin esto el marcador de destino se creaba vacío: existía en el
              DOM pero no se veía nada en el mapa, así que al elegir destino
              no aparecía la ruta completa.
-             El destino va en GRIS: es la meta, todavía no se llega. El azul
-             queda reservado al pasajero, así los dos extremos no compiten. */
+             El destino va en NEGRO, como el pin de Apple Maps y como la ruta:
+             el color de la meta es el color del trazo. El azul se queda para
+             el pasajero. */
           el.innerHTML = `
-            <svg viewBox="0 0 28 36" width="28" height="36" fill="none" aria-hidden="true">
-              <path d="M14 35s12-11.4 12-20A12 12 0 0 0 2 15c0 8.6 12 20 12 20Z"
-                    fill="#7d8797" stroke="rgba(6,10,16,0.6)" stroke-width="1.6" />
-              <circle cx="14" cy="15" r="4.4" fill="#e7ecf4" opacity="0.75" />
+            <svg viewBox="0 0 30 38" width="30" height="38" fill="none" aria-hidden="true">
+              <path d="M15 37s13-12.2 13-21.4A13 13 0 0 0 2 15.6C2 24.8 15 37 15 37Z"
+                    fill="#0b0f15" stroke="rgba(255,255,255,0.92)" stroke-width="2" />
+              <circle cx="15" cy="15.6" r="4.6" fill="#ffffff" />
             </svg>`;
           el.setAttribute("role", "img");
           el.setAttribute("aria-label", label || "Destino");
@@ -1087,16 +1089,15 @@ export default {
 
       const drawRoute = (geometry) => {
         if (!map) return;
+        /* Se normaliza ANTES de pintar: `line-trim-offset` y `line-progress`
+           se miden del primer punto al último, así que si la geometría viniera
+           invertida el trazo crecería desde el destino hacia el pasajero. */
+        if (geometry?.coordinates?.length) asegurarSalidaEnOrigen(geometry);
         const source = map.getSource("mt-route");
         const data = geometry
           ? { type: "Feature", properties: {}, geometry }
           : { type: "FeatureCollection", features: [] };
         source?.setData(data);
-        /* El degradado mide la ruta por `line-progress`, que va del primer
-           punto al último. Si la geometría viniera invertida, el azul
-           quedaría en el destino y el gris en el pasajero: se normaliza para
-           que el origen SIEMPRE sea el primer punto. */
-        if (geometry?.coordinates?.length) asegurarSalidaEnOrigen(geometry);
         if (geometry) animarTrazo();
       };
 
@@ -1115,8 +1116,12 @@ export default {
 
       /* La ruta se dibuja desde el origen hacia el destino, como en el iPhone:
          el trazo crece en lugar de aparecer entero de golpe. Se hace con
-         `line-gradient` y `line-progress` animado por frame. */
+         `line-trim-offset` animado por frame (ver `animarTrazo`). */
       let trazoFrame = 0;
+      /* Trazo que se dibuja desde el ORIGEN del pasajero hacia el destino.
+         Como la ruta ahora es de un solo color (negro), no se puede "revelar"
+         con un degradado: se recorta la línea por el final con
+         `line-trim-offset`, que es lo que hace MapLibre para este caso. */
       const animarTrazo = () => {
         if (!map?.getLayer("mt-route-line")) return;
         cancelAnimationFrame(trazoFrame);
@@ -1126,24 +1131,11 @@ export default {
           const avance = Math.min(1, (ahora - t0) / DURACION);
           /* Curva suave al final: el trazo frena al llegar al destino. */
           const p = 1 - (1 - avance) ** 2.2;
-          const visible = Math.max(0.001, p);
           try {
-            map.setPaintProperty("mt-route-line", "line-gradient", [
-              "interpolate", ["linear"], ["line-progress"],
-              /* La parte aún no recorrida queda transparente: así se ve
-                 "crecer" el trazo desde el origen. */
-              0, "#4fa8ff",
-              Math.max(0.001, Math.min(0.12, visible)), "#4fa8ff",
-              Math.max(0.002, Math.min(0.55, visible * 0.55)), "#8f98a6",
-              Math.max(0.003, Math.min(0.999, visible)), visible >= 0.999 ? "#5d6573" : "rgba(93,101,115,0)",
-              1, visible >= 0.999 ? "#5d6573" : "rgba(93,101,115,0)",
-            ]);
-            map.setPaintProperty("mt-route-glow", "line-gradient", [
-              "interpolate", ["linear"], ["line-progress"],
-              0, "rgba(159,212,255,0.55)",
-              Math.max(0.002, Math.min(0.999, visible * 0.35)), "rgba(159,212,255,0)",
-              1, "rgba(159,212,255,0)",
-            ]);
+            /* [inicio, fin]: se abre desde 0 hacia 1. El cierre se limita a
+               1 - p, así el extremo visible avanza desde el origen. */
+            map.setPaintProperty("mt-route-line", "line-trim-offset", [0, 1 - p]);
+            map.setPaintProperty("mt-route-glow", "line-trim-offset", [0, 1 - p]);
           } catch {
             /* Si la capa aún no existe (estilo recargando) se aborta callado:
                el próximo drawRoute() la vuelve a pintar. */
@@ -1154,10 +1146,61 @@ export default {
         trazoFrame = requestAnimationFrame(pinta);
       };
 
-      /* Encuadre de la ruta. El hueco útil no es la pantalla entera: arriba
-         manda el header (68 px) y abajo la hoja, que crece con los
-         resultados. Se mide en vivo para que la ruta entera quede a la vista
-         y no con un extremo debajo de la hoja. */
+      /* Calcula el hueco útil (header arriba, hoja abajo). Se devuelve aparte
+         porque hace falta DOS veces: para el encuadre (`fitBounds`) y para el
+         padding persistente del mapa. */
+      const huecoUtil = () => {
+        const hoja = root.querySelector("[data-sheet]");
+        const header = root.querySelector(".app-header")?.getBoundingClientRect().bottom || 68;
+        const alto = window.innerHeight;
+        /* El pin del destino mide 43 px y se ancla por la PUNTA: la punta es
+           la coordenada, y la cabeza sobresale 43 px hacia arriba. Por eso el
+           margen superior nunca puede bajar del alto del pin más un respiro,
+           o la cabeza queda bajo el header (en pantallas bajas se veía el pin
+           cortado por la barra). */
+        const ALTO_PIN = 43;
+        const arribaDeseado = Math.round(header) + 76;
+        const abajoDeseado = hoja
+          ? Math.round(alto - hoja.getBoundingClientRect().top + 18)
+          : Math.round(alto * 0.4);
+        /* TOPE: la hoja manda. Su margen real (404 px aquí) se respeta casi
+           entero, porque la ruta no puede dibujarse debajo del cristal. Solo
+           se recorta si con eso dejaría menos de 150 px de hueco útil, y en
+           ese caso cede la hoja un poco, nunca el pin de arriba. */
+        const minimoUtil = 150;
+        let arriba = arribaDeseado;
+        let abajo = abajoDeseado;
+        const maxAbajo = Math.max(40, alto - arriba - minimoUtil);
+        if (abajo > maxAbajo) abajo = maxAbajo;
+        return { top: arriba, bottom: Math.max(40, abajo), left: 30, right: 30 };
+      };
+
+      /* Encuadre de la ruta. */
+      const fitRoute = (geometry) => {
+        if (!map || !geometry?.coordinates?.length) return;
+        const bounds = geometry.coordinates.reduce(
+          (acc, coord) => acc.extend(coord),
+          new window.maplibregl.LngLatBounds(geometry.coordinates[0], geometry.coordinates[0])
+        );
+        /* La geometría y los pines no siempre coinciden: el proveedor de rutas
+           puede devolver un trazado que termina en un punto distinto del POI
+           elegido (o el origen real difiere del primer vértice). Si solo se
+           encuadra la geometría, el pin del destino queda fuera del cuadro y
+           se ve pegado al header. Se incluyen los dos extremos reales. */
+        if (origin) bounds.extend([origin.lng, origin.lat]);
+        if (destination?.center) bounds.extend([destination.center.lng, destination.center.lat]);
+        const padding = huecoUtil();
+        /* El padding va SOLO en `fitBounds`. Antes se llamaba también a
+           `setPadding`, y MapLibre lo aplicaba dos veces al desplazar el
+           encuadre: la ruta se iba hacia abajo y terminaba bajo la hoja. */
+        map.fitBounds(bounds, { padding, maxZoom: 15.5, duration: 700 });
+      };
+      /* Expuesto para el arnés de pruebas: permite leer qué padding se aplicó
+         sin adivinar. No se usa en producción. */
+      if (window.__MT_DEBUG__) window.__mtFitRoute = fitRoute;
+
+      /* Encuadre de dos puntos (sin ruta todavía). El hueco útil no es la
+         pantalla entera: arriba manda el header y abajo la hoja. */
       const encuadrarPuntos = (puntos) => {
         if (!map || !window.maplibregl || !puntos?.length) return;
         const validos = puntos.filter((p) => p && Number.isFinite(p.lat) && Number.isFinite(p.lng));
@@ -1169,69 +1212,8 @@ export default {
         validos.forEach((p) => bounds.extend([p.lng, p.lat]));
         /* El tamaño del mapa lo mantiene sincronizado un ResizeObserver;
            aquí no se toca para no dejar el lienzo en blanco a medio pintar. */
-        /* El hueco útil NO es la pantalla: arriba está el header y abajo la
-           hoja. Con un padding fijo la ruta se centraba en los 844 px y el
-           destino caía debajo de la hoja. Se mide la hoja en vivo. */
-        const hoja = root.querySelector("[data-sheet]");
-        const arribaHeader = root.querySelector(".app-header")?.getBoundingClientRect().bottom || 68;
-        const abajo = hoja
-          ? Math.round(window.innerHeight - hoja.getBoundingClientRect().top)
-          : Math.round(window.innerHeight * 0.4);
-        map.fitBounds(bounds, {
-          padding: {
-            /* Aire bajo el header para que el pin del destino no quede pegado
-               a la barra superior. El pin mide 36 px de alto y se ancla por
-               su punta, así que el margen tiene que cubrir el pin completo
-               más un respiro; con 26 px la cabeza del pin se metía debajo de
-               la barra y el destino parecía estar fuera de la ventana. */
-            top: Math.round(arribaHeader) + 54,
-            /* La hoja ahora se ajusta a su contenido, así que vale medirla
-               en vivo sin topes fijos: el destino queda por encima del
-               cristal y no debajo. */
-            bottom: Math.max(96, abajo + 26),
-            left: 34,
-            right: 34,
-          },
-          maxZoom: 15.5,
-          duration: 700,
-        });
-      };
-
-      const fitRoute = (geometry) => {
-        if (!map || !geometry?.coordinates?.length) return;
-        const bounds = geometry.coordinates.reduce(
-          (acc, coord) => acc.extend(coord),
-          new window.maplibregl.LngLatBounds(geometry.coordinates[0], geometry.coordinates[0])
-        );
-        map.fitBounds(bounds, {
-          /* El encuadre tiene que dejar la ruta entera a la vista, no solo
-             centrada. Arriba manda el header (68 px) y abajo la hoja, que
-             crece cuando aparecen resultados: con 60 fijos la parte baja de
-             la ruta quedaba debajo de la hoja. Se mide en vivo. */
-          padding: (() => {
-            const hoja = root.querySelector("[data-sheet]");
-            /* El pin del destino mide 36 px y se ancla por la punta: el
-               margen superior tiene que cubrirlo entero o su cabeza se mete
-               debajo del header y parece que el destino quedó fuera. */
-            const arriba = 68 + 46;
-            const abajo = hoja
-              ? Math.max(70, Math.round(window.innerHeight - hoja.getBoundingClientRect().top + 14))
-              : 200;
-            /* El tope ya no es la mitad de la pantalla: ahora los paneles se
-               ajustan a su contenido y la hoja puede ser muy baja, así que
-               limitar el padding recortaba la ruta sin motivo. Se deja que
-               mande la hoja real, con un margen de 8 px para que el trazo no
-               roce el borde superior del cristal. */
-            return {
-              top: arriba,
-              bottom: Math.min(abajo, window.innerHeight - arriba - 120),
-              left: 34,
-              right: 34,
-            };
-          })(),
-          maxZoom: 15.5,
-          duration: 700,
-        });
+        const padding = huecoUtil();
+        map.fitBounds(bounds, { padding, maxZoom: 15.5, duration: 700 });
       };
 
       const ensureRouteLayers = () => {
@@ -1244,17 +1226,23 @@ export default {
           data: { type: "FeatureCollection", features: [] },
         });
 
-        /* La ruta va en dos tramos con color propio: AZUL desde el origen
-           (donde está el pasajero) y GRIS hacia el destino (que todavía no se
-           alcanza). El degradado real entre ambos colores lo hace la capa
-           `mt-route-line` con `line-gradient`; el corte duro se veía tosco y
-           el gris no terminaba de leerse como "aún no llega". */
+        /* Ruta NEGRA, como Uber y Apple Maps: una sola línea oscura con un
+           borde claro alrededor (`casing`). El borde es lo que la hace legible
+           sobre cualquier mapa —asfalto claro, agua, parques— sin recurrir a
+           un color fuerte. El azul queda reservado para el pasajero. */
         map.addLayer({
           id: "mt-route-casing",
           type: "line",
           source: "mt-route",
           layout: { "line-cap": "round", "line-join": "round" },
-          paint: { "line-color": "#000000", "line-width": 9, "line-opacity": 0.26 },
+          paint: {
+            "line-color": "#ffffff",
+            "line-width": 10,
+            "line-opacity": 0.9,
+            /* Desenfocado: no es una segunda línea, es la separación entre la
+               ruta y el mapa. */
+            "line-blur": 0.4,
+          },
         });
         map.addLayer({
           id: "mt-route-line",
@@ -1262,33 +1250,22 @@ export default {
           source: "mt-route",
           layout: { "line-cap": "round", "line-join": "round" },
           paint: {
-            "line-width": 5,
-            "line-gradient": [
-              "interpolate",
-              ["linear"],
-              ["line-progress"],
-              /* Salida: azul del pasajero. */
-              0, "#4fa8ff",
-              0.12, "#4fa8ff",
-              /* A media ruta el azul cede suavemente al gris. */
-              0.55, "#8f98a6",
-              0.85, "#5d6573",
-              1, "#5d6573",
-            ],
+            "line-color": "#0b0f15",
+            "line-width": 5.5,
           },
         });
-        /* Pulso de llegada al origen: un halo corto que late sobre el primer
-           tramo y confirma de dónde sale el viaje. */
+        /* Reflejo tenue en el primer tramo: da volumen a la línea negra y
+           marca de dónde sale el viaje, sin teñirla de azul. */
         map.addLayer({
           id: "mt-route-glow",
           type: "line",
           source: "mt-route",
           layout: { "line-cap": "round", "line-join": "round" },
           paint: {
-            "line-color": "#9fd4ff",
-            "line-width": 2.2,
-            "line-opacity": 0.28,
-            "line-blur": 1.4,
+            "line-color": "#ffffff",
+            "line-width": 2,
+            "line-opacity": 0.16,
+            "line-blur": 1.6,
           },
         });
       };
@@ -1322,7 +1299,7 @@ export default {
             hideMapFallback();
             // Si la ubicación llegó antes que el mapa, pintamos el origen ahora
             clearMarkers("origin");
-            setMarker("origin", origin, "Tu ubicación");
+            setMarker("origin", origin, "Mi ubicación");
           });
 
 
@@ -1403,7 +1380,7 @@ export default {
             const { longitude: lng, latitude: lat } = pos.coords;
             origin = { lng, lat };
             clearMarkers("origin");
-            setMarker("origin", origin, "Tu ubicación");
+            setMarker("origin", origin, "Mi ubicación");
             // El panel de vidrio tapa la parte de abajo del mapa. En vez de
             // padding (que se desborda si el canvas es bajo), desplazamos el
             // centro con el offset real disponible.
@@ -1454,15 +1431,15 @@ export default {
       };
 
       const planTrip = async () => {
-        if (!destination) return;
+        if (!destination) return false;
         if (!tokenActual()) {
           traza("[mapa]", "ruta: sin token (se usa la tarifa estimada)");
           setError("Agrega tu token de Mapbox para calcular la ruta.");
-          return;
+          return false;
         }
         try {
           routeData = await fetchRoute(origin, destination.center, tokenActual());
-          if (destroyed) return;
+          if (destroyed) return false;
           traza("[mapa]", "ruta calculada", {
             destino: destination.name,
             metros: Math.round(routeData.distance || 0),
@@ -1470,9 +1447,15 @@ export default {
             tarifa: precioDeRuta(routeData.distance),
           });
           drawRoute(routeData.geometry);
-          fitRoute(routeData.geometry);
+          /* Se espera al layout definitivo antes de encuadrar: si se hace con
+             el alto anterior de la hoja, la ruta se escala para un hueco que
+             ya no existe y queda medio tapada. */
+          requestAnimationFrame(() => {
+            if (!destroyed && routeData?.geometry) fitRoute(routeData.geometry);
+          });
           paintTrip();
           setError("");
+          return true;
         } catch (err) {
           traza("[mapa]", "ruta: ERROR", { destino: destination?.name || null, mensaje: err?.message || String(err) });
           if (err.message === "token") {
@@ -1480,6 +1463,7 @@ export default {
           } else {
             setError("No pudimos trazar la ruta. Prueba con otra dirección.");
           }
+          return false;
         }
       };
 
@@ -1572,11 +1556,6 @@ export default {
         });
         clearMarkers("destination");
         setMarker("destination", place.center, nombreLugar(place));
-        /* Con ruta, fitRoute() encuadra el trazado. Sin ruta (falta el
-           token de Mapbox) hay que encuadrar igual los dos puntos; si no,
-           el destino elegido se quedaba fuera de la pantalla y no se veía
-           de dónde a dónde se va. */
-        encuadrarPuntos([origin, place.center]);
         if (input) input.value = place.name && place.name.length > 2 ? place.name : (place.address || place.name || "");
         if (resultsEl) {
           resultsEl.hidden = true;
@@ -1584,11 +1563,26 @@ export default {
         }
         if (quickEl) quickEl.hidden = true;
         setError("");
-        planTrip();
-        /* Al elegir destino se avanza al paso del vehículo: es la pregunta
-           siguiente y no se pregunta nada antes de tiempo. */
-        pintarResumen();
+        /* 1) Primero se cambia de paso: así la hoja ya tiene su alto FINAL y
+              la franja de mapa es la definitiva.
+           2) Se calcula la ruta y, cuando llega, `planTrip` encuadra con el
+              layout correcto. Antes se encuadraba aquí mismo —con el alto del
+              paso viejo— y la ruta se estiraba hasta debajo de la hoja, así
+              que solo se veía un trozo.
+           3) Si no hay ruta (sin token), se encuadran los dos puntos cuando el
+              layout ya se aplicó, para no dejar el destino fuera de cuadro. */
         irA("vehiculo");
+        pintarResumen();
+        const conRuta = planTrip();
+        requestAnimationFrame(() => {
+          requestAnimationFrame(async () => {
+            if (destroyed) return;
+            const llego = await conRuta;
+            if (destroyed) return;
+            /* `planTrip` ya encuadró si hubo ruta; si no, encuadramos puntos. */
+            if (!llego) encuadrarPuntos([origin, place.center]);
+          });
+        });
       };
 
       const runSearch = async (query) => {

@@ -74,8 +74,11 @@
 
 .mt-pin svg { display: block; }
 
-.mt-pin--origin svg { width: 44px; height: 56px; }
-.mt-pin--destination svg { width: 28px; height: 36px; }
+/* Pines: el destino manda (es a donde vas) y por eso es el más grande; el
+   origen basta con ser legible, porque ya está en pantalla al abrir. Los dos
+   se anclan por la punta, así que el alto importa para el encuadre. */
+.mt-pin--origin svg { width: 30px; height: 38px; }
+.mt-pin--destination svg { width: 34px; height: 43px; }
 
 
 
@@ -1015,45 +1018,46 @@
   }
 }
 
-/* Destino: anillo hueco en gris. Hueco —no relleno— porque el destino es una
-   promesa, no un hecho: contrasta con el punto macizo del origen. */
+/* Destino (ARRIBA): punto negro macizo con borde claro. Es el extremo que
+   manda en la pantalla y el color de la ruta, como el pin negro de Uber. */
 .mt-route__dot--to {
   width: 11px;
   height: 11px;
   margin-left: -0.5px;
-  background: transparent;
-  border: 2px solid rgba(255, 255, 255, 0.55);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.07);
+  background: #0b0f15;
+  border: 2px solid rgba(255, 255, 255, 0.82);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.35);
 }
 
 /* ---- Barra conectora ---------------------------------------------------
-   Ocupa el hueco entre los dos puntos. La base es una línea gris tenue: es
-   el trayecto "pendiente". Encima se dibuja el relleno azul→gris y, sobre
-   ese, un pulso corto que recorre la barra y se desvanece al final. */
+   Ocupa el hueco entre los dos puntos. La base es una línea negra tenue: es
+   el trayecto "pendiente". Encima se dibuja el relleno negro y, sobre ese,
+   un pulso claro que la recorre de arriba abajo y se desvanece al final. */
 .mt-route__track {
   position: relative;
   height: 22px;
   /* Alineada con el centro de los puntos: 10 px de punto + 9 px de gap. */
   margin-left: 4px;
-  /* 3 px: con 2 px la barra se leia como un pelo suelto y el pulso casi no
-     se distinguia a tamano de telefono. */
-  width: 3px;
-  border-radius: 3px;
+  /* 4 px: con 2-3 px la barra se leía como un pelo suelto y el pulso casi no
+     se distinguía a tamaño de teléfono. */
+  width: 4px;
+  border-radius: 4px;
   background: rgba(255, 255, 255, 0.16);
   overflow: hidden;
 }
 
-/* Relleno permanente: azul arriba (origen) y gris abajo (destino), con el
-   mismo degradado que la ruta del mapa para que se lean como lo mismo. */
+/* Relleno permanente: negro con un halo claro a los lados para que se lea
+   sobre cualquier mapa, del mismo color que la ruta. */
 .mt-route__track-fill {
   position: absolute;
   inset: 0;
   border-radius: inherit;
   background: linear-gradient(
     to bottom,
-    var(--fv-accent) 0%,
-    color-mix(in srgb, var(--fv-accent) 62%, #8f98a6) 42%,
-    rgba(255, 255, 255, 0.46) 100%
+    #f4f6f9 0%,
+    #0b0f15 22%,
+    #0b0f15 78%,
+    var(--fv-accent) 100%
   );
   transform-origin: top center;
   animation: mt-track-grow 700ms var(--ease-out) 120ms both;
@@ -1064,8 +1068,8 @@
   to { transform: scaleY(1); }
 }
 
-/* El pulso: un trazo claro que baja, se desvanece al llegar y vuelve a
-   empezar. Es el "vehículo en camino". */
+/* El pulso: un trazo claro que baja del destino hacia "Mi ubicación", se
+   desvanece al llegar y vuelve a empezar. Es el vehículo viniendo a por ti. */
 .mt-route__track-pulse {
   position: absolute;
   left: 0;
@@ -1103,11 +1107,16 @@
   text-overflow: ellipsis;
 }
 
-/* ORIGEN: azul, en su peso de acento. */
+/* ORIGEN (abajo): azul, en su peso de acento. */
 .mt-route__from .mt-route__text {
   color: var(--fv-accent);
   font-weight: 650;
   letter-spacing: -0.005em;
+}
+
+.mt-route__from {
+  align-items: center;
+  min-height: 20px;
 }
 
 .mt-route__to {
@@ -1116,13 +1125,14 @@
   min-height: 22px;
 }
 
-/* DESTINO: gris. Dos líneas como máximo —el nombre completo se lee sin abrir
-   nada— y el resto se corta con puntos suspensivos. */
+/* DESTINO (arriba): blanco roto, el texto con más peso del bloque. Dos líneas
+   como máximo —el nombre completo se lee sin abrir nada— y el resto se corta
+   con puntos suspensivos. */
 .mt-route__to .mt-route__text {
   font-size: 14px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-  color: rgba(255, 255, 255, 0.62);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #f4f6f9;
   padding-right: 76px;
   white-space: normal;
   display: -webkit-box;
@@ -2237,6 +2247,121 @@
   padding-bottom: 0;
 }
 
+/* ---- Paso · ¿En qué quieres viajar? · compacto -------------------------
+   Este panel era el que más mapa se comía. Se aprieta en tres frentes:
+     1. El título deja de ser un titular: 15 px → 12.5 px, en versalitas.
+        Sigue diciendo lo mismo y libera ~9 px.
+     2. La ruta pasa de tarjeta alta a dos líneas pegadas: el hueco entre el
+        destino y "Mi ubicación" baja a 4 px y la barra a 18 px.
+     3. Los vehículos pasan a filas más bajas (icono 28 px).
+   Todo el alto ganado se lo queda la franja del mapa donde ahora se ve la
+   ruta completa.
+
+   Va con `!important` deliberado: hay varias reglas anteriores con la misma
+   especificidad que peleaban entre sí (y ganaba la última del archivo, no la
+   más específica), así que una sola declaración aquí manda sin ambigüedad. */
+.mt-app[data-step="vehiculo"] .mt-step {
+  gap: 6px !important;
+}
+
+.mt-app[data-step="vehiculo"] .mt-route {
+  padding: 6px 10px !important;
+  gap: 4px !important;
+  border-radius: 12px !important;
+}
+
+/* La barra necesita algo más de cuerpo en el bloque compacto (donde todo va
+   más junto) para que el pulso se lea como "vehículo en camino" y no como un
+   pelo suelto. */
+.mt-app[data-step="vehiculo"] .mt-route__track {
+  width: 4px !important;
+  height: 26px !important;
+  margin-left: 3px !important;
+}
+
+.mt-app[data-step="vehiculo"] .mt-route__to,
+.mt-app[data-step="vehiculo"] .mt-route__from {
+  min-height: 0 !important;
+}
+
+.mt-app[data-step="vehiculo"] .mt-route__to .mt-route__dot {
+  margin-top: 5px !important;
+}
+
+.mt-app[data-step="vehiculo"] .mt-route__to .mt-route__text {
+  font-size: 13.5px !important;
+  line-height: 1.25 !important;
+}
+
+.mt-app[data-step="vehiculo"] .mt-route__from .mt-route__text {
+  font-size: 12px !important;
+}
+
+.mt-app[data-step="vehiculo"] .mt-route__sub {
+  font-size: 10px !important;
+  margin-left: 20px !important;
+}
+
+.mt-app[data-step="vehiculo"] .mt-route__edit {
+  padding: 3px 9px !important;
+  font-size: 11px !important;
+  top: 0 !important;
+}
+
+/* Rótulo fino, no titular. */
+.mt-app[data-step="vehiculo"] .mt-title {
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+  text-transform: uppercase !important;
+  margin: 2px 0 0 !important;
+  color: rgba(255, 255, 255, 0.5) !important;
+}
+
+.mt-app[data-step="vehiculo"] .mt-service {
+  /* Son columnas (icono arriba, nombre abajo): se recorta el aire interno y
+     el hueco entre icono y texto, que era lo que fijaba el alto de la fila. */
+  padding: 6px 4px !important;
+  border-radius: 12px !important;
+  gap: 3px !important;
+}
+
+.mt-app[data-step="vehiculo"] .mt-service__icon {
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 9px !important;
+}
+
+.mt-app[data-step="vehiculo"] .mt-service__icon svg {
+  width: 14px !important;
+  height: 14px !important;
+}
+
+.mt-app[data-step="vehiculo"] .mt-service__name {
+  font-size: 12.5px !important;
+}
+
+.mt-app[data-step="vehiculo"] .mt-service__desc {
+  font-size: 10px !important;
+  line-height: 1.2 !important;
+}
+
+.mt-app[data-step="vehiculo"] .mt-services {
+  gap: 3px !important;
+  margin-bottom: 2px !important;
+}
+
+.mt-app[data-step="vehiculo"] .mt-trip {
+  padding: 3px 9px !important;
+  border-radius: 9px !important;
+}
+
+.mt-app[data-step="vehiculo"] .mt-next {
+  min-height: 40px !important;
+  margin-top: 0 !important;
+  font-size: 14px !important;
+}
+
 /* ---- Paso · Todo listo -------------------------------------------------
    El anillo de cuenta atrás ocupaba 132 px de alto más 16 de aire: con el
    resumen y dos botones la hoja llegaba a 460 y además desplazaba 16 px.
@@ -2424,6 +2549,86 @@
 
   .mt-app[data-step="vehiculo"] .mt-route__sub {
     display: none;
+  }
+}
+
+
+/* ---- Pantallas bajas · el mapa manda ------------------------------------
+   En un iPhone SE (667 px) el panel de vehículos ocupaba 376 px y la franja
+   del mapa quedaba en ~290: la ruta se veía diminuta y el pin del destino
+   se cortaba contra el header. Este bloque aprieta un paso más todo el panel
+   para devolverle ~50 px al mapa. Va al FINAL del archivo a propósito: antes
+   hay otras reglas de `max-height` con la misma especificidad, y solo
+   ganando por orden se aplican estas. */
+@media (max-height: 720px) {
+  .mt-app[data-step="vehiculo"] .mt-sheet {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+
+  .mt-app[data-step="vehiculo"] .mt-step {
+    gap: 4px !important;
+  }
+
+  .mt-app[data-step="vehiculo"] .mt-route {
+    gap: 3px !important;
+    padding: 5px 9px !important;
+  }
+
+  .mt-app[data-step="vehiculo"] .mt-route__track {
+    height: 18px !important;
+  }
+
+  .mt-app[data-step="vehiculo"] .mt-route__to .mt-route__text {
+    font-size: 12.5px !important;
+  }
+
+  .mt-app[data-step="vehiculo"] .mt-route__from .mt-route__text {
+    font-size: 11.5px !important;
+  }
+
+  .mt-app[data-step="vehiculo"] .mt-title {
+    margin-top: 0 !important;
+    font-size: 10.5px !important;
+  }
+
+  .mt-app[data-step="vehiculo"] .mt-service {
+    gap: 2px !important;
+    padding: 4px 3px !important;
+  }
+
+  .mt-app[data-step="vehiculo"] .mt-service__icon {
+    width: 22px !important;
+    height: 22px !important;
+  }
+
+  .mt-app[data-step="vehiculo"] .mt-service__icon svg {
+    width: 12px !important;
+    height: 12px !important;
+  }
+
+  .mt-app[data-step="vehiculo"] .mt-service__name {
+    font-size: 11.5px !important;
+  }
+
+  .mt-app[data-step="vehiculo"] .mt-service__desc {
+    font-size: 9px !important;
+  }
+
+  .mt-app[data-step="vehiculo"] .mt-trip {
+    padding: 2px 8px !important;
+  }
+
+  .mt-app[data-step="vehiculo"] .mt-trip__label {
+    font-size: 9px !important;
+  }
+
+  .mt-app[data-step="vehiculo"] .mt-trip__metric strong {
+    font-size: 12px !important;
+  }
+
+  .mt-app[data-step="vehiculo"] .mt-next {
+    min-height: 36px !important;
+    font-size: 13.5px !important;
   }
 }
 
