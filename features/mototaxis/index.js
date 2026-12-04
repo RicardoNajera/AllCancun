@@ -105,46 +105,33 @@ function categoryIcon(place) {
 const kawaiiPinIcon = `
   <svg viewBox="0 0 44 56" fill="none" aria-hidden="true">
     <defs>
-      <linearGradient id="mt-kawaii-body" x1="8" y1="4" x2="36" y2="52" gradientUnits="userSpaceOnUse">
-        <stop stop-color="#fff6fa" />
-        <stop offset="1" stop-color="#ffe0ee" />
+      <linearGradient id="mt-origin-body" x1="8" y1="4" x2="36" y2="52" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#9fd4ff" />
+        <stop offset="1" stop-color="#4fa8ff" />
       </linearGradient>
-      <linearGradient id="mt-kawaii-face" x1="10" y1="10" x2="34" y2="38" gradientUnits="userSpaceOnUse">
-        <stop stop-color="#ffd1e3" />
-        <stop offset="1" stop-color="#ffb3d1" />
-      </linearGradient>
+      <radialGradient id="mt-origin-halo" cx="0.5" cy="0.5" r="0.5">
+        <stop stop-color="#4fa8ff" stop-opacity="0.42" />
+        <stop offset="1" stop-color="#4fa8ff" stop-opacity="0" />
+      </radialGradient>
     </defs>
 
-    <!-- cuerpo del pin -->
+    <!-- Halo del pasajero: una mancha difusa bajo el pin, del mismo azul que
+         "Tu ubicación" en la hoja. Refuerza que este punto eres tú. -->
+    <ellipse cx="22" cy="30" rx="20" ry="19" fill="url(#mt-origin-halo)" />
+
+    <!-- Cuerpo del pin, azul: el mismo color que el origen en el bloque de
+         ruta, para que hoja y mapa hablen del mismo punto. -->
     <path d="M22 53.5c0 0 15.5-12.4 15.5-24.2C37.5 18.9 30.6 12 22 12S6.5 18.9 6.5 29.3C6.5 41.1 22 53.5 22 53.5z"
-          fill="url(#mt-kawaii-body)" stroke="#ff8ec0" stroke-width="1.6" />
+          fill="url(#mt-origin-body)" stroke="#c9e8ff" stroke-width="1.5" />
 
-    <!-- carita -->
-    <ellipse cx="22" cy="28" rx="11.5" ry="10.5" fill="url(#mt-kawaii-face)" />
+    <!-- Carita: ojos y boca en blanco sobre el azul, legibles a tamaño chico. -->
+    <circle cx="17.6" cy="27" r="2.6" fill="#ffffff" />
+    <circle cx="26.4" cy="27" r="2.6" fill="#ffffff" />
+    <circle cx="17.9" cy="27.4" r="1.3" fill="#0b2a44" />
+    <circle cx="26.7" cy="27.4" r="1.3" fill="#0b2a44" />
 
-    <!-- orejas -->
-    <path d="M13.4 21.6l-1.9-6.4 6.1 2.6z" fill="#ffb3d1" stroke="#ff8ec0"
-          stroke-width="1.3" stroke-linejoin="round" />
-    <path d="M30.6 21.6l1.9-6.4-6.1 2.6z" fill="#ffb3d1" stroke="#ff8ec0"
-          stroke-width="1.3" stroke-linejoin="round" />
-
-    <!-- ojos -->
-    <ellipse cx="17.9" cy="27.4" rx="1.75" ry="2.15" fill="#4a2b3a" />
-    <ellipse cx="26.1" cy="27.4" rx="1.75" ry="2.15" fill="#4a2b3a" />
-    <circle cx="18.5" cy="26.6" r="0.62" fill="#fff" />
-    <circle cx="26.7" cy="26.6" r="0.62" fill="#fff" />
-
-    <!-- mejillas -->
-    <ellipse cx="15.1" cy="30.6" rx="2.1" ry="1.25" fill="#ff7aab" opacity="0.55" />
-    <ellipse cx="28.9" cy="30.6" rx="2.1" ry="1.25" fill="#ff7aab" opacity="0.55" />
-
-    <!-- boquita :3 -->
-    <path d="M19.9 30.9q2.1 1.85 4.2 0" stroke="#4a2b3a" stroke-width="1.15"
-          stroke-linecap="round" fill="none" />
-
-    <!-- bigotes -->
-    <path d="M12.6 26.2h-3M12.9 28.9l-2.9.7M31.4 26.2h3M31.1 28.9l2.9.7"
-          stroke="#ff8ec0" stroke-width="0.95" stroke-linecap="round" opacity="0.75" />
+    <path d="M19.4 31.6q2.6 2.1 5.2 0" stroke="#ffffff" stroke-width="1.5"
+          stroke-linecap="round" fill="none" opacity="0.92" />
   </svg>`;
 
 /* Marcador de mototaxi: vista de frente, para que se lea a cualquier ángulo */
@@ -247,22 +234,32 @@ export default {
 
           <!-- ══ Paso 2 · ¿En qué quieres viajar? ══ -->
           <div class="mt-step" data-step-panel="vehiculo" hidden>
-            <!-- El destino va ARRIBA y en blanco: es lo que el pasajero acaba
-                 de elegir y lo que necesita confirmar. El origen queda abajo
-                 y en gris porque casi siempre es "Tu ubicación" y no se toca.
-                 También coincide con el mapa: el pin azul está arriba. -->
+            <!-- Orden de lectura de un viaje real: primero de dónde SALES y
+                 luego a dónde VAS.
+                   1. "Tu ubicación" arriba, en AZUL y con el punto lleno: es
+                      el punto de partida, el único que ya está confirmado.
+                   2. El destino abajo, en GRIS: todavía no se ha llegado a él.
+                 Entre los dos corre una barra que se dibuja del azul al gris,
+                 con un pulso que viaja hacia el destino y se detiene antes de
+                 llegar: comunica "en camino" sin mentir. -->
             <div class="mt-route">
-              <div class="mt-route__line" aria-hidden="true"></div>
+              <div class="mt-route__from">
+                <span class="mt-route__dot mt-route__dot--from"></span>
+                <span class="mt-route__text" data-route-origin>Tu ubicación</span>
+              </div>
+
+              <!-- Barra conectora: el trazo animado vive aquí. -->
+              <div class="mt-route__track" aria-hidden="true">
+                <span class="mt-route__track-fill"></span>
+                <span class="mt-route__track-pulse"></span>
+              </div>
+
               <div class="mt-route__to">
                 <span class="mt-route__dot mt-route__dot--to"></span>
                 <span class="mt-route__text" data-route-dest>Destino</span>
                 <button type="button" class="mt-route__edit" data-action="edit-dest">
                   Cambiar
                 </button>
-              </div>
-              <div class="mt-route__from">
-                <span class="mt-route__dot mt-route__dot--from"></span>
-                <span class="mt-route__text" data-route-origin>Tu ubicación</span>
               </div>
             </div>
 
@@ -621,20 +618,26 @@ export default {
         } else {
           /* Sin esto el marcador de destino se creaba vacío: existía en el
              DOM pero no se veía nada en el mapa, así que al elegir destino
-             no aparecía la ruta completa. */
+             no aparecía la ruta completa.
+             El destino va en GRIS: es la meta, todavía no se llega. El azul
+             queda reservado al pasajero, así los dos extremos no compiten. */
           el.innerHTML = `
             <svg viewBox="0 0 28 36" width="28" height="36" fill="none" aria-hidden="true">
               <path d="M14 35s12-11.4 12-20A12 12 0 0 0 2 15c0 8.6 12 20 12 20Z"
-                    fill="var(--fv-accent)" stroke="rgba(6,17,12,0.55)" stroke-width="1.6" />
-              <circle cx="14" cy="15" r="4.4" fill="#06110c" opacity="0.55" />
+                    fill="#7d8797" stroke="rgba(6,10,16,0.6)" stroke-width="1.6" />
+              <circle cx="14" cy="15" r="4.4" fill="#e7ecf4" opacity="0.75" />
             </svg>`;
           el.setAttribute("role", "img");
           el.setAttribute("aria-label", label || "Destino");
         }
         const marker = new window.maplibregl.Marker({
           element: el,
-          anchor: kind === "origin" ? "bottom" : "center",
+          /* `bottom` en ambos: la PUNTA del pin marca el punto exacto. Con
+             `center` el destino flotaba centrado y su punta caía más abajo,
+             así que parecía señalado un lugar distinto del elegido. */
+          anchor: "bottom",
         }).setLngLat([point.lng, point.lat]);
+
         if (label) marker.setPopup(new window.maplibregl.Popup({ offset: 22 }).setText(label));
         marker.addTo(map);
         markers.push({ kind, marker });
@@ -1089,6 +1092,66 @@ export default {
           ? { type: "Feature", properties: {}, geometry }
           : { type: "FeatureCollection", features: [] };
         source?.setData(data);
+        /* El degradado mide la ruta por `line-progress`, que va del primer
+           punto al último. Si la geometría viniera invertida, el azul
+           quedaría en el destino y el gris en el pasajero: se normaliza para
+           que el origen SIEMPRE sea el primer punto. */
+        if (geometry?.coordinates?.length) asegurarSalidaEnOrigen(geometry);
+        if (geometry) animarTrazo();
+      };
+
+      /* Invierte la geometría si el primer punto está más cerca del destino
+         que del origen. Compara distancias al cuadrado: basta para decidir. */
+      const asegurarSalidaEnOrigen = (geometry) => {
+        const coords = geometry.coordinates;
+        const dist2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2;
+        if (!origin || !destination?.center) return;
+        const a0 = coords[0];
+        const aN = coords[coords.length - 1];
+        const saleDeOrigen =
+          dist2(a0, [origin.lng, origin.lat]) <= dist2(aN, [origin.lng, origin.lat]);
+        if (!saleDeOrigen) geometry.coordinates = coords.slice().reverse();
+      };
+
+      /* La ruta se dibuja desde el origen hacia el destino, como en el iPhone:
+         el trazo crece en lugar de aparecer entero de golpe. Se hace con
+         `line-gradient` y `line-progress` animado por frame. */
+      let trazoFrame = 0;
+      const animarTrazo = () => {
+        if (!map?.getLayer("mt-route-line")) return;
+        cancelAnimationFrame(trazoFrame);
+        const DURACION = 900;
+        const t0 = performance.now();
+        const pinta = (ahora) => {
+          const avance = Math.min(1, (ahora - t0) / DURACION);
+          /* Curva suave al final: el trazo frena al llegar al destino. */
+          const p = 1 - (1 - avance) ** 2.2;
+          const visible = Math.max(0.001, p);
+          try {
+            map.setPaintProperty("mt-route-line", "line-gradient", [
+              "interpolate", ["linear"], ["line-progress"],
+              /* La parte aún no recorrida queda transparente: así se ve
+                 "crecer" el trazo desde el origen. */
+              0, "#4fa8ff",
+              Math.max(0.001, Math.min(0.12, visible)), "#4fa8ff",
+              Math.max(0.002, Math.min(0.55, visible * 0.55)), "#8f98a6",
+              Math.max(0.003, Math.min(0.999, visible)), visible >= 0.999 ? "#5d6573" : "rgba(93,101,115,0)",
+              1, visible >= 0.999 ? "#5d6573" : "rgba(93,101,115,0)",
+            ]);
+            map.setPaintProperty("mt-route-glow", "line-gradient", [
+              "interpolate", ["linear"], ["line-progress"],
+              0, "rgba(159,212,255,0.55)",
+              Math.max(0.002, Math.min(0.999, visible * 0.35)), "rgba(159,212,255,0)",
+              1, "rgba(159,212,255,0)",
+            ]);
+          } catch {
+            /* Si la capa aún no existe (estilo recargando) se aborta callado:
+               el próximo drawRoute() la vuelve a pintar. */
+            return;
+          }
+          if (avance < 1) trazoFrame = requestAnimationFrame(pinta);
+        };
+        trazoFrame = requestAnimationFrame(pinta);
       };
 
       /* Encuadre de la ruta. El hueco útil no es la pantalla entera: arriba
@@ -1116,11 +1179,16 @@ export default {
           : Math.round(window.innerHeight * 0.4);
         map.fitBounds(bounds, {
           padding: {
-            top: Math.round(arribaHeader) + 20,
+            /* Aire bajo el header para que el pin del destino no quede pegado
+               a la barra superior. El pin mide 36 px de alto y se ancla por
+               su punta, así que el margen tiene que cubrir el pin completo
+               más un respiro; con 26 px la cabeza del pin se metía debajo de
+               la barra y el destino parecía estar fuera de la ventana. */
+            top: Math.round(arribaHeader) + 54,
             /* La hoja ahora se ajusta a su contenido, así que vale medirla
                en vivo sin topes fijos: el destino queda por encima del
                cristal y no debajo. */
-            bottom: Math.max(90, abajo + 20),
+            bottom: Math.max(96, abajo + 26),
             left: 34,
             right: 34,
           },
@@ -1142,7 +1210,10 @@ export default {
              la ruta quedaba debajo de la hoja. Se mide en vivo. */
           padding: (() => {
             const hoja = root.querySelector("[data-sheet]");
-            const arriba = 68 + 14;
+            /* El pin del destino mide 36 px y se ancla por la punta: el
+               margen superior tiene que cubrirlo entero o su cabeza se mete
+               debajo del header y parece que el destino quedó fuera. */
+            const arriba = 68 + 46;
             const abajo = hoja
               ? Math.max(70, Math.round(window.innerHeight - hoja.getBoundingClientRect().top + 14))
               : 200;
@@ -1167,28 +1238,58 @@ export default {
         if (!map || map.getSource("mt-route")) return;
         map.addSource("mt-route", {
           type: "geojson",
+          /* `lineMetrics` es obligatorio para `line-gradient`: sin él la capa
+             no pinta nada y la ruta desaparecía. */
+          lineMetrics: true,
           data: { type: "FeatureCollection", features: [] },
         });
+
+        /* La ruta va en dos tramos con color propio: AZUL desde el origen
+           (donde está el pasajero) y GRIS hacia el destino (que todavía no se
+           alcanza). El degradado real entre ambos colores lo hace la capa
+           `mt-route-line` con `line-gradient`; el corte duro se veía tosco y
+           el gris no terminaba de leerse como "aún no llega". */
         map.addLayer({
           id: "mt-route-casing",
           type: "line",
           source: "mt-route",
           layout: { "line-cap": "round", "line-join": "round" },
-          paint: { "line-color": "#000000", "line-width": 9, "line-opacity": 0.28 },
+          paint: { "line-color": "#000000", "line-width": 9, "line-opacity": 0.26 },
         });
         map.addLayer({
           id: "mt-route-line",
           type: "line",
           source: "mt-route",
           layout: { "line-cap": "round", "line-join": "round" },
-          paint: { "line-color": "#0a84ff", "line-width": 5 },
+          paint: {
+            "line-width": 5,
+            "line-gradient": [
+              "interpolate",
+              ["linear"],
+              ["line-progress"],
+              /* Salida: azul del pasajero. */
+              0, "#4fa8ff",
+              0.12, "#4fa8ff",
+              /* A media ruta el azul cede suavemente al gris. */
+              0.55, "#8f98a6",
+              0.85, "#5d6573",
+              1, "#5d6573",
+            ],
+          },
         });
+        /* Pulso de llegada al origen: un halo corto que late sobre el primer
+           tramo y confirma de dónde sale el viaje. */
         map.addLayer({
           id: "mt-route-glow",
           type: "line",
           source: "mt-route",
           layout: { "line-cap": "round", "line-join": "round" },
-          paint: { "line-color": "#64d2ff", "line-width": 2.2, "line-opacity": 0.75 },
+          paint: {
+            "line-color": "#9fd4ff",
+            "line-width": 2.2,
+            "line-opacity": 0.28,
+            "line-blur": 1.4,
+          },
         });
       };
 
@@ -1438,7 +1539,30 @@ export default {
            recortado arriba si el sheet es más alto que el área visible.
            Se mantiene el campo de búsqueda a la vista junto con la lista. */
         reveal(resultsEl, { extra: 12 });
+        sincronizarDifuminado();
       };
+
+      /* ---------- Difuminado del borde -----------------------------------
+         El iPhone no corta el contenido contra el borde inferior del panel:
+         lo va disolviendo. Aquí se hace igual y de forma dinámica.
+
+         `--mt-fade-bottom` crece cuando quedan filas por ver debajo (hay más
+         lista de la que entra) y se encoge a casi nada cuando el último
+         resultado ya está a la vista, para no comerle cuerpo a la lista.
+
+         `--mt-fade-top` solo existe cuando el scroll dejó filas ocultas
+         arriba: si se aplicara siempre, la primera fila nacería borrosa. */
+      const sincronizarDifuminado = () => {
+        if (!resultsEl || resultsEl.hidden) return;
+        const sobraArriba = resultsEl.scrollTop > 2;
+        const sobraAbajo =
+          resultsEl.scrollHeight - resultsEl.scrollTop - resultsEl.clientHeight > 2;
+        resultsEl.style.setProperty("--mt-fade-top", sobraArriba ? "26px" : "0px");
+        resultsEl.style.setProperty("--mt-fade-bottom", sobraAbajo ? "52px" : "22px");
+      };
+
+      resultsEl?.addEventListener("scroll", sincronizarDifuminado, { passive: true });
+      window.addEventListener("resize", sincronizarDifuminado, { passive: true });
 
       const chooseDestination = (place) => {
         destination = place;
@@ -1522,6 +1646,11 @@ export default {
       const onInput = () => {
         clearTimeout(searchTimer);
         const value = input.value;
+        /* El título se retira mientras hay texto: libera alto y deja la
+           lista subir hasta la barra, como el buscador del iPhone.
+           El flag va en `.mt-app` porque es la raíz de los estilos de paso,
+           no en `root` (que envuelve a toda la vista). */
+        appEl?.classList.toggle("is-writing", Boolean(String(value).trim()));
         searchTimer = setTimeout(() => runSearch(value), 350);
       };
 
