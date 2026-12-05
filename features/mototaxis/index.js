@@ -1238,6 +1238,163 @@ export default {
         map.fitBounds(bounds, { padding, maxZoom: 15.5, duration: 700 });
       };
 
+      const TINTA = {
+        fondo: "#efe4d2",
+        agua: "#b8d4de",
+        /* Oliva apagado, tirando a gris. Un verde con saturación se lee como
+           "césped" y salta sobre el sepia como si fuera otra capa de datos. */
+        parque: "#dcdccb",
+        edificio: "#e6dac6",
+        edificioBorde: "#d9cab2",
+        viaPrincipal: "#fffaf1",
+        viaSecundaria: "#fbf4e8",
+        viaBorde: "#e0cfb4",
+        etiqueta: "#5f5245",
+        etiquetaHalo: "#fffaf1",
+      };
+      /* Pinta UNA capa. Todo va dentro para que un fallo se quede en esa
+         capa y no tumbe el resto. */
+      const aplicarTinta = (capa, id) => {
+        /* Las capas del viaje NO son parte del mapa base: si se repintan con
+           "vía secundaria", la ruta pierde su coral y queda un trazo del color
+           del asfalto. Se protegen por prefijo. */
+        if (id.startsWith("mt-")) return;
+        if (id === "background" || capa.type === "background") {
+          map.setPaintProperty(id, "background-color", TINTA.fondo);
+          return;
+        }
+        if (capa.type === "symbol") {
+          /* Las etiquetas son la otra mitad de la lectura: en gris azulado
+             se perdían y el mapa se veía vacío. Marrón cálido con halo de
+             papel. `getPaintProperty` devuelve undefined si la capa no usa
+             esa propiedad, y `setPaintProperty` lanzaría. */
+          if (map.getPaintProperty(id, "text-color") !== undefined) {
+            map.setPaintProperty(id, "text-color", TINTA.etiqueta);
+          }
+          if (map.getPaintProperty(id, "text-halo-color") !== undefined) {
+            map.setPaintProperty(id, "text-halo-color", TINTA.etiquetaHalo);
+          }
+          return;
+        }
+        /* Las capas `raster` son texturas de imagen (en "liberty",
+           `natural_earth` trae terreno satelital en negro). No tienen color que
+           cambiar y se dibujan ENCIMA del papel: por eso el agua y la laguna
+           salían negras aunque su `fill-color` ya fuera el azul correcto. Se
+           apagan. Va ANTES del filtro de tipo, porque si no se descartan. */
+        if (capa.type === "raster") {
+          map.setPaintProperty(id, "raster-opacity", 0);
+          return;
+        }
+        if (capa.type !== "fill" && capa.type !== "line") return;
+
+        /* Se decide por nombre de capa: el estilo base nombra cada capa con
+           su función (water, park, road-primary...). */
+        /* AGUA PRIMERO y con prioridad absoluta. La laguna de Nichupté salía
+           negra porque caía en `landuse_` (una capa de uso de suelo que dibuja
+           sobre el agua) y esa regla le ganaba al azul. El agua nunca debe
+           heredar el color del suelo. */
+        const esAgua = /water|ocean|sea|river|lake|lagoon|bay|coast/i.test(id);
+        /* Vegetación y suelo: nombres reales del estilo "liberty"
+           (park, landcover_wood, landcover_grass, landuse_pitch...). */
+        const esParque =
+          /park|wood|grass|forest|vegetation|cemeter|pitch|golf|track|landcover|landuse_|sand|wetland/i.test(id);
+        /* Residencial/mancha urbana: se iguala al fondo. Si se deja caer en la
+           regla de "parque", el suelo habitado se tiñe de verde y compite con
+           las áreas verdes reales. */
+        const esResidencial = /landuse_residential|residential|urban/i.test(id);
+        const esEdificio = /building/i.test(id);
+        const esVia = /road|street|highway|bridge|tunnel|rail|transportation/i.test(id);
+        const esViaPrincipal =
+          /motorway|trunk|primary|secondary|main|highway/i.test(id);
+
+        if (capa.type === "fill") {
+          /* Hay capas que pintan con `fill-pattern` (textura) y no con
+             `fill-color`: si solo se mira el color, conservan su verde
+             original y quedan como un parche de césped sobre el sepia. Se
+             anula el patrón antes de pintar. */
+          if (map.getPaintProperty(id, "fill-pattern") !== undefined) {
+            try {
+              map.setPaintProperty(id, "fill-pattern", null);
+            } catch {
+              /* si el estilo no lo permite, se sigue con el color */
+            }
+          }
+
+          /* El agua se resuelve antes de cualquier otra regla y no depende de
+             que la capa tenga `fill-color` pintado: si la laguna se pinta con
+             una propiedad distinta, se le fuerza el azul igual. */
+          if (esAgua) {
+            if (map.getPaintProperty(id, "fill-color") !== undefined) {
+              map.setPaintProperty(id, "fill-color", TINTA.agua);
+            }
+            if (map.getPaintProperty(id, "fill-opacity") !== undefined) {
+              map.setPaintProperty(id, "fill-opacity", 1);
+            }
+            return;
+          }
+
+          /* `landcover_wetland` llega SIN `fill-color` en el estilo base (solo
+             define opacidad), así que conservaba el negro por defecto y se
+             comía el suelo entero. Cualquier capa de suelo sin color propio se
+             alinea al fondo en vez de dejarla en negro. */
+          if (map.getPaintProperty(id, "fill-color") === undefined) {
+            try {
+              map.setPaintProperty(id, "fill-color", TINTA.fondo);
+            } catch {
+              /* si la capa no acepta fill-color, se deja como está */
+            }
+            return;
+          }
+          if (esAgua) map.setPaintProperty(id, "fill-color", TINTA.agua);
+          else if (esResidencial) {
+            map.setPaintProperty(id, "fill-color", TINTA.fondo);
+            /* La opacidad base del estilo deja ver el fondo a medias y en
+               zonas grandes se lee como una mancha: se sube a opaco para que
+               el suelo urbano quede igual que el papel. */
+            if (map.getPaintProperty(id, "fill-opacity") !== undefined) {
+              map.setPaintProperty(id, "fill-opacity", 1);
+            }
+          } else if (esParque) map.setPaintProperty(id, "fill-color", TINTA.parque);
+          else if (esEdificio) {
+            map.setPaintProperty(id, "fill-color", TINTA.edificio);
+            if (map.getPaintProperty(id, "fill-outline-color") !== undefined) {
+              map.setPaintProperty(id, "fill-outline-color", TINTA.edificioBorde);
+            }
+          } else map.setPaintProperty(id, "fill-color", TINTA.fondo);
+          return;
+        }
+
+        /* Las capas de línea son vías, bordes de agua o rejilla. */
+        if (map.getPaintProperty(id, "line-color") === undefined) return;
+        if (esAgua) map.setPaintProperty(id, "line-color", TINTA.agua);
+        else if (esViaPrincipal) {
+          map.setPaintProperty(id, "line-color", TINTA.viaPrincipal);
+        } else if (esVia) {
+          map.setPaintProperty(id, "line-color", TINTA.viaSecundaria);
+        } else {
+          map.setPaintProperty(id, "line-color", TINTA.viaBorde);
+        }
+      };
+
+      const pintarMapa = () => {
+        const capas = map.getStyle()?.layers || [];
+        /* Sin capas no hay nada que pintar y sí mucho que romper. */
+        if (!capas.length) return;
+        for (const capa of capas) {
+          try {
+            aplicarTinta(capa, capa.id);
+          } catch {
+            /* NADA puede escapar de aquí. MapLibre lanza objetos que no
+               siempre son `Error`, y un throw se lleva por delante el resto
+               del handler `load`: sin capas, sin marcador y sin ocultar el
+               fallback. El mapa se quedaba en blanco ENTERO. Un color que no
+               se pudo aplicar es un fallo cosmético; un handler roto es la
+               pantalla vacía. */
+          }
+        }
+      };
+
+
       const ensureRouteLayers = () => {
         if (!map || map.getSource("mt-route")) return;
 
@@ -1253,80 +1410,6 @@ export default {
            Un solo mundo cálido con un acento frío; así el coral del destino
            resalta sin gritar. Se recorre POR ID de capa y se filtra por tipo,
            que es lo que sobrevive a cualquier estilo base. */
-        const TINTA = {
-          fondo: "#efe4d2",
-          agua: "#b8d4de",
-          parque: "#d8dcc0",
-          edificio: "#e6dac6",
-          edificioBorde: "#d9cab2",
-          viaPrincipal: "#fffaf1",
-          viaSecundaria: "#fbf4e8",
-          viaBorde: "#e0cfb4",
-          etiqueta: "#5f5245",
-          etiquetaHalo: "#fffaf1",
-        };
-        const pintarMapa = () => {
-          const capas = map.getStyle()?.layers || [];
-          for (const capa of capas) {
-            const id = capa.id;
-            try {
-              if (id === "background" || capa.type === "background") {
-                map.setPaintProperty(id, "background-color", TINTA.fondo);
-                continue;
-              }
-              if (capa.type === "symbol") {
-                /* Las etiquetas son la otra mitad de la lectura: en gris
-                   azulado se perdían y el mapa se veía vacío. Marrón cálido
-                   con halo de papel. */
-                if (map.getPaintProperty(id, "text-color")) {
-                  map.setPaintProperty(id, "text-color", TINTA.etiqueta);
-                }
-                if (map.getPaintProperty(id, "text-halo-color") !== undefined) {
-                  map.setPaintProperty(id, "text-halo-color", TINTA.etiquetaHalo);
-                }
-                continue;
-              }
-              if (capa.type !== "fill" && capa.type !== "line") continue;
-
-              /* Se decide por nombre de capa: el estilo base nombra cada
-                 capa con su función (water, park, road-primary...). */
-              const esAgua = /water|ocean|sea|river|lake/i.test(id);
-              const esParque = /park|wood|grass|forest|vegetation|cemeter|pitch|golf/i.test(id);
-              const esEdificio = /building/i.test(id);
-              const esVia = /road|street|highway|bridge|tunnel|rail|transportation/i.test(id);
-              const esViaPrincipal =
-                /motorway|trunk|primary|secondary|main|highway/i.test(id);
-
-              if (capa.type === "fill") {
-                if (map.getPaintProperty(id, "fill-color") === undefined) continue;
-                if (esAgua) map.setPaintProperty(id, "fill-color", TINTA.agua);
-                else if (esParque) map.setPaintProperty(id, "fill-color", TINTA.parque);
-                else if (esEdificio) {
-                  map.setPaintProperty(id, "fill-color", TINTA.edificio);
-                  if (map.getPaintProperty(id, "fill-outline-color") !== undefined) {
-                    map.setPaintProperty(id, "fill-outline-color", TINTA.edificioBorde);
-                  }
-                } else map.setPaintProperty(id, "fill-color", TINTA.fondo);
-                continue;
-              }
-
-              /* Las capas de línea son vías, bordes de agua o rejilla. */
-              if (map.getPaintProperty(id, "line-color") === undefined) continue;
-              if (esAgua) map.setPaintProperty(id, "line-color", TINTA.agua);
-              else if (esViaPrincipal) {
-                map.setPaintProperty(id, "line-color", TINTA.viaPrincipal);
-              } else if (esVia) {
-                map.setPaintProperty(id, "line-color", TINTA.viaSecundaria);
-              } else {
-                map.setPaintProperty(id, "line-color", TINTA.viaBorde);
-              }
-            } catch {
-              /* Una capa con un tipo de pintura distinto no debe tumbar el
-                 resto del repintado. */
-            }
-          }
-        };
-
         map.addSource("mt-route", {
           type: "geojson",
           /* `lineMetrics` es obligatorio para `line-gradient`: sin él la capa
@@ -1404,7 +1487,18 @@ export default {
           map.on("load", () => {
             styleReady = true;
             map.resize();
-            pintarMapa();
+            /* El repintado va APARTE y protegido: es cosmético. Si algo falla
+               ahí, el mapa tiene que seguir vivo (capas, marcador, fallback
+               oculto). Iba en línea y un `throw` dejaba la pantalla en blanco.
+               El catch lleva `err` y lo reporta solo en debug: un fallo
+               silencioso aquí se confunde con "no se llamó nunca". */
+            try {
+              pintarMapa();
+            } catch (err) {
+              if (window.__MT_DEBUG__) {
+                console.error("[mt] pintarMapa falló:", err && err.message ? err.message : String(err));
+              }
+            }
             ensureRouteLayers();
             hideMapFallback();
             // Si la ubicación llegó antes que el mapa, pintamos el origen ahora
@@ -1418,7 +1512,11 @@ export default {
           map.once("styledata", () => {
             if (!styleReady) {
               map.resize();
-              pintarMapa();
+              try {
+                pintarMapa();
+              } catch {
+                /* cosmético: nunca debe impedir que el mapa arranque */
+              }
               ensureRouteLayers();
               hideMapFallback();
             }
