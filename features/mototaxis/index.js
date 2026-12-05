@@ -106,12 +106,12 @@ const kawaiiPinIcon = `
   <svg viewBox="0 0 44 56" width="30" height="38" fill="none" aria-hidden="true">
     <defs>
       <linearGradient id="mt-origin-body" x1="8" y1="4" x2="36" y2="52" gradientUnits="userSpaceOnUse">
-        <stop stop-color="#9fd4ff" />
-        <stop offset="1" stop-color="#4fa8ff" />
+        <stop stop-color="#8fc9f0" />
+        <stop offset="1" stop-color="#3f9be0" />
       </linearGradient>
       <radialGradient id="mt-origin-halo" cx="0.5" cy="0.5" r="0.5">
-        <stop stop-color="#4fa8ff" stop-opacity="0.42" />
-        <stop offset="1" stop-color="#4fa8ff" stop-opacity="0" />
+        <stop stop-color="#3f9be0" stop-opacity="0.42" />
+        <stop offset="1" stop-color="#3f9be0" stop-opacity="0" />
       </radialGradient>
     </defs>
 
@@ -122,13 +122,13 @@ const kawaiiPinIcon = `
     <!-- Cuerpo del pin, azul: el mismo color que el origen en el bloque de
          ruta, para que hoja y mapa hablen del mismo punto. -->
     <path d="M22 53.5c0 0 15.5-12.4 15.5-24.2C37.5 18.9 30.6 12 22 12S6.5 18.9 6.5 29.3C6.5 41.1 22 53.5 22 53.5z"
-          fill="url(#mt-origin-body)" stroke="#c9e8ff" stroke-width="1.5" />
+          fill="url(#mt-origin-body)" stroke="#dbeefc" stroke-width="1.5" />
 
     <!-- Carita: ojos y boca en blanco sobre el azul, legibles a tamaño chico. -->
     <circle cx="17.6" cy="27" r="2.6" fill="#ffffff" />
     <circle cx="26.4" cy="27" r="2.6" fill="#ffffff" />
-    <circle cx="17.9" cy="27.4" r="1.3" fill="#0b2a44" />
-    <circle cx="26.7" cy="27.4" r="1.3" fill="#0b2a44" />
+    <circle cx="17.9" cy="27.4" r="1.3" fill="#123a57" />
+    <circle cx="26.7" cy="27.4" r="1.3" fill="#123a57" />
 
     <path d="M19.4 31.6q2.6 2.1 5.2 0" stroke="#ffffff" stroke-width="1.5"
           stroke-linecap="round" fill="none" opacity="0.92" />
@@ -630,8 +630,8 @@ export default {
               <defs>
                 <linearGradient id="mt-dest-body" x1="15" y1="2" x2="15" y2="37"
                                 gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#ff4d6d" />
-                  <stop offset="1" stop-color="#e01e5a" />
+                  <stop stop-color="#e2574c" />
+                  <stop offset="1" stop-color="#b23a33" />
                 </linearGradient>
                 <radialGradient id="mt-dest-shine" cx="0" cy="0" r="1"
                                 gradientUnits="userSpaceOnUse"
@@ -1240,6 +1240,93 @@ export default {
 
       const ensureRouteLayers = () => {
         if (!map || map.getSource("mt-route")) return;
+
+        /* ---- El mapa también entra en la paleta -------------------------
+           El estilo "liberty" de OpenFreeMap es frío: papel casi blanco,
+           agua azul eléctrico, parques verde menta. Puesto junto a una hoja
+           cálida, la pantalla se partía en dos climas y ningún acento podía
+           ganar.
+
+           Aquí se repinta a papel sepia: suelo marfil cálido, agua azul
+           sereno (la única agua de la vista, igual que el pin del pasajero
+           es el único frío), parques oliva apagado y vías en blanco cálido.
+           Un solo mundo cálido con un acento frío; así el coral del destino
+           resalta sin gritar. Se recorre POR ID de capa y se filtra por tipo,
+           que es lo que sobrevive a cualquier estilo base. */
+        const TINTA = {
+          fondo: "#efe4d2",
+          agua: "#b8d4de",
+          parque: "#d8dcc0",
+          edificio: "#e6dac6",
+          edificioBorde: "#d9cab2",
+          viaPrincipal: "#fffaf1",
+          viaSecundaria: "#fbf4e8",
+          viaBorde: "#e0cfb4",
+          etiqueta: "#5f5245",
+          etiquetaHalo: "#fffaf1",
+        };
+        const pintarMapa = () => {
+          const capas = map.getStyle()?.layers || [];
+          for (const capa of capas) {
+            const id = capa.id;
+            try {
+              if (id === "background" || capa.type === "background") {
+                map.setPaintProperty(id, "background-color", TINTA.fondo);
+                continue;
+              }
+              if (capa.type === "symbol") {
+                /* Las etiquetas son la otra mitad de la lectura: en gris
+                   azulado se perdían y el mapa se veía vacío. Marrón cálido
+                   con halo de papel. */
+                if (map.getPaintProperty(id, "text-color")) {
+                  map.setPaintProperty(id, "text-color", TINTA.etiqueta);
+                }
+                if (map.getPaintProperty(id, "text-halo-color") !== undefined) {
+                  map.setPaintProperty(id, "text-halo-color", TINTA.etiquetaHalo);
+                }
+                continue;
+              }
+              if (capa.type !== "fill" && capa.type !== "line") continue;
+
+              /* Se decide por nombre de capa: el estilo base nombra cada
+                 capa con su función (water, park, road-primary...). */
+              const esAgua = /water|ocean|sea|river|lake/i.test(id);
+              const esParque = /park|wood|grass|forest|vegetation|cemeter|pitch|golf/i.test(id);
+              const esEdificio = /building/i.test(id);
+              const esVia = /road|street|highway|bridge|tunnel|rail|transportation/i.test(id);
+              const esViaPrincipal =
+                /motorway|trunk|primary|secondary|main|highway/i.test(id);
+
+              if (capa.type === "fill") {
+                if (map.getPaintProperty(id, "fill-color") === undefined) continue;
+                if (esAgua) map.setPaintProperty(id, "fill-color", TINTA.agua);
+                else if (esParque) map.setPaintProperty(id, "fill-color", TINTA.parque);
+                else if (esEdificio) {
+                  map.setPaintProperty(id, "fill-color", TINTA.edificio);
+                  if (map.getPaintProperty(id, "fill-outline-color") !== undefined) {
+                    map.setPaintProperty(id, "fill-outline-color", TINTA.edificioBorde);
+                  }
+                } else map.setPaintProperty(id, "fill-color", TINTA.fondo);
+                continue;
+              }
+
+              /* Las capas de línea son vías, bordes de agua o rejilla. */
+              if (map.getPaintProperty(id, "line-color") === undefined) continue;
+              if (esAgua) map.setPaintProperty(id, "line-color", TINTA.agua);
+              else if (esViaPrincipal) {
+                map.setPaintProperty(id, "line-color", TINTA.viaPrincipal);
+              } else if (esVia) {
+                map.setPaintProperty(id, "line-color", TINTA.viaSecundaria);
+              } else {
+                map.setPaintProperty(id, "line-color", TINTA.viaBorde);
+              }
+            } catch {
+              /* Una capa con un tipo de pintura distinto no debe tumbar el
+                 resto del repintado. */
+            }
+          }
+        };
+
         map.addSource("mt-route", {
           type: "geojson",
           /* `lineMetrics` es obligatorio para `line-gradient`: sin él la capa
@@ -1248,21 +1335,19 @@ export default {
           data: { type: "FeatureCollection", features: [] },
         });
 
-        /* Ruta en ÁMBAR CORAL. Antes era negra (estilo Uber/Apple), pero el
-           negro no contrastaba con el azul del pasajero y en un mapa claro se
-           leía como un dato, no como una meta. El ámbar es el opuesto
-           cromático del azul: los dos puntos se separan al instante incluso
-           con daltonismo rojo-verde. El casing blanco es lo que la mantiene
-           legible sobre asfalto, agua y parques. */
+        /* Ruta en CORAL PROFUNDO. El casing no es blanco puro sino papel
+           cálido: sobre un mapa sepia, un blanco frío se veía como un recorte
+           pegado encima. Lo que hace el casing es separar la ruta del suelo,
+           y eso lo consigue igual con el tono del propio papel. */
         map.addLayer({
           id: "mt-route-casing",
           type: "line",
           source: "mt-route",
           layout: { "line-cap": "round", "line-join": "round" },
           paint: {
-            "line-color": "#ffffff",
+            "line-color": "#fffaf1",
             "line-width": 10,
-            "line-opacity": 0.92,
+            "line-opacity": 0.95,
             /* Desenfocado: no es una segunda línea, es la separación entre la
                ruta y el mapa. */
             "line-blur": 0.4,
@@ -1274,7 +1359,7 @@ export default {
           source: "mt-route",
           layout: { "line-cap": "round", "line-join": "round" },
           paint: {
-            "line-color": "#ff4d6d",
+            "line-color": "#e2574c",
             "line-width": 5.5,
           },
         });
@@ -1286,7 +1371,7 @@ export default {
           source: "mt-route",
           layout: { "line-cap": "round", "line-join": "round" },
           paint: {
-            "line-color": "#ffc59a",
+            "line-color": "#ffb59a",
             "line-width": 2,
             "line-opacity": 0.22,
             "line-blur": 1.6,
@@ -1319,6 +1404,7 @@ export default {
           map.on("load", () => {
             styleReady = true;
             map.resize();
+            pintarMapa();
             ensureRouteLayers();
             hideMapFallback();
             // Si la ubicación llegó antes que el mapa, pintamos el origen ahora
@@ -1332,6 +1418,7 @@ export default {
           map.once("styledata", () => {
             if (!styleReady) {
               map.resize();
+              pintarMapa();
               ensureRouteLayers();
               hideMapFallback();
             }

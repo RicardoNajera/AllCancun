@@ -12,19 +12,25 @@
 .feature-view[data-feature="mototaxis"] {
   --fv-accent: var(--accent-viajes);
   --fv-soft: var(--accent-viajes-soft);
-  --mt-glass: rgba(12, 15, 21, 0.66);
-  --mt-edge: rgba(255, 255, 255, 0.1);
+  --mt-glass: rgba(26, 22, 17, 0.68);
+  --mt-edge: rgba(255, 246, 232, 0.12);
   /* ---- Paleta del viaje ------------------------------------------------
-     Azul = pasajero ("Mi ubicación"). Ámbar coral = destino.
-     Son complementarios opuestos en el círculo cromático, así que se separan
-     al instante y funcionan incluso con daltonismo rojo-verde (el par más
-     seguro que existe). El ámbar es cálido y no está codificado ni masculino
-     ni femenino: es energía, no género. Y salta sobre el mapa de Cancún,
-     que es arena y selva. */
-  --mt-dest: #ff4d6d;
-  --mt-dest-deep: #e01e5a;
-  --mt-origin: #4fa8ff;
-  --mt-origin-deep: #2f8ff0;
+     Un solo mundo cálido: la hoja es café translúcido, el mapa es papel
+     sepia y el suelo es arena. Nada frío compite, así que la vista no
+     parpadea entre dos climas.
+
+     Destino = coral profundo. Es el ancla de la composición. Se eligió coral
+     y no rojo puro porque en Cancún el rojo saturado lee a alarma y a "no
+     pases"; el coral es cálido, hospitalario y sigue teniendo más que
+     suficiente diferencia de luminancia contra el papel del mapa.
+
+     Pasajero = azul. Es el ÚNICO frío de la vista, y por eso funciona: se
+     separa del desierto cálido como el agua en el horizonte. Además es el
+     azul que ya usa la app para "tú estás aquí" y para la ubicación. */
+  --mt-dest: #e2574c;
+  --mt-dest-deep: #b23a33;
+  --mt-origin: #3f9be0;
+  --mt-origin-deep: #2b7cc0;
 }
 
 /* ---- Lienzo completo ----------------------------------------------------
@@ -132,12 +138,12 @@
   /* Más opaco que un cristal fino: aquí abajo hay avenidas muy claras y el
      texto debe leerse siempre. Sigue siendo translúcido, así que el mapa se
      intuye detrás. */
-  background: rgba(9, 12, 18, 0.66);
+  background: rgba(26, 22, 17, 0.68);
   -webkit-backdrop-filter: blur(16px) saturate(150%);
   backdrop-filter: blur(16px) saturate(150%);
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.14),
-    0 6px 18px rgba(4, 6, 10, 0.38);
+    0 6px 18px rgba(28, 18, 10, 0.34);
   /* Los 44 px del carril del botón "regresar" a la izquierda, para que la
      pastilla no quede montada sobre el botón. */
   max-width: calc(100% - 64px);
@@ -179,12 +185,12 @@ body:has(.screen.mt-fullbleed) .install-button {
 /* El botón de regresar también flota: mismo cristal que la marca para que
    los tres elementos de arriba se lean como un conjunto. */
 #app-header-slot:has(~ .screen.mt-fullbleed) .app-header__back {
-  background: rgba(8, 11, 16, 0.52);
+  background: rgba(30, 24, 18, 0.56);
   -webkit-backdrop-filter: blur(14px) saturate(160%);
   backdrop-filter: blur(14px) saturate(160%);
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.12),
-    0 6px 18px rgba(4, 6, 10, 0.35);
+    0 6px 18px rgba(28, 18, 10, 0.32);
 }
 /* ---- Pines del mapa ---------------------------------------------------
    Los marcadores son <span> creados por JS. Sin estas reglas el span mide
@@ -193,7 +199,7 @@ body:has(.screen.mt-fullbleed) .install-button {
 .mt-pin {
   display: block;
   pointer-events: none;
-  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 6px 12px rgba(24, 16, 8, 0.42));
 }
 
 .mt-pin svg { display: block; }
@@ -213,7 +219,7 @@ body:has(.screen.mt-fullbleed) .install-button {
   inset: 0 calc(var(--space-3) * -1) 0 calc(var(--space-3) * -1);
   z-index: 0;
   overflow: hidden;
-  background: #0b0e13;
+  background: #1a1611;
 }
 
 .mt-map__canvas {
@@ -240,10 +246,10 @@ body:has(.screen.mt-fullbleed) .install-button {
   background:
     linear-gradient(
       to top,
-      rgba(6, 8, 12, 0.9) 0%,
-      rgba(6, 8, 12, 0.74) 22%,
-      rgba(6, 8, 12, 0.42) 48%,
-      rgba(6, 8, 12, 0.14) 74%,
+      rgba(22, 17, 12, 0.9) 0%,
+      rgba(22, 17, 12, 0.74) 22%,
+      rgba(22, 17, 12, 0.42) 48%,
+      rgba(22, 17, 12, 0.14) 74%,
       transparent 100%
     );
 }
@@ -440,7 +446,7 @@ body:has(.screen.mt-fullbleed) .install-button {
   border-radius: 50%;
   background: #fff;
   border: 3px solid var(--fv-accent);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 2px 10px rgba(24, 16, 8, 0.42);
   transition: transform 140ms var(--ease-out);
 }
 
@@ -450,7 +456,7 @@ body:has(.screen.mt-fullbleed) .install-button {
   border-radius: 50%;
   background: #fff;
   border: 3px solid var(--fv-accent);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 2px 10px rgba(24, 16, 8, 0.42);
 }
 
 .mt-offer__range:active::-webkit-slider-thumb { transform: scale(1.12); }
@@ -565,7 +571,7 @@ body:has(.screen.mt-fullbleed) .install-button {
   padding: var(--space-8);
   text-align: center;
   color: var(--color-text-secondary);
-  background: #0b0e13;
+  background: #1a1611;
 }
 
 .mt-map__fallback[hidden] { display: none; }
@@ -632,7 +638,7 @@ body:has(.screen.mt-fullbleed) .install-button {
   backdrop-filter: blur(34px) saturate(185%) brightness(1.06);
   border-top: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow:
-    0 -18px 52px rgba(0, 0, 0, 0.5),
+    0 -18px 52px rgba(24, 16, 8, 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
   animation: mt-sheet-up 520ms var(--ease-out) both;
 }
@@ -677,9 +683,9 @@ body:has(.screen.mt-fullbleed) .install-button {
     /* Sombra de cierre, abajo del todo, sobre el hueco de la barra. */
     linear-gradient(
       to top,
-      rgba(8, 10, 12, 0.55) 0,
-      rgba(8, 10, 12, 0.3) calc(72px + env(safe-area-inset-bottom)),
-      rgba(8, 10, 12, 0.3) calc(72px + env(safe-area-inset-bottom) + 1px),
+      rgba(20, 16, 12, 0.55) 0,
+      rgba(20, 16, 12, 0.3) calc(72px + env(safe-area-inset-bottom)),
+      rgba(20, 16, 12, 0.3) calc(72px + env(safe-area-inset-bottom) + 1px),
       transparent calc(72px + env(safe-area-inset-bottom) + 1px)
     ),
     linear-gradient(
@@ -1612,7 +1618,7 @@ body:has(.screen.mt-fullbleed) .install-button {
   letter-spacing: -0.05em;
   color: #fff;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+  text-shadow: 0 2px 18px rgba(24, 16, 8, 0.42);
 }
 
 .mt-count__unit {
