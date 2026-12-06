@@ -151,7 +151,17 @@ function centroDeZona(tipo, numero) {
 
 /* Lugares emblemáticos que las fuentes devuelven fragmentados.
  * Se inyectan como resultado directo para que "parque de las palapas"
- * lleve al parque y no a un puesto de esquites dentro de él. */
+ * lleve al parque y no a un puesto de esquites dentro de él.
+ *
+ * Además, esta lista es el ÚNICO modo de que una o dos letras devuelvan algo:
+ * Nominatim no resuelve prefijos tan cortos (exige coincidencia casi completa)
+ * y las demás fuentes necesitan token. Buscar aquí es instantáneo y ocurre en
+ * memoria, así que el usuario ve opciones desde la primera tecla aunque tenga
+ * red lenta o ninguna.
+ *
+ * Cubre lo que la gente realmente escribe para moverse en Cancún: transporte,
+ * playas, plazas, hospitales y zonas. `aliases` incluye las formas cortas
+ * porque nadie teclea el nombre completo en un celular. */
 const LANDMARKS = [
   {
     id: "landmark:palapas",
@@ -167,7 +177,7 @@ const LANDMARKS = [
     address: "Av. Xel-Há SM 28, 77500 Cancún, Quintana Roo",
     placeType: "poi",
     center: { lng: -86.83346, lat: 21.1686 },
-    aliases: ["mercado 28", "mercado28", "mercado veintiocho"],
+    aliases: ["mercado 28", "mercado28", "mercado veintiocho", "mercado"],
   },
   {
     id: "landmark:kabah",
@@ -176,6 +186,155 @@ const LANDMARKS = [
     placeType: "poi",
     center: { lng: -86.84707, lat: 21.1396 },
     aliases: ["parque kabah", "kabah", "parque ecologico kabah"],
+  },
+  /* ---- Transporte: de donde sale o llega casi todo el mundo ---- */
+  {
+    id: "landmark:ado",
+    name: "Terminal ADO Cancún",
+    address: "Av. Uxmal SM 23, 77500 Cancún, Quintana Roo",
+    placeType: "poi",
+    center: { lng: -86.8264, lat: 21.1583 },
+    aliases: ["ado", "terminal ado", "central de autobuses", "camionera", "terminal de autobuses"],
+  },
+  {
+    id: "landmark:airport",
+    name: "Aeropuerto Internacional de Cancún",
+    address: "Carretera Cancún-Chetumal Km 22, 75220 Cancún, Quintana Roo",
+    placeType: "poi",
+    center: { lng: -86.8771, lat: 21.0365 },
+    aliases: ["aeropuerto", "airport", "terminal 2", "terminal 3", "terminal 4", "aeropuerto cancun"],
+  },
+  {
+    id: "landmark:crucero",
+    name: "Puerto Juárez (ferry a Isla Mujeres)",
+    address: "Av. José López Portillo, 77520 Cancún, Quintana Roo",
+    placeType: "poi",
+    center: { lng: -86.8066, lat: 21.1818 },
+    aliases: ["puerto juarez", "ferry", "isla mujeres", "muelle", "puerto"],
+  },
+  {
+    id: "landmark:central",
+    name: "Plaza Las Américas",
+    address: "Av. Bonampak SM 4, 77500 Cancún, Quintana Roo",
+    placeType: "poi",
+    center: { lng: -86.8189, lat: 21.1479 },
+    aliases: ["plaza las americas", "las americas", "americas", "plaza america"],
+  },
+  /* ---- Playas más pedidas ---- */
+  {
+    id: "landmark:delfines",
+    name: "Playa Delfines",
+    address: "Km 18, Zona Hotelera, 77500 Cancún, Quintana Roo",
+    placeType: "poi",
+    center: { lng: -86.7759, lat: 21.0684 },
+    aliases: ["playa delfines", "delfines", "mirador"],
+  },
+  {
+    id: "landmark:langosta",
+    name: "Playa Langosta",
+    address: "Km 5, Zona Hotelera, 77500 Cancún, Quintana Roo",
+    placeType: "poi",
+    center: { lng: -86.8095, lat: 21.1425 },
+    aliases: ["playa langosta", "langosta"],
+  },
+  {
+    id: "landmark:caracol",
+    name: "Playa Caracol",
+    address: "Km 9.5, Zona Hotelera, 77500 Cancún, Quintana Roo",
+    placeType: "poi",
+    center: { lng: -86.7878, lat: 21.1182 },
+    aliases: ["playa caracol", "caracol", "plaza caracol"],
+  },
+  {
+    id: "landmark:chacmool",
+    name: "Playa Chac Mool",
+    address: "Km 10, Zona Hotelera, 77500 Cancún, Quintana Roo",
+    placeType: "poi",
+    center: { lng: -86.7841, lat: 21.1133 },
+    aliases: ["chac mool", "chacmool", "playa chac mool"],
+  },
+  /* ---- Hospitales: la urgencia no admite typos ---- */
+  {
+    id: "landmark:hgr",
+    name: "Hospital General de Cancún",
+    address: "Av. Andrés Quintana Roo SM 24, 77500 Cancún, Quintana Roo",
+    placeType: "poi",
+    center: { lng: -86.8295, lat: 21.1524 },
+    aliases: ["hospital general", "hospital", "hgr", "hospital cancun"],
+  },
+  {
+    id: "landmark:amerimed",
+    name: "Hospital Amerimed",
+    address: "Av. Bonampak SM 6, 77500 Cancún, Quintana Roo",
+    placeType: "poi",
+    center: { lng: -86.8206, lat: 21.1447 },
+    aliases: ["amerimed", "hospital amerimed"],
+  },
+  /* ---- Zonas y colonias que la gente nombra ---- */
+  {
+    id: "landmark:hotelera",
+    name: "Zona Hotelera",
+    address: "Boulevard Kukulcán, Cancún, Quintana Roo",
+    placeType: "neighborhood",
+    center: { lng: -86.7878, lat: 21.1098 },
+    aliases: ["zona hotelera", "hotelera", "kukulcan", "boulevard kukulcan"],
+  },
+  {
+    id: "landmark:centro",
+    name: "Centro de Cancún",
+    address: "SM 22 a 24, 77500 Cancún, Quintana Roo",
+    placeType: "neighborhood",
+    center: { lng: -86.8305, lat: 21.1569 },
+    aliases: ["centro", "el centro", "cancun centro", "centro de cancun"],
+  },
+  {
+    id: "landmark:puertocancun",
+    name: "Puerto Cancún",
+    address: "Boulevard Kukulcán Km 1.5, 77500 Cancún, Quintana Roo",
+    placeType: "neighborhood",
+    center: { lng: -86.8177, lat: 21.1719 },
+    aliases: ["puerto cancun", "marina", "marina town center"],
+  },
+  {
+    id: "landmark:cumbres",
+    name: "Residencial Cumbres",
+    address: "Av. Huayacán, 77533 Cancún, Quintana Roo",
+    placeType: "neighborhood",
+    center: { lng: -86.8869, lat: 21.1417 },
+    aliases: ["cumbres", "residencial cumbres", "huayacan"],
+  },
+  {
+    id: "landmark:tajamar",
+    name: "Malecón Tajamar",
+    address: "SM 3, 77500 Cancún, Quintana Roo",
+    placeType: "poi",
+    center: { lng: -86.8149, lat: 21.1656 },
+    aliases: ["tajamar", "malecon", "malecon tajamar"],
+  },
+  /* ---- Compras y reunión ---- */
+  {
+    id: "landmark:galerias",
+    name: "Plaza Galerías Cancún",
+    address: "Boulevard Kukulcán Km 9, 77500 Cancún, Quintana Roo",
+    placeType: "poi",
+    center: { lng: -86.7934, lat: 21.1296 },
+    aliases: ["galerias", "plaza galerias", "galerias cancun"],
+  },
+  {
+    id: "landmark:laseca",
+    name: "La Sirena y Eca",
+    address: "Av. Tulum SM 22, 77500 Cancún, Quintana Roo",
+    placeType: "poi",
+    center: { lng: -86.8248, lat: 21.1631 },
+    aliases: ["la sirena", "sirena", "eca", "cafe eca"],
+  },
+  {
+    id: "landmark:soriana",
+    name: "Soriana Tulum",
+    address: "Av. Tulum SM 15, 77505 Cancún, Quintana Roo",
+    placeType: "poi",
+    center: { lng: -86.8288, lat: 21.1587 },
+    aliases: ["soriana", "plaza tulum", "tulum"],
   },
 ];
 
@@ -245,6 +404,45 @@ function textScore(query, place) {
   return ratio >= 0.5 ? 0.35 + ratio * 0.35 : ratio * 0.3;
 }
 
+
+/* ---------- Caché de resultados de búsqueda ----------
+ * Al escribir, cada tecla dispara una consulta. Sin caché, borrar una letra
+ * y volver a escribirla repite exactamente las mismas peticiones: con red
+ * móvil lenta eso son segundos de espera por nada.
+ * Se guarda por `consulta + posición aproximada` y se tira lo más viejo al
+ * pasar del tope, para que la memoria no crezca sin fin en un teléfono
+ * modesto. La clave redondea las coordenadas porque moverse unos metros no
+ * cambia el ranking de forma perceptible.
+ */
+const SEARCH_CACHE = new Map();
+const SEARCH_CACHE_MAX = 60;
+const SEARCH_CACHE_TTL = 5 * 60 * 1000;
+
+function searchCacheKey(q, near) {
+  const lat = Math.round((near?.lat ?? CANCUN.lat) * 100) / 100;
+  const lng = Math.round((near?.lng ?? CANCUN.lng) * 100) / 100;
+  return `${foldText(q)}|${lat},${lng}`;
+}
+
+function cacheGet(key) {
+  const hit = SEARCH_CACHE.get(key);
+  if (!hit) return null;
+  if (Date.now() - hit.t > SEARCH_CACHE_TTL) {
+    SEARCH_CACHE.delete(key);
+    return null;
+  }
+  /* Se reinserta para que el mapa respete el orden de llegada como LRU. */
+  SEARCH_CACHE.delete(key);
+  SEARCH_CACHE.set(key, hit);
+  return hit.v;
+}
+
+function cacheSet(key, value) {
+  SEARCH_CACHE.set(key, { t: Date.now(), v: value });
+  while (SEARCH_CACHE.size > SEARCH_CACHE_MAX) {
+    SEARCH_CACHE.delete(SEARCH_CACHE.keys().next().value);
+  }
+}
 
 /* ---------- Fuente 1: Mapbox SearchBox (la más potente) ---------- */
 async function searchboxForward(query, token, { near, signal, limit = 10 } = {}) {
@@ -327,6 +525,15 @@ async function nominatimForward(query, { signal, limit = 6 } = {}) {
     "viewbox",
     `${SERVICE_BBOX.west},${SERVICE_BBOX.north},${SERVICE_BBOX.east},${SERVICE_BBOX.south}`
   );
+  /* `bounded=1` hace dos cosas: restringe al recuadro Y exige que la consulta
+     coincida CASI COMPLETA con algo indexado. Lo primero es justo lo que
+     queremos (nadie pide un mototaxi a 300 km); lo segundo vuelve inútil la
+     búsqueda con una o dos letras, porque "p" o "pl" no coinciden con nada.
+     Sin `bounded` es peor: el `viewbox` sólo ORDENA por cercanía, así que
+     "play" devuelve Playas de Tijuana antes que Cancún — se midió, 15
+     resultados y 0 dentro de la ciudad.
+     Por eso aquí siempre va `bounded=1` y los prefijos cortos se resuelven
+     con `landmarkMatches` (en memoria, sin red). */
   url.searchParams.set("bounded", "1");
   url.searchParams.set("accept-language", "es");
   url.searchParams.set("addressdetails", "1");
@@ -358,17 +565,59 @@ async function nominatimForward(query, { signal, limit = 6 } = {}) {
 /* ---------- Coincidencias de lugares emblemáticos ---------- */
 function landmarkMatches(query) {
   const q = foldText(query);
-  if (q.length < 4) return [];
+  if (!q) return [];
   const qWords = tokenize(query);
-  return LANDMARKS.filter((lm) =>
-    lm.aliases.some((alias) => {
+
+  /* Con una o dos letras sólo se compara por PREFIJO. Es lo que hace un
+     buscador de verdad: "p" muestra todo lo que empieza con p, no exige
+     escribir "palapas" entero. Antes había un `if (q.length < 4) return []`
+     que devolvía lista vacía con "p", "pl" o "pla" — justo los primeros
+     toques del usuario, que se quedaba mirando "Sin resultados" mientras
+     escribía.
+     Con tres letras o más se suma la coincidencia por palabra completa y la
+     contención, para que "hotelera" encuentre "Zona Hotelera" y viceversa. */
+  const corto = q.length <= 2;
+
+  /* El prefijo se compara contra el inicio de CUALQUIER palabra del alias:
+     así "delf" llega a "playa delfines" y no sólo a alias que empiecen con d. */
+  const empiezaCon = (palabra, prefijo) => palabra.startsWith(prefijo);
+
+  const puntuar = (lm) => {
+    let mejor = 0;
+    for (const alias of lm.aliases) {
       const a = foldText(alias);
-      if (q === a) return true;
-      if (q.length >= 6 && (q.includes(a) || a.includes(q))) return true;
+      if (q === a) return 3;
       const aWords = tokenize(alias);
-      return qWords.length >= 2 && aWords.every((w) => qWords.includes(w));
-    })
-  ).map((lm) => ({ ...lm, source: "landmark" }));
+
+      if (corto) {
+        if (aWords.some((w) => empiezaCon(w, q))) {
+          mejor = Math.max(mejor, 2);
+        } else if (empiezaCon(a, q)) {
+          mejor = Math.max(mejor, 1);
+        }
+        continue;
+      }
+
+      if (q.includes(a) || a.includes(q)) mejor = Math.max(mejor, 2);
+      else if (aWords.some((w) => empiezaCon(w, q))) mejor = Math.max(mejor, 1);
+      else if (qWords.length >= 2 && aWords.every((w) => qWords.includes(w))) {
+        mejor = Math.max(mejor, 2);
+      }
+    }
+    return mejor;
+  };
+
+  return LANDMARKS.map((lm) => ({ lm, s: puntuar(lm) }))
+    .filter((e) => e.s > 0)
+    /* Un alias exacto manda; entre los demás, el nombre más corto suele ser
+       el más general y es el que la gente espera ver arriba. */
+    .sort((x, y) => y.s - x.s || x.lm.name.length - y.lm.name.length)
+    /* `aliases` es andamiaje interno: no debe viajar al resultado ni llegar a
+       la lista de la interfaz. */
+    .map(({ lm }) => {
+      const { aliases, ...resto } = lm;
+      return { ...resto, source: "landmark" };
+    });
 }
 
 /* Distancia de Levenshtein acotada: cuántas ediciones separan dos palabras */
@@ -560,6 +809,16 @@ export async function searchPlaces(query, token, { near, signal } = {}) {
   const raw = String(query || "").trim();
   if (!raw) return [];
 
+  const center = near || CANCUN;
+
+  /* Ruta rápida: si esta misma consulta ya se hizo hace poco (el usuario
+     borra y reescribe la misma letra), se responde al instante y sin red.
+     Importa en un teléfono: la primera búsqueda ya costó segundos y no
+     tiene sentido pagarlos otra vez por el mismo texto. */
+  const cacheKey = searchCacheKey(raw, center);
+  const cached = cacheGet(cacheKey);
+  if (cached) return cached;
+
   /* Normalización semántica: detecta SM / Región / CP y prepara variantes. */
   const zona = normalizeQuery(raw);
   const normalizado = zona.texto;
@@ -575,17 +834,34 @@ export async function searchPlaces(query, token, { near, signal } = {}) {
   /* La zona pedida se resuelve localmente: Mapbox no indexa Supermanzanas.
    * Se inyecta como resultado directo con máxima prioridad. */
   const zonaLugar = zonaComoLugar(zona);
-  const center = near || CANCUN;
   const landmarks = landmarkMatches(text);
 
   /* Cada variante (original + corregida) consulta las tres fuentes en paralelo;
-   * si una falla no tumba al resto. */
+   * si una falla no tumba al resto.
+   *
+   * Con una o dos letras se piden MÁS resultados a propósito: el usuario
+   * apenas empieza a escribir y lo que necesita es ver opciones, no afinar.
+   * El tope baja conforme el texto se vuelve específico, para no gastar datos
+   * ni tiempo en leer 20 coincidencias de una consulta que ya es exacta. */
+  const largo = foldText(raw).length;
+  const limit = largo <= 2 ? 20 : largo <= 4 ? 12 : 8;
+
+  /* Con una o dos letras NO se consulta la red. Se midió: Nominatim con
+     `bounded=1` devuelve cero para "p" y "pl" (exige coincidencia casi
+     completa), y sin `bounded` devuelve playas de otros estados. Pedir algo
+     que se sabe vacío sólo gasta datos y hace parpadear el spinner. En ese
+     tramo responden los lugareños de `landmarkMatches`, en memoria e
+     instantáneo, que es justo lo que el usuario quiere ver al primer toque. */
+  const soloLocal = largo <= 2;
+
   const settleFor = (q) =>
-    Promise.allSettled([
-      token ? searchboxForward(q, token, { near, signal }) : Promise.resolve([]),
-      token ? geocodingForward(q, token, { near, signal }) : Promise.resolve([]),
-      nominatimForward(q, { signal }),
-    ]);
+    soloLocal
+      ? Promise.resolve([])
+      : Promise.allSettled([
+          token ? searchboxForward(q, token, { near, signal, limit }) : Promise.resolve([]),
+          token ? geocodingForward(q, token, { near, signal, limit }) : Promise.resolve([]),
+          nominatimForward(q, { signal, limit: limit > 6 ? 10 : limit }),
+        ]);
 
   const settledGroups = await Promise.all(variants.map(settleFor));
   const settled = settledGroups.flat();
@@ -660,7 +936,10 @@ export async function searchPlaces(query, token, { near, signal } = {}) {
   const results = [...dedupe.values()]
     .filter((p) => p._score >= 0.16)
     .sort((a, b) => b._score - a._score)
-    .slice(0, 8)
+    /* Con texto corto se muestran más opciones: el usuario está explorando.
+       Antes era un 8 fijo, así que pedir 20 resultados en las fuentes y
+       cortarlos a 8 aquí no servía de nada. */
+    .slice(0, largo <= 2 ? 12 : 8)
     .map(({ _score, ...rest }) => rest);
 
   /* La UI puede leer `results.corrected` para avisar "mostrando resultados
@@ -672,7 +951,78 @@ export async function searchPlaces(query, token, { near, signal } = {}) {
     });
   }
 
+  /* Solo se memorizan búsquedas con algo de texto: "a" o "c" devuelven
+   * listas que dependen mucho de la posición y caducan rápido; guardarlas
+   * desordenaría la caché con entradas de poco valor. */
+  if (largo >= 3) cacheSet(cacheKey, results);
+
   return results;
+}
+
+/* ---------- Geocodificación inversa (coordenada → dirección) ----------
+ * La usa el pin que se arrastra con el dedo: al soltarlo hay que devolver una
+ * dirección legible, no un par de números. Se intenta Mapbox si hay token y
+ * OSM como respaldo, porque cualquiera de los dos puede fallar.
+ * Nunca lanza: si ambas fuentes fallan se devuelve null y la interfaz muestra
+ * las coordenadas, que siguen sirviendo para pedir el viaje.
+ */
+export async function reverseGeocode(point, token, { signal } = {}) {
+  if (!point) return null;
+  const { lat, lng } = point;
+
+  if (token) {
+    try {
+      const url = new URL(
+        `https://api.mapbox.com/geocoding/v5/mapbox.places/${lng},${lat}.json`
+      );
+      url.searchParams.set("access_token", token);
+      url.searchParams.set("language", "es");
+      url.searchParams.set("limit", "1");
+      url.searchParams.set("types", "address,poi,street,neighborhood,locality,place");
+      const res = await fetch(url, { signal });
+      if (res.ok) {
+        const data = await res.json();
+        const f = data?.features?.[0];
+        if (f) {
+          const nombre = f.text || f.address || "";
+          const contexto = f.place_name || "";
+          return {
+            name: nombre || contexto,
+            address: contexto,
+            center: { lng, lat },
+            placeType: f.place_type?.[0] || "address",
+            source: "reverse",
+          };
+        }
+      }
+    } catch (err) {
+      if (err?.name === "AbortError") throw err;
+      /* Se cae al respaldo de OSM */
+    }
+  }
+
+  try {
+    const url = new URL("https://nominatim.openstreetmap.org/reverse");
+    url.searchParams.set("lat", String(lat));
+    url.searchParams.set("lon", String(lng));
+    url.searchParams.set("format", "jsonv2");
+    url.searchParams.set("accept-language", "es");
+    const res = await fetch(url, { signal, headers: { Accept: "application/json" } });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data || !data.display_name) return null;
+    const partes = String(data.display_name).split(",").map((s) => s.trim());
+    return {
+      name: data.name || partes[0] || "Punto en el mapa",
+      address: partes.slice(1).join(", "),
+      center: { lng, lat },
+      placeType: "address",
+      source: "reverse",
+    };
+  } catch (err) {
+    if (err?.name === "AbortError") throw err;
+    return null;
+  }
 }
 
 /* ---------- Mapbox: Directions ---------- */

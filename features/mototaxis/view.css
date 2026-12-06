@@ -210,6 +210,134 @@ body:has(.screen.mt-fullbleed) .install-button {
 .mt-pin--origin svg { width: 30px; height: 38px; }
 .mt-pin--destination svg { width: 34px; height: 43px; }
 
+/* ---- Pin central: poner el origen con el dedo --------------------------
+   Vive fijo en el centro de la franja de mapa. No es un marcador de MapLibre
+   a propósito: si fuera uno, se quedaría pegado a una coordenada mientras el
+   mapa se mueve, y lo que queremos es lo contrario — el mapa se mueve DEBAJO
+   del pin y este decide el punto.
+   `translate(-50%, -100%)` sube el pin su propio alto: así la PUNTA queda
+   justo en el centro geométrico, que es la coordenada que se va a usar. */
+.mt-map__pin-centro {
+  position: absolute;
+  left: 50%;
+  /* No es 50% exacto: la barra de confirmación ocupa la parte de abajo, así
+     que el centro visual del área utilizable está más arriba. Con 50% el pin
+     caía debajo de la barra y el punto elegido no se veía. */
+  top: 42%;
+  z-index: 3;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  filter: drop-shadow(0 6px 12px rgba(24, 16, 8, 0.4));
+  /* Aparece con un pequeño rebote: confirma que entró al modo sin que el
+     usuario tenga que interpretar un cambio sutil. */
+  animation: mt-pin-drop 260ms cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+
+.mt-map__pin-centro svg { display: block; }
+
+@keyframes mt-pin-drop {
+  from { transform: translate(-50%, -140%); opacity: 0; }
+  to   { transform: translate(-50%, -100%); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-map__pin-centro { animation: none; }
+}
+
+/* ---- Barra de confirmación del origen manual -------------------------- */
+/* Va PEGADA ABAJO de la franja de mapa, no flotando: mientras se elige el
+   punto, el panel de vidrio se oculta, así que este bloque ocupa su lugar y
+   el pulgar llega a los botones sin estirarse. */
+.mt-origen-bar {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  /* La hoja inferior reserva 72px + safe-area para no quedar debajo del dock
+     de navegación. Esta barra ocupa su lugar cuando la hoja se esconde, así
+     que necesita el mismo margen: sin él, "Usar esta ubicación" quedaba justo
+     debajo de la barra de pestañas y no se podía tocar. */
+  bottom: calc(72px + env(safe-area-inset-bottom) + 8px);
+  z-index: 6;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: rgba(18, 22, 28, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.mt-origen-bar__hint {
+  margin: 0 0 6px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.58);
+}
+
+/* La dirección resuelta es lo que el usuario tiene que poder leer de un
+   vistazo para decidir si está bien. Por eso va grande y en blanco pleno:
+   es el dato, no un adorno. */
+.mt-origen-bar__dir {
+  margin: 0 0 12px;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.35;
+  color: #ffffff;
+  /* Dos líneas como tope: una dirección larga no debe empujar los botones
+     fuera de la pantalla. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.mt-origen-bar__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.mt-origen-bar__btn {
+  flex: 1 1 0;
+  padding: 11px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.86);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  transition: background 140ms ease, transform 140ms ease;
+}
+
+.mt-origen-bar__btn--ok {
+  flex: 1.6 1 0;
+  border-color: transparent;
+  background: var(--fv-accent);
+  color: #0d1218;
+}
+
+.mt-origen-bar__btn:active {
+  transform: scale(0.98);
+}
+
+.mt-origen-bar__btn--ok:active {
+  background: color-mix(in srgb, var(--fv-accent) 84%, #000);
+}
+
+/* Con el editor abierto, la hoja no debe tapar el mapa: se oculta entera y
+   deja sólo el mapa y la barra.
+   `animation: none` es imprescindible: `.mt-sheet` entra con `mt-sheet-up`
+   y `animation-fill-mode: both`, así que la animación se queda "pegada" y
+   gana sobre `opacity`/`transform`. Sin anularla, la hoja se deslizaba a su
+   posición final y seguía visible por más que se cambiaran esas propiedades. */
+.mt-app.mt-editando-origen .mt-sheet {
+  animation: none;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(100%);
+}
+
 
 
 .mt-map {

@@ -13,6 +13,7 @@ import {
   saveToken,
   searchPlaces,
   fetchRoute,
+  reverseGeocode,
   formatDistance,
   formatDuration,
 } from "./map.js";
@@ -134,6 +135,26 @@ const kawaiiPinIcon = `
           stroke-linecap="round" fill="none" opacity="0.92" />
   </svg>`;
 
+/* Pin del centro en modo "pon tu ubicación": la MISMA forma que el pin del
+   origen, pero sin la mancha de halo (el halo es del GPS, no del punto que se
+   está eligiendo) y con un punto de mira para dar a entender que se puede
+   mover. Reutiliza los gradientes de `kawaiiPinIcon` cuando convive con él;
+   aquí usa ids propios para no depender del orden de inserción en el DOM. */
+const pinOriginIcon = `
+  <svg viewBox="0 0 44 56" width="34" height="43" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="mt-center-body" x1="8" y1="4" x2="36" y2="52" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#8fc9f0" />
+        <stop offset="1" stop-color="#3f9be0" />
+      </linearGradient>
+    </defs>
+    <ellipse cx="22" cy="53" rx="7" ry="2.4" fill="#12212e" opacity="0.28" />
+    <path d="M22 53.5c0 0 15.5-12.4 15.5-24.2C37.5 18.9 30.6 12 22 12S6.5 18.9 6.5 29.3C6.5 41.1 22 53.5 22 53.5z"
+          fill="url(#mt-center-body)" stroke="#dbeefc" stroke-width="1.5" />
+    <circle cx="22" cy="29.3" r="6.4" fill="#ffffff" opacity="0.95" />
+    <circle cx="22" cy="29.3" r="2.6" fill="#3f9be0" />
+  </svg>`;
+
 /* Marcador de mototaxi: vista de frente, para que se lea a cualquier ángulo */
 const riderPinIcon = `
   <svg viewBox="0 0 44 44" fill="none" aria-hidden="true">
@@ -196,6 +217,28 @@ export default {
         <section class="mt-map" aria-label="Mapa de la zona">
           <div class="mt-map__canvas" id="mt-map-canvas" role="application"
                aria-label="Mapa interactivo de Cancún"></div>
+
+          <!-- Pin fijo al centro: en modo "pon tu ubicación" el mapa se
+               arrastra debajo y este pin decide el punto. Su punta marca el
+               centro exacto, por eso el desplazamiento del contenedor. -->
+          <div class="mt-map__pin-centro" data-pin-centro hidden aria-hidden="true">
+            ${pinOriginIcon}
+          </div>
+
+          <!-- Barra de confirmación del origen manual -->
+          <div class="mt-origen-bar" data-editar-origen hidden>
+            <p class="mt-origen-bar__hint">Mueve el mapa: el pin marca dónde te recogen</p>
+            <p class="mt-origen-bar__dir" data-pin-etiqueta>Arrastra el mapa</p>
+            <div class="mt-origen-bar__actions">
+              <button type="button" class="mt-origen-bar__btn" data-action="cancelar-origen">
+                Cancelar
+              </button>
+              <button type="button" class="mt-origen-bar__btn mt-origen-bar__btn--ok"
+                      data-action="aplicar-origen">
+                Usar esta ubicación
+              </button>
+            </div>
+          </div>
 
           <div class="mt-map__fallback" data-map-fallback hidden>
             <svg class="mt-map__fallback-icon" viewBox="0 0 24 24" fill="none"
@@ -261,6 +304,11 @@ export default {
               <div class="mt-route__from">
                 <span class="mt-route__dot mt-route__dot--from"></span>
                 <span class="mt-route__text" data-route-origin>Mi ubicación</span>
+                <!-- Poner el origen a mano: a veces el GPS falla en interiores
+                     o el cliente está pidiendo el viaje para otra persona. -->
+                <button type="button" class="mt-route__edit" data-action="edit-origin">
+                  Cambiar
+                </button>
               </div>
             </div>
 
@@ -522,6 +570,7 @@ export default {
       const stepPanels = Array.from(root.querySelectorAll("[data-step-panel]"));
       const summaryEl = $("[data-summary]");
       const routeDestEl = $("[data-route-dest]");
+      const routeOriginEl = $("[data-route-origin]");
       const countNumEl = $("[data-count-num]");
       const countBarEl = $("[data-count-bar]");
       const countEl = root.querySelector(".mt-count");
@@ -551,6 +600,14 @@ export default {
       let searchController = null;
       let destroyed = false;
       let payMethod = null; // "efectivo" | "tarjeta" | null
+      /* Modo "poner el origen a mano": el pin central se arrastra con el dedo
+         y la dirección se resuelve al soltar. `null` = fuera de ese modo. */
+      let editandoOrigen = false;
+      let pinManual = null;
+      let reverseTimer = 0;
+      let reverseController = null;
+      /* Texto de la fila de origen. Vacío = "Mi ubicación" (GPS). */
+      let origenEtiqueta = "";
 
       const setError = (msg) => {
         if (!errorEl) return;
@@ -1579,6 +1636,133 @@ export default {
         else map.jumpTo(target);
       };
 
+      /* ---------- Poner el origen con el dedo ----------
+       * El GPS no siempre sirve: en interiores, en un estacionamiento o en la
+       * playa da un punto equivocado, y a veces el viaje se pide para otra
+       * persona. Aquí el cliente arrastra el mapa y el pin del centro decide
+       * la dirección: al soltar se resuelve el nombre y ese punto pasa a ser
+       * el origen del viaje. */
+
+      const barraEdicion = () => $("[data-editar-origen]");
+
+      const formatearCoord = (p) =>
+        `${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}`;
+
+      /* Pide la dirección del punto al soltar. Nada de pedirla en cada frame
+         del arrastre: sería una consulta por píxel. Se espera a que el dedo
+         se detenga. */
+      const resolverDireccion = () => {
+        if (!editandoOrigen || !map) return;
+        const c = map.getCenter();
+        const punto = { lat: c.lat, lng: c.lng };
+
+        clearTimeout(reverseTimer);
+        reverseController?.abort();
+        reverseController = new AbortController();
+        const miControl = reverseController;
+
+        const etiqueta = barraEdicion()?.querySelector("[data-pin-etiqueta]");
+        if (etiqueta) etiqueta.textContent = "Buscando la dirección…";
+
+        reverseTimer = setTimeout(async () => {
+          try {
+            const lugar = await reverseGeocode(punto, tokenActual(), {
+              signal: miControl.signal,
+            });
+            if (destroyed || !editandoOrigen) return;
+            const texto = lugar ? nombreLugar(lugar) : formatearCoord(punto);
+            const el = barraEdicion()?.querySelector("[data-pin-etiqueta]");
+            if (el) el.textContent = texto;
+            /* Se guarda el texto ya resuelto para que "Listo" no tenga que
+               esperar otra consulta. */
+            if (el) el.dataset.resuelto = texto;
+          } catch (err) {
+            if (err?.name === "AbortError") return;
+            const el = barraEdicion()?.querySelector("[data-pin-etiqueta]");
+            if (el) {
+              el.textContent = formatearCoord(punto);
+              el.dataset.resuelto = formatearCoord(punto);
+            }
+          }
+        }, 420);
+      };
+
+      const abrirEditorOrigen = () => {
+        if (!map) return;
+        editandoOrigen = true;
+        /* La clase va en `.mt-app`, no en `root`: `root` envuelve la vista
+           entera (header y dock incluidos), así que apuntar ahí no activaba
+           ninguna regla y la hoja seguía tapando el mapa. */
+        appEl?.classList.add("mt-editando-origen");
+
+        /* El pin visual está al 42% del alto, no al 50%. Para que ese pin
+           apunte al punto real, el mapa se desplaza: se le dice a MapLibre
+           que arriba sobra menos margen que abajo. Así `getCenter()` sigue
+           siendo el punto que el usuario ve bajo la punta. */
+        const alto = map.getContainer().clientHeight || 0;
+        map.setPadding({ top: 0, bottom: Math.round(alto * 0.16), left: 0, right: 0 });
+
+        /* El pin del GPS estorba mientras se elige el punto: se retira y se
+           repone al cerrar. */
+        clearMarkers("origin");
+
+        /* Se centra en el origen actual para arrancar desde algo conocido. */
+        map.easeTo({ center: [origin.lng, origin.lat], zoom: 16, duration: 420 });
+
+        const barra = barraEdicion();
+        if (barra) {
+          const el = barra.querySelector("[data-pin-etiqueta]");
+          if (el) {
+            el.textContent = "Arrastra el mapa";
+            delete el.dataset.resuelto;
+          }
+          barra.hidden = false;
+        }
+        const pin = $("[data-pin-centro]");
+        if (pin) pin.hidden = false;
+        /* `resize` es necesario: la hoja inferior se acaba de ocultar, así que
+           la franja de mapa cambió de alto y MapLibre tiene que enterarse
+           antes de calcular el centro. */
+        map.resize();
+        /* Al terminar de moverse, se resuelve la dirección. */
+        map.on("moveend", resolverDireccion);
+      };
+
+      const cerrarEditorOrigen = ({ aplicar } = {}) => {
+        if (!editandoOrigen) return;
+        clearTimeout(reverseTimer);
+        reverseController?.abort();
+        map?.off("moveend", resolverDireccion);
+
+        const barra = barraEdicion();
+        const etiqueta = barra?.querySelector("[data-pin-etiqueta]");
+        const texto = etiqueta?.dataset.resuelto || "";
+
+        if (aplicar && map) {
+          const c = map.getCenter();
+          origin = { lat: c.lat, lng: c.lng };
+          origenEtiqueta = texto || formatearCoord(origin);
+          setMarker("origin", origin, origenEtiqueta);
+          pintarResumen();
+          /* Si ya había destino, la ruta cambia: se recalcula para que
+             distancia, tiempo y precio no queden del viaje anterior. */
+          if (destination) planTrip();
+          else centerOnUser(origin, 420);
+        } else {
+          setMarker("origin", origin, origenEtiqueta || "Mi ubicación");
+        }
+
+        editandoOrigen = false;
+        appEl?.classList.remove("mt-editando-origen");
+        /* El padding se quita al salir: dejarlo desplazaría el centro en
+           cualquier vuelo posterior del mapa. */
+        map?.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
+        if (barra) barra.hidden = true;
+        const pin = $("[data-pin-centro]");
+        if (pin) pin.hidden = true;
+        map?.resize();
+      };
+
       const detectLocation = () => {
         if (!navigator.geolocation) {
           setError("Tu navegador no permite geolocalización. Escribe tu destino igual.");
@@ -1854,7 +2038,15 @@ export default {
            El flag va en `.mt-app` porque es la raíz de los estilos de paso,
            no en `root` (que envuelve a toda la vista). */
         appEl?.classList.toggle("is-writing", Boolean(String(value).trim()));
-        searchTimer = setTimeout(() => runSearch(value), 350);
+
+        /* La espera se ajusta a lo que se está escribiendo. Con una o dos
+           letras se responde casi de inmediato: el usuario apenas empieza y
+           quiere ver algo ya. Con texto largo se espera un poco más, porque
+           cada tecla nueva afina la consulta y no vale la pena pedir seis
+           veces la misma lista. */
+        const limpio = String(value).trim();
+        const espera = limpio.length <= 2 ? 160 : 300;
+        searchTimer = setTimeout(() => runSearch(value), espera);
       };
 
       /* ---------- Servicios / CTA ---------- */
@@ -2146,6 +2338,12 @@ export default {
           } else if (sub) {
             sub.remove();
           }
+        }
+        /* El origen puede dejar de ser "Mi ubicación" cuando el cliente lo
+           mueve a mano: sin esto la fila seguía diciendo "Mi ubicación" aunque
+           el viaje saliera de otra dirección. */
+        if (routeOriginEl) {
+          routeOriginEl.textContent = origenEtiqueta || "Mi ubicación";
         }
       };
 
@@ -2698,6 +2896,29 @@ export default {
         if (event.target.closest('[data-action="edit-dest"]')) {
           irA("destino");
           input?.focus();
+          return;
+        }
+
+        /* Poner el origen con el dedo: el mapa se arrastra y el pin central
+           decide. Es la salida cuando el GPS falla o el viaje es para otra
+           persona. */
+        if (event.target.closest('[data-action="edit-origin"]')) {
+          abrirEditorOrigen();
+          return;
+        }
+      });
+
+      /* Los botones del editor de origen se escuchan en `root`, NO dentro del
+         listener de `[data-sheet]`: la barra vive al lado del mapa y es
+         HERMANA de la hoja, no parte de ella. Escuchándolos ahí, el click
+         nunca llegaba y "Usar esta ubicación" no hacía nada. */
+      root.addEventListener("click", (event) => {
+        if (event.target.closest('[data-action="cancelar-origen"]')) {
+          cerrarEditorOrigen({ aplicar: false });
+          return;
+        }
+        if (event.target.closest('[data-action="aplicar-origen"]')) {
+          cerrarEditorOrigen({ aplicar: true });
         }
       });
 
