@@ -677,9 +677,11 @@ export default {
           /* Sin esto el marcador de destino se creaba vacío: existía en el
              DOM pero no se veía nada en el mapa, así que al elegir destino
              no aparecía la ruta completa.
-             El destino va en ÁMBAR CORAL, el mismo color que la ruta: la meta
-             y el trazo hablan el mismo idioma. El azul se queda para el
-             pasajero, así que origen y destino nunca se confunden.
+             El destino va en ÁMBAR MIEL, el mismo color que la ruta y que el
+             punto de arriba: la meta y el trazo hablan el mismo idioma. El
+             azul se queda para el pasajero, así que origen y destino nunca se
+             confunden. Antes era coral rojizo y competía con el azul en vez de
+             acompañarlo.
              El degradado vertical (claro arriba, profundo abajo) le da volumen
              de objeto físico en vez de parecer una calcomanía plana. */
           el.innerHTML = `
@@ -687,8 +689,8 @@ export default {
               <defs>
                 <linearGradient id="mt-dest-body" x1="15" y1="2" x2="15" y2="37"
                                 gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#e2574c" />
-                  <stop offset="1" stop-color="#b23a33" />
+                  <stop stop-color="#f7b267" />
+                  <stop offset="1" stop-color="#e08c3c" />
                 </linearGradient>
                 <radialGradient id="mt-dest-shine" cx="0" cy="0" r="1"
                                 gradientUnits="userSpaceOnUse"
@@ -1499,7 +1501,7 @@ export default {
           source: "mt-route",
           layout: { "line-cap": "round", "line-join": "round" },
           paint: {
-            "line-color": "#e2574c",
+            "line-color": "#f7b267",
             "line-width": 5.5,
           },
         });
@@ -1511,7 +1513,7 @@ export default {
           source: "mt-route",
           layout: { "line-cap": "round", "line-join": "round" },
           paint: {
-            "line-color": "#ffb59a",
+            "line-color": "#ffd9a8",
             "line-width": 2,
             "line-opacity": 0.22,
             "line-blur": 1.6,

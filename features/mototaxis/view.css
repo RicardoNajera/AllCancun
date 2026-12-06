@@ -19,16 +19,28 @@
      sepia y el suelo es arena. Nada frío compite, así que la vista no
      parpadea entre dos climas.
 
-     Destino = coral profundo. Es el ancla de la composición. Se eligió coral
-     y no rojo puro porque en Cancún el rojo saturado lee a alarma y a "no
-     pases"; el coral es cálido, hospitalario y sigue teniendo más que
-     suficiente diferencia de luminancia contra el papel del mapa.
+     Destino = ÁMBAR MIEL. Sigue siendo el ancla cálida de la composición,
+     pero ya no es rojo: el rojo saturado leía a alarma ("algo va mal") y,
+     junto al azul del pasajero, partía la tarjeta en dos climas que no se
+     hablaban. El ámbar es la misma familia cálida del papel sepia del mapa,
+     así que el pin se funde con el terreno en vez de gritarle, y a la vez
+     conserva la máxima separación de luminancia contra el azul: ámbar y azul
+     son casi complementarios, el ojo los separa sin esfuerzo.
 
      Pasajero = azul. Es el ÚNICO frío de la vista, y por eso funciona: se
      separa del desierto cálido como el agua en el horizonte. Además es el
      azul que ya usa la app para "tú estás aquí" y para la ubicación. */
-  --mt-dest: #e2574c;
-  --mt-dest-deep: #b23a33;
+  --mt-dest: #f7b267;
+  --mt-dest-deep: #e08c3c;
+  --mt-dest-halo: rgba(247, 178, 103, 0.22);
+  --mt-dest-glow: rgba(247, 178, 103, 0.45);
+
+  /* Ruta: el trayecto baja de azul claro a azul profundo, nunca a negro. El
+     negro era un hueco sin color entre dos tonos con vida; el azul profundo
+     es el mismo frío del origen, sólo que apagado: se lee como "todavía no
+     llegas" sin salirse de la paleta. */
+  --mt-route-deep: #164a7a;
+  --mt-route-mid: #2b6da8;
   --mt-origin: #3f9be0;
   --mt-origin-deep: #2b7cc0;
 }
@@ -209,6 +221,18 @@ body:has(.screen.mt-fullbleed) .install-button {
    se anclan por la punta, así que el alto importa para el encuadre. */
 .mt-pin--origin svg { width: 30px; height: 38px; }
 .mt-pin--destination svg { width: 34px; height: 43px; }
+
+/* El pin del destino respira en brillo, igual que el punto ámbar de la
+   tarjeta: son el mismo lugar y deben latir como uno solo. Sólo `filter`,
+   así que el pin no se mueve ni un píxel de su coordenada. */
+.mt-pin--destination svg {
+  animation: mt-pin-dest-glow 4.1s ease-in-out infinite;
+  will-change: filter;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-pin--destination svg { animation: none; }
+}
 
 /* ---- Pin central: poner el origen con el dedo --------------------------
    Vive fijo en el centro de la franja de mapa. No es un marcador de MapLibre
@@ -1266,24 +1290,44 @@ body:has(.screen.mt-fullbleed) .install-button {
   }
 }
 
-/* Destino (ARRIBA): punto ámbar coral macizo con borde claro. Es el extremo
+/* Destino (ARRIBA): punto ámbar miel macizo con borde claro. Es el extremo
    que manda en la pantalla y lleva el mismo color que la ruta y que el pin,
-   así que el ojo une los tres sin pensarlo. */
+   así que el ojo une los tres sin pensarlo.
+   Palpita muy lento —ritmo distinto al del origen— para que los dos extremos
+   se sientan vivos sin latir al unísono. */
 .mt-route__dot--to {
   width: 11px;
   height: 11px;
   margin-left: -0.5px;
   background: var(--mt-dest);
-  border: 2px solid rgba(255, 255, 255, 0.86);
+  /* Borde blanco algo más grueso que el del origen: contra el texto ámbar de
+     al lado, un anillo fino dejaba al punto sin contorno y se fundía con la
+     palabra. Con 2.5 px la separación se lee a primera vista. */
+  border: 2.5px solid rgba(255, 255, 255, 0.9);
   box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--mt-dest) 22%, transparent),
-    0 0 10px color-mix(in srgb, var(--mt-dest) 45%, transparent);
+    0 0 0 3px var(--mt-dest-halo),
+    0 0 10px var(--mt-dest-glow);
+  animation: mt-dest-breathe 4.1s ease-in-out infinite;
+}
+
+@keyframes mt-dest-breathe {
+  0%, 100% {
+    box-shadow:
+      0 0 0 3px var(--mt-dest-halo),
+      0 0 10px var(--mt-dest-glow);
+  }
+  50% {
+    box-shadow:
+      0 0 0 4.5px rgba(247, 178, 103, 0.12),
+      0 0 16px rgba(247, 178, 103, 0.6);
+  }
 }
 
 /* ---- Barra conectora ---------------------------------------------------
-   Ocupa el hueco entre los dos puntos. La base es una línea negra tenue: es
-   el trayecto "pendiente". Encima se dibuja el relleno negro y, sobre ese,
-   un pulso claro que la recorre de arriba abajo y se desvanece al final. */
+   Ocupa el hueco entre los dos puntos. La base es una pista tenue sin color:
+   es el trayecto "pendiente". Encima se dibuja el relleno, que va del ámbar
+   del destino al azul profundo del origen pasando por azul medio: es el
+   viaje entero en un trazo, sin ningún tono muerto en medio. */
 .mt-route__track {
   position: relative;
   height: 22px;
@@ -1297,18 +1341,18 @@ body:has(.screen.mt-fullbleed) .install-button {
   overflow: hidden;
 }
 
-/* Relleno permanente: negro con un halo claro a los lados para que se lea
-   sobre cualquier mapa, del mismo color que la ruta. */
+/* Relleno permanente: ámbar → azul medio → azul profundo. Sin negro y sin
+   gris, así el conector pertenece a la misma familia que sus dos extremos. */
 .mt-route__track-fill {
   position: absolute;
   inset: 0;
   border-radius: inherit;
   background: linear-gradient(
     to bottom,
-    #f4f6f9 0%,
-    #0b0f15 22%,
-    #0b0f15 78%,
-    var(--fv-accent) 100%
+    var(--mt-dest) 0%,
+    var(--mt-dest-deep) 18%,
+    var(--mt-route-mid) 58%,
+    var(--mt-route-deep) 100%
   );
   transform-origin: top center;
   animation: mt-track-grow 700ms var(--ease-out) 120ms both;
@@ -1345,6 +1389,57 @@ body:has(.screen.mt-fullbleed) .install-button {
   72% { opacity: 0.55; }
   /* Se apaga ANTES de tocar el destino: aún no se ha llegado. */
   100% { transform: translateY(170%); opacity: 0; }
+}
+
+/* ---- Animaciones del bloque (sólo color y opacidad) --------------------
+   Nada de aquí mueve, escala ni desplaza elementos: el bloque se queda
+   exactamente donde está. Todo es luz —opacidad y brillo—, así que el
+   movimiento no compite con el mapa ni descoloca el texto. */
+
+/* El borde de la tarjeta respira con los dos tonos del viaje: ámbar arriba,
+   azul abajo. Muy tenue, nunca distrae del contenido. */
+.mt-route {
+  background-image: linear-gradient(
+    150deg,
+    rgba(247, 178, 103, 0.1) 0%,
+    rgba(247, 178, 103, 0.02) 42%,
+    rgba(79, 168, 255, 0.08) 100%
+  );
+  animation:
+    mt-route-in 420ms var(--ease-out) both,
+    mt-route-sheen 7s ease-in-out 420ms infinite;
+}
+
+@keyframes mt-route-sheen {
+  0%, 100% { border-color: rgba(255, 255, 255, 0.1); }
+  50% { border-color: rgba(247, 178, 103, 0.26); }
+}
+
+/* El pin del destino en el mapa late acompasado con el punto de la tarjeta:
+   el ojo salta del pin al punto y reconoce que son el mismo lugar. */
+@keyframes mt-pin-dest-glow {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.16); }
+}
+
+/* El texto del destino y el del origen no parpadean: sólo una veta de luz muy
+   lenta los recorre, para dar vida sin que nada se mueva de sitio. */
+.mt-route__to .mt-route__text {
+  animation: mt-dest-text-glow 5.4s ease-in-out infinite;
+}
+
+@keyframes mt-dest-text-glow {
+  0%, 100% { color: #f4f6f9; }
+  50% { color: #ffe6c4; }
+}
+
+.mt-route__from .mt-route__text {
+  animation: mt-origin-text-glow 5.4s ease-in-out 1.1s infinite;
+}
+
+@keyframes mt-origin-text-glow {
+  0%, 100% { color: var(--fv-accent); }
+  50% { color: #bfdcff; }
 }
 
 /* ---- Textos ------------------------------------------------------------ */
@@ -1448,7 +1543,10 @@ body:has(.screen.mt-fullbleed) .install-button {
 @media (prefers-reduced-motion: reduce) {
   .mt-route,
   .mt-route__track-fill,
-  .mt-route__dot--from { animation: none; }
+  .mt-route__dot--from,
+  .mt-route__dot--to,
+  .mt-route__to .mt-route__text,
+  .mt-route__from .mt-route__text { animation: none; }
   .mt-route__track-pulse { animation: none; opacity: 0; }
 }
 
