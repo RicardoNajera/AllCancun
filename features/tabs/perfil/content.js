@@ -37,6 +37,14 @@ export const content = {
   /* Ajustes de cuenta */
   settingsLabel: "Ajustes de cuenta",
 
+  /* Fila de mantenimiento: fuerza la descarga de la última versión publicada.
+     Existe porque un service worker viejo puede servir código ya arreglado
+     como si estuviera roto, y cerrar la app no siempre basta. */
+  updateLabel: "Actualizar la app",
+  updateHint: "Descarga la última versión",
+  updateWorking: "Buscando la última versión…",
+  updateDone: "Listo. Recargando…",
+
   note: "",
 };
 

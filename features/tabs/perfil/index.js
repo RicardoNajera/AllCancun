@@ -70,6 +70,11 @@ const ico = {
   pencil: `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"
     stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path d="M16.5 3.9a2.1 2.1 0 0 1 3 3L8.4 18l-4 1 1-4Z"/></svg>`,
+  /* Flecha circular: "Actualizar la app". Se dibuja en dos tramos para que
+     se lea como flecha y no como un círculo cerrado. */
+  refresh: `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
+    stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.6h-4.6"/></svg>`,
 };
 
 const ROW_ICONS = { apodo: ico.user, nombre_completo: ico.signature };
@@ -205,6 +210,24 @@ export default {
             Añade <code>ALL_CANCUN_SUPABASE_URL</code> y
             <code>ALL_CANCUN_SUPABASE_ANON_KEY</code> en <code>config.js</code>.
           </p>
+        </div>
+
+        <!-- Actualizar la app: fuera de los paneles, para que esté siempre
+             disponible. Si un service worker viejo dejó la app rota, el
+             invitado también necesita poder salir de ese estado. -->
+        <div class="pf-update" data-pf="update" ${configured ? "" : "hidden"}>
+          <div class="pf-list">
+            <button type="button" class="pf-row" data-pf-update
+                    aria-label="${escape(content.updateLabel)}">
+              <span class="pf-row__ico" aria-hidden="true">${ico.refresh}</span>
+              <span class="pf-row__text">
+                <span class="pf-row__label" data-pf-update-label>${escape(content.updateLabel)}</span>
+                <span class="pf-row__hint" data-pf-update-hint>${escape(content.updateHint)}</span>
+              </span>
+              <span class="pf-row__chev" aria-hidden="true">${ico.chevron}</span>
+            </button>
+          </div>
+          <p class="pf-update__status" data-pf-update-status role="status" hidden></p>
         </div>
 
         <!-- Editor (sheet) -->
@@ -559,6 +582,52 @@ function mountLogin(root) {
     session = null;
     profile = null;
     show("guest");
+  });
+
+  /* ---------- Actualizar la app ---------- */
+  /* Se borra todo lo guardado por el service worker y se recarga sin caché.
+     Es la salida cuando un SW viejo sirve código viejo: cerrar la app no
+     siempre basta si el navegador decía que `sw.js` estaba al día. */
+  const updateBtn = $("[data-pf-update]");
+  const updateStatus = $("[data-pf-update-status]");
+
+  updateBtn?.addEventListener("click", async () => {
+    const label = updateBtn.querySelector("[data-pf-update-label]");
+    const hint = updateBtn.querySelector("[data-pf-update-hint]");
+
+    updateBtn.classList.add("is-working");
+    if (label) label.textContent = content.updateWorking;
+    if (hint) hint.textContent = "";
+
+    try {
+      /* 1) El SW nuevo toma el control ya, sin esperar a cerrar pestañas. */
+      if ("serviceWorker" in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((reg) => reg.update().catch(() => {})));
+        regs.forEach((reg) => {
+          if (reg.waiting) reg.waiting.postMessage({ tipo: "ACTIVAR_AHORA" });
+        });
+      }
+
+      /* 2) Fuera todas las copias: así lo siguiente se baja del servidor. */
+      if (window.caches?.keys) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((key) => caches.delete(key)));
+      }
+
+      if (label) label.textContent = content.updateDone;
+
+      /* 3) Recarga limpia. `reload()` normal puede volver del caché del
+         navegador, así que se navega a la misma URL forzando la petición. */
+      const url = new URL(location.href);
+      url.searchParams.set("v", String(Date.now()));
+      location.replace(url.toString());
+    } catch {
+      updateBtn.classList.remove("is-working");
+      if (label) label.textContent = content.updateLabel;
+      if (hint) hint.textContent = content.updateHint;
+      setMsg(updateStatus, "No se pudo actualizar. Cierra la app y vuelve a abrirla.");
+    }
   });
 
   /* ---------- Arranque ---------- */

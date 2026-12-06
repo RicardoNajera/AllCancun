@@ -138,7 +138,12 @@ function registerServiceWorker() {
 
   window.addEventListener("load", () => {
     navigator.serviceWorker
-      .register("sw.js")
+      /* `updateViaCache: "none"` es la pieza que hace que un arreglo llegue
+         de verdad: sin esto el navegador puede servir `sw.js` desde su caché
+         HTTP durante horas, así que el SW viejo sigue mandando aunque haya
+         una versión nueva publicada. El usuario se queda con la app rota y
+         ninguna recarga lo arregla. */
+      .register("sw.js", { updateViaCache: "none" })
       .then((reg) => {
         // Busca una versión nueva del SW en cada apertura
         reg.update().catch(() => {});

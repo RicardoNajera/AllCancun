@@ -521,6 +521,25 @@
   color: var(--color-text-secondary);
 }
 
+/* Segunda línea de una fila: explica qué hace sin competir con la etiqueta */
+.pf-row__hint {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-regular);
+  line-height: 1.3;
+  color: var(--color-text-secondary);
+  opacity: 0.7;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Mientras se busca la versión nueva la fila queda inerte, para no
+   disparar dos veces la misma limpieza de caché. */
+.pf-row[data-pf-update].is-working {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
 .pf-row__value {
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
@@ -573,6 +592,26 @@
 }
 
 .pf-account__status[data-tone="error"] {
+  color: #ffb4b4;
+  background: rgba(255, 90, 90, 0.1);
+}
+
+/* ---------- Actualizar la app ---------- */
+/* Vive fuera de los paneles: se muestra siempre, sea invitado o con sesión.
+   Va separado del contenido principal y con un respiro arriba, porque es una
+   acción de mantenimiento y no parte del día a día. */
+.pf-update {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.pf-update__status {
+  margin: var(--space-3) 0 0;
+  padding: 10px var(--space-3);
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+  border-radius: var(--radius-sm);
   color: #ffb4b4;
   background: rgba(255, 90, 90, 0.1);
 }
