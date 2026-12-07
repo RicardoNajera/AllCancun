@@ -250,6 +250,9 @@ body:has(.screen.mt-fullbleed) .install-button {
    0x0 (los SVG internos son inline), así que el pin existía en el DOM pero
    no se veía nada sobre el mapa. */
 .mt-pin {
+  /* Ancla de los aros de sonar del pasajero, que se posicionan contra este
+     elemento. No cambia el tamaño ni el encuadre del pin. */
+  position: relative;
   display: block;
   pointer-events: none;
   filter: drop-shadow(0 6px 12px rgba(10, 26, 44, 0.42));
@@ -263,7 +266,7 @@ body:has(.screen.mt-fullbleed) .install-button {
 .mt-pin--origin svg { width: 30px; height: 38px; }
 .mt-pin--destination svg { width: 34px; height: 43px; }
 
-/* El pin del destino respira en brillo, igual que el punto ámbar de la
+/* El pin del destino respira en brillo, igual que el punto turquesa de la
    tarjeta: son el mismo lugar y deben latir como uno solo. Sólo `filter`,
    así que el pin no se mueve ni un píxel de su coordenada. */
 .mt-pin--destination svg {
@@ -273,6 +276,68 @@ body:has(.screen.mt-fullbleed) .install-button {
 
 @media (prefers-reduced-motion: reduce) {
   .mt-pin--destination svg { animation: none; }
+}
+
+/* ---- Sonar del pasajero ------------------------------------------------
+   Tres aros que salen del punto azul y se disuelven al alejarse: es el pulso
+   de "estás aquí" de un radar, sin ojos ni carita. Se dibujan en un span
+   aparte del svg para poder animarlos con transform (que corre en la GPU) sin
+   tocar el dibujo del pin.
+
+   Se anclan a la punta del pin, que es donde está la coordenada real, y
+   crecen hacia el centro del cuerpo. Se quedan por DEBAJO del pin con
+   z-index -1 para no tapar la carita ni el núcleo. */
+.mt-sonar {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  z-index: -1;
+  width: 30px;
+  height: 30px;
+  margin-left: -15px;
+  margin-top: -30px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(143, 201, 240, 0.7);
+  transform-origin: 50% 50%;
+  animation: mt-sonar-wave 3s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* El segundo y el tercer aro van desfasados un tercio del ciclo cada uno: el
+   resultado es una marea continua, no tres pulsos sueltos. */
+.mt-sonar::before,
+.mt-sonar::after {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(143, 201, 240, 0.55);
+  animation: mt-sonar-wave 3s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.mt-sonar::before { animation-delay: 1s; }
+.mt-sonar::after { animation-delay: 2s; }
+
+@keyframes mt-sonar-wave {
+  0% {
+    transform: scale(0.42);
+    opacity: 0.9;
+  }
+  70% {
+    opacity: 0.22;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-sonar,
+  .mt-sonar::before,
+  .mt-sonar::after { animation: none; opacity: 0.32; }
 }
 
 /* ---- Pin central: poner el origen con el dedo --------------------------
@@ -1333,39 +1398,41 @@ body:has(.screen.mt-fullbleed) .install-button {
   border-radius: 50%;
 }
 
-/* Origen: azul macizo con halo suave. El halo respira muy despacio: es el
-   único elemento "vivo" del bloque y confirma que es el punto de partida. */
+/* Origen: turquesa macizo con halo de agua. El halo respira muy despacio: es
+   el único elemento "vivo" del bloque y confirma que es el punto de partida.
+   Ahora comparte la familia del destino, así que los dos extremos del
+   trayecto se leen como un mismo recorrido y no como dos colores sueltos. */
 .mt-route__dot--from {
-  background: var(--fv-accent);
+  background: var(--mt-turq);
   box-shadow:
-    0 0 0 3.5px color-mix(in srgb, var(--fv-accent) 22%, transparent),
-    0 0 12px color-mix(in srgb, var(--fv-accent) 50%, transparent);
+    0 0 0 3.5px color-mix(in srgb, var(--mt-turq) 24%, transparent),
+    0 0 12px color-mix(in srgb, var(--mt-turq) 55%, transparent);
   animation: mt-origin-breathe 3.2s ease-in-out infinite;
 }
 
 @keyframes mt-origin-breathe {
   0%, 100% {
     box-shadow:
-      0 0 0 3.5px color-mix(in srgb, var(--fv-accent) 22%, transparent),
-      0 0 12px color-mix(in srgb, var(--fv-accent) 45%, transparent);
+      0 0 0 3.5px color-mix(in srgb, var(--mt-turq) 24%, transparent),
+      0 0 12px color-mix(in srgb, var(--mt-turq) 50%, transparent);
   }
   50% {
     box-shadow:
-      0 0 0 5px color-mix(in srgb, var(--fv-accent) 12%, transparent),
-      0 0 18px color-mix(in srgb, var(--fv-accent) 62%, transparent);
+      0 0 0 5px color-mix(in srgb, var(--mt-turq) 13%, transparent),
+      0 0 18px color-mix(in srgb, var(--mt-turq) 68%, transparent);
   }
 }
 
-/* Destino (ARRIBA): punto ámbar miel macizo con borde claro. Es el extremo
+/* Destino (ARRIBA): turquesa profundo macizo con aro de espuma. Es el extremo
    que manda en la pantalla y lleva el mismo color que la ruta y que el pin,
    así que el ojo une los tres sin pensarlo.
-   Palpita muy lento —ritmo distinto al del origen— para que los dos extremos
+   Palpita más lento —ritmo distinto al del origen— para que los dos extremos
    se sientan vivos sin latir al unísono. */
 .mt-route__dot--to {
   width: 11px;
   height: 11px;
   margin-left: -0.5px;
-  background: var(--mt-dest);
+  background: var(--mt-dest-deep);
   /* Borde blanco algo más grueso que el del origen: contra el texto ámbar de
      al lado, un anillo fino dejaba al punto sin contorno y se fundía con la
      palabra. Con 2.5 px la separación se lee a primera vista. */
@@ -1407,8 +1474,9 @@ body:has(.screen.mt-fullbleed) .install-button {
   overflow: hidden;
 }
 
-/* Relleno permanente: ámbar → azul medio → azul profundo. Sin negro y sin
-   gris, así el conector pertenece a la misma familia que sus dos extremos. */
+/* Relleno permanente: turquesa somero → azul medio → azul profundo. Sin negro
+   y sin gris, así el conector pertenece a la misma familia que sus dos
+   extremos: la orilla arriba, el fondo abajo. */
 .mt-route__track-fill {
   position: absolute;
   inset: 0;
@@ -1416,8 +1484,8 @@ body:has(.screen.mt-fullbleed) .install-button {
   background: linear-gradient(
     to bottom,
     var(--mt-dest) 0%,
-    var(--mt-dest-deep) 18%,
-    var(--mt-route-mid) 58%,
+    var(--mt-sea) 26%,
+    var(--mt-route-mid) 64%,
     var(--mt-route-deep) 100%
   );
   transform-origin: top center;
@@ -1496,8 +1564,8 @@ body:has(.screen.mt-fullbleed) .install-button {
 }
 
 @keyframes mt-dest-text-glow {
-  0%, 100% { color: #f4f6f9; }
-  50% { color: #d4f5f2; }
+  0%, 100% { color: #f4feff; }
+  50% { color: #c8f7f3; }
 }
 
 .mt-route__from .mt-route__text {
@@ -1505,8 +1573,8 @@ body:has(.screen.mt-fullbleed) .install-button {
 }
 
 @keyframes mt-origin-text-glow {
-  0%, 100% { color: var(--fv-accent); }
-  50% { color: #bfdcff; }
+  0%, 100% { color: var(--mt-turq); }
+  50% { color: #c9f5f1; }
 }
 
 /* ---- Textos ------------------------------------------------------------ */
@@ -1520,9 +1588,13 @@ body:has(.screen.mt-fullbleed) .install-button {
   text-overflow: ellipsis;
 }
 
-/* ORIGEN (abajo): azul, en su peso de acento. */
+/* ORIGEN (abajo): turquesa somero en vez de azul franco. El azul chocaba con
+   el turquesa del destino y los dos extremos se peleaban por atención; ahora
+   el origen es agua clara y el destino espuma, así que se distinguen por
+   luminosidad —que es como se distinguen las cosas en el mar— y el bloque
+   entero se lee como una sola pieza. */
 .mt-route__from .mt-route__text {
-  color: var(--fv-accent);
+  color: var(--mt-turq);
   font-weight: 650;
   letter-spacing: -0.005em;
 }
@@ -1538,14 +1610,15 @@ body:has(.screen.mt-fullbleed) .install-button {
   min-height: 22px;
 }
 
-/* DESTINO (arriba): blanco roto, el texto con más peso del bloque. Dos líneas
+/* DESTINO (arriba): espuma casi blanca. Sigue siendo el texto con más peso
+   del bloque, pero ahora brilla en frío en lugar de blanco roto. Dos líneas
    como máximo —el nombre completo se lee sin abrir nada— y el resto se corta
    con puntos suspensivos. */
 .mt-route__to .mt-route__text {
   font-size: 14px;
   font-weight: 700;
   letter-spacing: -0.015em;
-  color: #f4f6f9;
+  color: #f4feff;
   padding-right: 76px;
   white-space: normal;
   display: -webkit-box;
@@ -1578,19 +1651,41 @@ body:has(.screen.mt-fullbleed) .install-button {
    altura y parecía flotar.
    Va anclado a la esquina superior derecha en absoluto: dentro del flujo
    empujaba la fila y se solapaba con la barra que une los pines. */
+/* "Cambiar": antes era una píldora gris indistinguible de cualquier botón
+   secundario. Ahora es una lámina de cristal con filo de espuma y una micra
+   de turquesa que se enciende al tocarla. Lleva un chevron de edición para
+   que se lea como acción sin depender sólo del texto. */
 .mt-route__edit {
   flex: 0 0 auto;
   padding: 5px 11px;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.07);
-  color: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(233, 250, 255, 0.3);
+  background:
+    linear-gradient(
+      160deg,
+      rgba(242, 251, 255, 0.16) 0%,
+      rgba(242, 251, 255, 0.05) 100%
+    );
+  color: rgba(238, 252, 255, 0.92);
   font-size: 12px;
   font-weight: 700;
+  letter-spacing: -0.005em;
   cursor: pointer;
-  transition: background 160ms ease, transform 160ms ease;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 1px 6px rgba(10, 26, 44, 0.18);
+  transition:
+    background 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    box-shadow 200ms ease,
+    transform 160ms ease;
 }
 
+/* Micro-detalle: el texto gana un subrayado que aparece del centro al pasar
+   el dedo. Es animación de color y trazo, no de caja: nada se mueve. */
 .mt-route__to .mt-route__edit {
   position: absolute;
   top: 1px;
@@ -1601,8 +1696,30 @@ body:has(.screen.mt-fullbleed) .install-button {
 }
 
 .mt-route__edit:active {
-  background: rgba(255, 255, 255, 0.18);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--mt-turq) 30%, transparent) 0%,
+    color-mix(in srgb, var(--mt-turq) 12%, transparent) 100%
+  );
+  border-color: color-mix(in srgb, var(--mt-turq) 60%, transparent);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 0 14px color-mix(in srgb, var(--mt-turq) 45%, transparent);
   transform: scale(0.96);
+}
+
+/* En pantallas que sí tienen puntero, el cristal se aclara antes del toque. */
+@media (hover: hover) {
+  .mt-route__edit:hover {
+    background: linear-gradient(
+      160deg,
+      rgba(242, 251, 255, 0.26) 0%,
+      rgba(242, 251, 255, 0.1) 100%
+    );
+    border-color: color-mix(in srgb, var(--mt-turq) 48%, transparent);
+    color: #ffffff;
+  }
 }
 
 /* Movimiento reducido: el pulso y el latido se apagan; el degradado y los

@@ -102,7 +102,11 @@ function categoryIcon(place) {
   return "address";
 }
 
-/* Marcador kawaii: gatito con mejillas rosadas dentro de un pin */
+/* Marcador del pasajero: un punto de ubicación vivo, no un pin con carita.
+   La carita se leía infantil y no encajaba con una app de traslados; aquí el
+   pin es geometría pura con un anillo de sonar que late hacia afuera, que es
+   lo que dice "estás aquí" sin necesidad de ojos ni boca. Los tres anillos
+   viajan en desfase para que el pulso nunca se sienta mecánico. */
 const kawaiiPinIcon = `
   <svg viewBox="0 0 44 56" width="30" height="38" fill="none" aria-hidden="true">
     <defs>
@@ -114,26 +118,28 @@ const kawaiiPinIcon = `
         <stop stop-color="#3f9be0" stop-opacity="0.42" />
         <stop offset="1" stop-color="#3f9be0" stop-opacity="0" />
       </radialGradient>
+      <radialGradient id="mt-origin-core" cx="0.38" cy="0.32" r="0.72">
+        <stop stop-color="#ffffff" />
+        <stop offset="1" stop-color="#d9eefc" />
+      </radialGradient>
     </defs>
 
-    <!-- Halo del pasajero: una mancha difusa bajo el pin, del mismo azul que
-         "Mi ubicación" en la hoja. Refuerza que este punto eres tú. -->
     <ellipse cx="22" cy="30" rx="20" ry="19" fill="url(#mt-origin-halo)" />
 
-    <!-- Cuerpo del pin, azul: el mismo color que el origen en el bloque de
-         ruta, para que hoja y mapa hablen del mismo punto. -->
     <path d="M22 53.5c0 0 15.5-12.4 15.5-24.2C37.5 18.9 30.6 12 22 12S6.5 18.9 6.5 29.3C6.5 41.1 22 53.5 22 53.5z"
           fill="url(#mt-origin-body)" stroke="#dbeefc" stroke-width="1.5" />
 
-    <!-- Carita: ojos y boca en blanco sobre el azul, legibles a tamaño chico. -->
-    <circle cx="17.6" cy="27" r="2.6" fill="#ffffff" />
-    <circle cx="26.4" cy="27" r="2.6" fill="#ffffff" />
-    <circle cx="17.9" cy="27.4" r="1.3" fill="#123a57" />
-    <circle cx="26.7" cy="27.4" r="1.3" fill="#123a57" />
-
-    <path d="M19.4 31.6q2.6 2.1 5.2 0" stroke="#ffffff" stroke-width="1.5"
-          stroke-linecap="round" fill="none" opacity="0.92" />
+    <!-- Núcleo de precisión: dos discos concéntricos, el mismo lenguaje que
+         usa un visor de ubicación de instrumento. -->
+    <circle cx="22" cy="28.4" r="7.4" fill="url(#mt-origin-core)" />
+    <circle cx="22" cy="28.4" r="3.4" fill="#3f9be0" />
+    <circle cx="22" cy="28.4" r="1.4" fill="#ffffff" />
   </svg>`;
+
+/* Anillos de sonar del pasajero. Van en el elemento del marcador, no dentro
+   del svg, para poder animarlos con transform sin tocar el dibujo. */
+const sonarRings = `<span class="mt-sonar" aria-hidden="true"></span>`;
+
 
 /* Pin del centro en modo "pon tu ubicación": la MISMA forma que el pin del
    origen, pero sin la mancha de halo (el halo es del GPS, no del punto que se
@@ -670,27 +676,30 @@ export default {
         const el = document.createElement("span");
         el.className = `mt-pin mt-pin--${kind}`;
         if (kind === "origin") {
-          el.innerHTML = kawaiiPinIcon;
+          el.innerHTML = sonarRings + kawaiiPinIcon;
           el.setAttribute("role", "img");
           el.setAttribute("aria-label", label || "Mi ubicación");
         } else {
           /* Sin esto el marcador de destino se creaba vacío: existía en el
              DOM pero no se veía nada en el mapa, así que al elegir destino
              no aparecía la ruta completa.
-             El destino va en ÁMBAR MIEL, el mismo color que la ruta y que el
-             punto de arriba: la meta y el trazo hablan el mismo idioma. El
-             azul se queda para el pasajero, así que origen y destino nunca se
-             confunden. Antes era coral rojizo y competía con el azul en vez de
-             acompañarlo.
-             El degradado vertical (claro arriba, profundo abajo) le da volumen
-             de objeto físico en vez de parecer una calcomanía plana. */
+             El destino va en turquesa somero, el mismo color que la ruta y
+             que el punto de arriba: la meta y el trazo hablan el mismo idioma.
+             El azul se queda para el pasajero, así que origen y destino nunca
+             se confunden.
+             La forma es una diana: gota exterior en turquesa profundo, aro de
+             espuma y núcleo claro que late. Se lee como una marca de
+             instrumento —precisa, de alto nivel— en vez de como una chincheta
+             de mapa turístico. El degradado vertical le da volumen de objeto
+             físico en lugar de calcomanía plana. */
           el.innerHTML = `
             <svg viewBox="0 0 30 38" width="30" height="38" fill="none" aria-hidden="true">
               <defs>
                 <linearGradient id="mt-dest-body" x1="15" y1="2" x2="15" y2="37"
                                 gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#7fd8d0" />
-                  <stop offset="1" stop-color="#3fa9a2" />
+                  <stop stop-color="#a8ece6" />
+                  <stop offset="0.55" stop-color="#7fd8d0" />
+                  <stop offset="1" stop-color="#2f8f89" />
                 </linearGradient>
                 <radialGradient id="mt-dest-shine" cx="0" cy="0" r="1"
                                 gradientUnits="userSpaceOnUse"
@@ -703,7 +712,14 @@ export default {
                     fill="url(#mt-dest-body)" stroke="rgba(255,255,255,0.95)" stroke-width="2" />
               <path d="M15 37s13-12.2 13-21.4A13 13 0 0 0 2 15.6C2 24.8 15 37 15 37Z"
                     fill="url(#mt-dest-shine)" />
-              <circle cx="15" cy="15.6" r="4.6" fill="#ffffff" />
+              <!-- Aro de espuma: separa el núcleo del cuerpo y da el aire de
+                   lente/objetivo. -->
+              <circle cx="15" cy="15.6" r="7.2" fill="none"
+                      stroke="rgba(255,255,255,0.72)" stroke-width="1.4" />
+              <!-- Núcleo: blanco con borde turquesa hundido. -->
+              <circle cx="15" cy="15.6" r="4.4" fill="#f2fbff" />
+              <circle cx="15" cy="15.6" r="2.1" fill="#2f8f89" />
+              <circle cx="15" cy="15.6" r="0.85" fill="#ffffff" />
             </svg>`;
           el.setAttribute("role", "img");
           el.setAttribute("aria-label", label || "Destino");
