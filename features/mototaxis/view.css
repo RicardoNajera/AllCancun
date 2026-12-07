@@ -12,8 +12,28 @@
 .feature-view[data-feature="mototaxis"] {
   --fv-accent: var(--accent-viajes);
   --fv-soft: var(--accent-viajes-soft);
-  --mt-glass: rgba(26, 22, 17, 0.68);
-  --mt-edge: rgba(255, 246, 232, 0.12);
+  /* ---- Arena y mar -----------------------------------------------------
+     La hoja ya no es un cristal café: es ARENA MOJADA y AGUA. Ese café al
+     68% se leía como lodo beige y apagaba el mapa entero; además metía un
+     tinte sepia que peleaba con el azul del pasajero.
+
+     Ahora el cristal es un gris-azul de agua profunda, más transparente, así
+     el mapa respira por detrás. El borde es espuma, no crema. La sombra es
+     agua, no tierra. Nada cálido sucio queda en la mezcla.
+
+     Arena = el tono de arriba de la hoja, donde se apoya el contenido.
+     Espuma = el blanco de la ola al romper: sólo aparece en bordes y brillos. */
+  --mt-sand: #f2e3c9;
+  --mt-sand-deep: #d9c3a0;
+  --mt-foam: #eaf6ff;
+  --mt-sea: #6fb8e8;
+  --mt-sea-deep: #2b6da8;
+
+  --mt-glass: rgba(20, 38, 58, 0.66);
+  --mt-edge: rgba(234, 246, 255, 0.16);
+  /* Sombra de agua profunda: da volumen sin aportar marrón. */
+  --mt-shadow: rgba(10, 26, 44, 0.45);
+
   /* ---- Paleta del viaje ------------------------------------------------
      Un solo mundo cálido: la hoja es café translúcido, el mapa es papel
      sepia y el suelo es arena. Nada frío compite, así que la vista no
@@ -150,12 +170,12 @@
   /* Más opaco que un cristal fino: aquí abajo hay avenidas muy claras y el
      texto debe leerse siempre. Sigue siendo translúcido, así que el mapa se
      intuye detrás. */
-  background: rgba(26, 22, 17, 0.68);
+  background: rgba(12, 34, 56, 0.78);
   -webkit-backdrop-filter: blur(16px) saturate(150%);
   backdrop-filter: blur(16px) saturate(150%);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
-    0 6px 18px rgba(28, 18, 10, 0.34);
+    inset 0 0 0 1px rgba(234, 246, 255, 0.22),
+    0 6px 18px rgba(10, 26, 44, 0.34);
   /* Los 44 px del carril del botón "regresar" a la izquierda, para que la
      pastilla no quede montada sobre el botón. */
   max-width: calc(100% - 64px);
@@ -202,7 +222,7 @@ body:has(.screen.mt-fullbleed) .install-button {
   backdrop-filter: blur(14px) saturate(160%);
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.12),
-    0 6px 18px rgba(28, 18, 10, 0.32);
+    0 6px 18px rgba(10, 26, 44, 0.32);
 }
 /* ---- Pines del mapa ---------------------------------------------------
    Los marcadores son <span> creados por JS. Sin estas reglas el span mide
@@ -211,7 +231,7 @@ body:has(.screen.mt-fullbleed) .install-button {
 .mt-pin {
   display: block;
   pointer-events: none;
-  filter: drop-shadow(0 6px 12px rgba(24, 16, 8, 0.42));
+  filter: drop-shadow(0 6px 12px rgba(10, 26, 44, 0.42));
 }
 
 .mt-pin svg { display: block; }
@@ -251,7 +271,7 @@ body:has(.screen.mt-fullbleed) .install-button {
   z-index: 3;
   pointer-events: none;
   transform: translate(-50%, -100%);
-  filter: drop-shadow(0 6px 12px rgba(24, 16, 8, 0.4));
+  filter: drop-shadow(0 6px 12px rgba(10, 26, 44, 0.4));
   /* Aparece con un pequeño rebote: confirma que entró al modo sin que el
      usuario tenga que interpretar un cambio sutil. */
   animation: mt-pin-drop 260ms cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
@@ -598,7 +618,7 @@ body:has(.screen.mt-fullbleed) .install-button {
   border-radius: 50%;
   background: #fff;
   border: 3px solid var(--fv-accent);
-  box-shadow: 0 2px 10px rgba(24, 16, 8, 0.42);
+  box-shadow: 0 2px 10px rgba(10, 26, 44, 0.42);
   transition: transform 140ms var(--ease-out);
 }
 
@@ -608,7 +628,7 @@ body:has(.screen.mt-fullbleed) .install-button {
   border-radius: 50%;
   background: #fff;
   border: 3px solid var(--fv-accent);
-  box-shadow: 0 2px 10px rgba(24, 16, 8, 0.42);
+  box-shadow: 0 2px 10px rgba(10, 26, 44, 0.42);
 }
 
 .mt-offer__range:active::-webkit-slider-thumb { transform: scale(1.12); }
@@ -779,19 +799,28 @@ body:has(.screen.mt-fullbleed) .install-button {
   /* Cristal real: el color va en una capa aparte y el blur se aplica
      encima. Un fondo muy opaco mata el efecto y parece un panel gris. */
   background:
+    /* ARENA MOJADA ARRIBA, MAR ABAJO.
+       La primera capa es la orilla: arena clara que se moja y se convierte
+       en agua. Empieza cálida en el borde superior —donde apoya el contenido
+       y donde el sol pega de lleno— y se enfría hasta el azul del fondo. Es
+       el degradado de una playa vista desde arriba: seca, húmeda, dentro. */
     linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.07) 0%,
-      rgba(255, 255, 255, 0.02) 42%,
-      rgba(255, 255, 255, 0.01) 100%
+      rgba(242, 227, 201, 0.42) 0%,
+      rgba(232, 224, 208, 0.3) 18%,
+      rgba(214, 230, 238, 0.16) 42%,
+      rgba(190, 219, 235, 0.07) 68%,
+      rgba(20, 38, 58, 0) 100%
     ),
     var(--mt-glass);
-  -webkit-backdrop-filter: blur(34px) saturate(185%) brightness(1.06);
-  backdrop-filter: blur(34px) saturate(185%) brightness(1.06);
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(34px) saturate(185%) brightness(1.08);
+  backdrop-filter: blur(34px) saturate(185%) brightness(1.08);
+  /* La espuma de la ola: blanco puro, no crema. Es la línea donde el agua
+     rompe contra la arena y separa la hoja del mapa. */
+  border-top: 1.5px solid rgba(255, 255, 255, 0.34);
   box-shadow:
-    0 -18px 52px rgba(24, 16, 8, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    0 -18px 52px var(--mt-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
   animation: mt-sheet-up 520ms var(--ease-out) both;
 }
 
@@ -801,7 +830,15 @@ body:has(.screen.mt-fullbleed) .install-button {
   position: absolute;
   inset: 0 0 auto 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  /* Espuma: el blanco de la ola al romper, más intenso en el centro. */
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.72) 35%,
+    rgba(234, 246, 255, 0.85) 50%,
+    rgba(255, 255, 255, 0.72) 65%,
+    transparent
+  );
   pointer-events: none;
 }
 
@@ -835,16 +872,18 @@ body:has(.screen.mt-fullbleed) .install-button {
     /* Sombra de cierre, abajo del todo, sobre el hueco de la barra. */
     linear-gradient(
       to top,
-      rgba(20, 16, 12, 0.55) 0,
-      rgba(20, 16, 12, 0.3) calc(72px + env(safe-area-inset-bottom)),
-      rgba(20, 16, 12, 0.3) calc(72px + env(safe-area-inset-bottom) + 1px),
+      rgba(10, 26, 44, 0.55) 0,
+      rgba(10, 26, 44, 0.3) calc(72px + env(safe-area-inset-bottom)),
+      rgba(10, 26, 44, 0.3) calc(72px + env(safe-area-inset-bottom) + 1px),
       transparent calc(72px + env(safe-area-inset-bottom) + 1px)
     ),
     linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.07) 0%,
-      rgba(255, 255, 255, 0.02) 42%,
-      rgba(255, 255, 255, 0.01) 100%
+      rgba(242, 227, 201, 0.42) 0%,
+      rgba(232, 224, 208, 0.3) 18%,
+      rgba(214, 230, 238, 0.16) 42%,
+      rgba(190, 219, 235, 0.07) 68%,
+      rgba(20, 38, 58, 0) 100%
     ),
     var(--mt-glass);
   /* El degradado de cierre se dibuja bajo el contenido: `padding-box` lo
@@ -859,16 +898,18 @@ body:has(.screen.mt-fullbleed) .install-button {
   background:
     linear-gradient(
       to top,
-      rgba(8, 10, 12, 0.72) 0,
-      rgba(8, 10, 12, 0.46) calc(72px + env(safe-area-inset-bottom)),
-      rgba(8, 10, 12, 0.46) calc(72px + env(safe-area-inset-bottom) + 1px),
+      rgba(10, 26, 44, 0.72) 0,
+      rgba(10, 26, 44, 0.46) calc(72px + env(safe-area-inset-bottom)),
+      rgba(10, 26, 44, 0.46) calc(72px + env(safe-area-inset-bottom) + 1px),
       transparent calc(72px + env(safe-area-inset-bottom) + 40px)
     ),
     linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.07) 0%,
-      rgba(255, 255, 255, 0.02) 42%,
-      rgba(255, 255, 255, 0.01) 100%
+      rgba(242, 227, 201, 0.3) 0%,
+      rgba(232, 224, 208, 0.2) 14%,
+      rgba(214, 230, 238, 0.1) 34%,
+      rgba(190, 219, 235, 0.04) 60%,
+      rgba(20, 38, 58, 0) 100%
     ),
     var(--mt-glass);
   /* La hoja se ajusta a su contenido: el mapa gana todo lo que sobraba. */
@@ -1402,8 +1443,8 @@ body:has(.screen.mt-fullbleed) .install-button {
   background-image: linear-gradient(
     150deg,
     rgba(247, 178, 103, 0.1) 0%,
-    rgba(247, 178, 103, 0.02) 42%,
-    rgba(79, 168, 255, 0.08) 100%
+    rgba(242, 227, 201, 0.04) 42%,
+    rgba(111, 184, 232, 0.1) 100%
   );
   animation:
     mt-route-in 420ms var(--ease-out) both,
@@ -1411,7 +1452,7 @@ body:has(.screen.mt-fullbleed) .install-button {
 }
 
 @keyframes mt-route-sheen {
-  0%, 100% { border-color: rgba(255, 255, 255, 0.1); }
+  0%, 100% { border-color: rgba(234, 246, 255, 0.12); }
   50% { border-color: rgba(247, 178, 103, 0.26); }
 }
 
@@ -1844,7 +1885,7 @@ body:has(.screen.mt-fullbleed) .install-button {
   letter-spacing: -0.05em;
   color: #fff;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 2px 18px rgba(24, 16, 8, 0.42);
+  text-shadow: 0 2px 18px rgba(10, 26, 44, 0.42);
 }
 
 .mt-count__unit {
@@ -2783,9 +2824,9 @@ body:has(.screen.mt-fullbleed) .install-button {
   background:
     linear-gradient(
       to top,
-      rgba(8, 10, 12, 0.42) 0,
-      rgba(8, 10, 12, 0.2) calc(56px + env(safe-area-inset-bottom)),
-      rgba(8, 10, 12, 0.2) calc(56px + env(safe-area-inset-bottom) + 1px),
+      rgba(10, 26, 44, 0.42) 0,
+      rgba(10, 26, 44, 0.2) calc(56px + env(safe-area-inset-bottom)),
+      rgba(10, 26, 44, 0.2) calc(56px + env(safe-area-inset-bottom) + 1px),
       transparent calc(56px + env(safe-area-inset-bottom) + 1px)
     ),
     linear-gradient(
