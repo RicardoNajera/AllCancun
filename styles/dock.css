@@ -8,10 +8,18 @@
   --dock-bar-height: 64px;
   /* Alto reservado al fondo del scroll: barra + margen + safe area */
   --dock-height: calc(var(--dock-bar-height) + var(--space-3) + var(--safe-bottom));
-  --dock-glass: rgba(18, 22, 30, 0.44);
-  --dock-edge: rgba(255, 255, 255, 0.14);
-  --dock-ink: #f2f6fa;
-  --dock-ink-dim: #8d9aad;
+  /* Cristal azul-mar, NO negro. El negro translúcido se ensuciaba sobre el
+     mapa claro: el fondo se veía gris plomizo detrás del cristal y la barra
+     parecía sucia. Este tinte es el mismo de la pastilla de marca del header
+     (12,34,56) pero más liviano, porque aquí no hace falta cargar texto
+     pequeño sobre avenidas claras: los iconos ya tienen su propio contraste. */
+  --dock-glass: rgba(12, 34, 56, 0.62);
+  /* Filo perlado — el mismo del cristal de arriba, que es lo que le da el
+     aire de "objeto de vidrio" en vez de rectángulo pintado. */
+  --dock-edge: rgba(234, 246, 255, 0.22);
+  --dock-hiblur: blur(22px) saturate(170%);
+  --dock-ink: #f4fbff;
+  --dock-ink-dim: #a8bccf;
 }
 
 /* ---- Contenedor ---- */
@@ -47,21 +55,33 @@
   padding: 0 6px;
   border-radius: 24px;
   border: 1px solid var(--dock-edge);
-  /* Cristal fino: casi no tiñe, deja pasar el fondo */
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.10) 0%,
-    rgba(255, 255, 255, 0.03) 46%,
-    rgba(255, 255, 255, 0.014) 100%
-  ),
-  var(--dock-glass);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
+  /* Cuatro capas, en este orden:
+     1. la lámina de luz superior (el reflejo que le da grosor al vidrio)
+     2. un brillo que se apaga a media altura, para que el centro respire
+     3. el tinte azul-mar
+     4. nada más: sin negro, sin gris */
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.13) 0%,
+      rgba(255, 255, 255, 0.045) 42%,
+      rgba(255, 255, 255, 0.012) 100%
+    ),
+    radial-gradient(
+      120% 90% at 50% 0%,
+      rgba(143, 214, 236, 0.14) 0%,
+      rgba(143, 214, 236, 0) 62%
+    ),
+    var(--dock-glass);
+  -webkit-backdrop-filter: var(--dock-hiblur);
+  backdrop-filter: var(--dock-hiblur);
   box-shadow:
-    0 18px 44px -22px rgba(0, 0, 0, 0.85),
-    0 2px 8px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+    /* Sombra azul, no negra: sobre el mar y la arena el negro se lee sucio */
+    0 20px 46px -24px rgba(6, 26, 44, 0.72),
+    0 2px 8px rgba(6, 26, 44, 0.22),
+    /* Filo interior perlado arriba y agua abajo: el vidrio tiene borde */
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(143, 214, 236, 0.16);
   overflow: hidden;
   /* Aísla el blur: nada detrás provoca repaints del resto */
   contain: layout paint style;
@@ -132,7 +152,11 @@
 }
 
 /* La píldora que se desliza vive en la barra, no en cada pestaña: un solo
-   elemento que viaja y se estira, como la selección de iOS. */
+   elemento que viaja y se estira, como la selección de iOS.
+
+   Ahora es una lámina de agua: el mismo turquesa de la marca, muy tenue, con
+   el filo perlado arriba. Antes era blanco genérico y se confundía con el
+   brillo de la barra. */
 .dock__glider {
   position: absolute;
   top: 6px;
@@ -143,12 +167,13 @@
   border-radius: 18px;
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.16) 0%,
-    rgba(255, 255, 255, 0.06) 100%
+    rgba(143, 214, 236, 0.26) 0%,
+    rgba(127, 216, 208, 0.12) 100%
   );
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 2px 10px -2px rgba(0, 0, 0, 0.45);
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(143, 214, 236, 0.14),
+    0 4px 14px -6px rgba(6, 26, 44, 0.5);
   pointer-events: none;
   transform: translate3d(6px, 0, 0);
   transition: transform 420ms cubic-bezier(0.34, 1.42, 0.5, 1),
@@ -247,7 +272,10 @@
   display: grid;
   place-items: center;
   line-height: 0;
-  color: var(--fv-accent, #4fa8ff);
+  /* Turquesa de marca, no azul: el azul #4fa8ff era el único tono frío que
+     quedaba fuera de la paleta y hacía que el asistente pareciera de otra
+     app. */
+  color: var(--color-brand);
   filter: none;
 }
 
@@ -313,7 +341,7 @@
 
 /* Con actividad solo cambia el tono: nada late ni gira. */
 .dock__ai[data-alert="true"] {
-  color: var(--fv-accent, #4fa8ff);
+  color: var(--color-brand);
 }
 
 /* ---- Interacción en puntero fino ---- */
