@@ -689,8 +689,8 @@ export default {
               <defs>
                 <linearGradient id="mt-dest-body" x1="15" y1="2" x2="15" y2="37"
                                 gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#f7b267" />
-                  <stop offset="1" stop-color="#e08c3c" />
+                  <stop stop-color="#7fd8d0" />
+                  <stop offset="1" stop-color="#3fa9a2" />
                 </linearGradient>
                 <radialGradient id="mt-dest-shine" cx="0" cy="0" r="1"
                                 gradientUnits="userSpaceOnUse"
@@ -1501,7 +1501,7 @@ export default {
           source: "mt-route",
           layout: { "line-cap": "round", "line-join": "round" },
           paint: {
-            "line-color": "#f7b267",
+            "line-color": "#7fd8d0",
             "line-width": 5.5,
           },
         });

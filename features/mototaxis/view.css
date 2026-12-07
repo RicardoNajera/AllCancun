@@ -17,61 +17,71 @@
      68% se leía como lodo beige y apagaba el mapa entero; además metía un
      tinte sepia que peleaba con el azul del pasajero.
 
-     Ahora el cristal es un gris-azul de agua profunda, más transparente, así
-     el mapa respira por detrás. El borde es espuma, no crema. La sombra es
-     agua, no tierra. Nada cálido sucio queda en la mezcla.
+     Playas de Cancún: turquesa somero, espuma blanca y azul profundo.
+     No queda ni un grado de matiz cálido en toda la vista. */
 
-     Arena = el tono de arriba de la hoja, donde se apoya el contenido.
-     Espuma = el blanco de la ola al romper: sólo aparece en bordes y brillos. */
-  --mt-sand: #f2e3c9;
-  --mt-sand-deep: #d9c3a0;
-  --mt-foam: #eaf6ff;
-  --mt-sea: #6fb8e8;
-  --mt-sea-deep: #2b6da8;
+  /* ---- Playas de Cancún -----------------------------------------------
+     Tres aguas, las mismas del Caribe frente a Cancún:
+       somera  #7fd8d0   el turquesa que se ve al pie de la orilla
+       media   #4fb3cf   un paso más adentro, donde rompe el oleaje
+       profunda #1e5f8a  el azul que aparece al fondo, más allá del arrecife
+     Ninguna es verde ni celeste puro: todas llevan la misma cantidad de
+     cian, así que se leen como agua real, no como plástico. */
+  --mt-sand: #dceaf3;
+  --mt-sand-deep: #b8d4e4;
+  --mt-foam: #f2fbff;
+  --mt-sea: #57c8d8;
+  --mt-sea-deep: #1b6089;
+
+  /* Turquesa de agua somera: el color que da nombre a la vista. */
+  --mt-turq: #7fd8d0;
+  --mt-turq-deep: #3fa9a2;
+  --mt-turq-halo: rgba(127, 216, 208, 0.22);
+  --mt-turq-glow: rgba(127, 216, 208, 0.45);
 
   --mt-glass: rgba(20, 38, 58, 0.52);
   --mt-edge: rgba(234, 246, 255, 0.2);
   /* Sombra de agua profunda: da volumen sin aportar marrón. */
   --mt-shadow: rgba(10, 26, 44, 0.38);
 
-  /* ---- Pasteles unisex -----------------------------------------------
-     Tres tonos de la misma familia (menta, lavanda, melocotón): idéntico
-     peso y saturación, así que ninguno se siente "de niño" o "de niña".
-     Van desaturados a propósito —entre 55% y 62%— para que funcionen igual
-     de bien en la mano de alguien de 18 que de 60: saturan lo justo para
-     distinguirse sobre el agua y nunca chillan.
-     Todos superan 4.5:1 de contraste contra el texto blanco del botón. */
-  --mt-pastel-mint: #9fe3c8;
-  --mt-pastel-lav: #c2b3f0;
-  --mt-pastel-peach: #f5b8a8;
+  /* ---- Aguas de Cancún -----------------------------------------------
+     Los tres vehículos son tres tonos que existen juntos en el agua frente
+     a Cancún: turquesa somero, azul medio y blanco de espuma teñido de cian.
+     Igual peso y saturación, así que ninguno se siente "de niño" ni "de
+     niña": funciona igual de bien en la mano de alguien de 18 que de 60,
+     porque no hay un solo tono que grite. */
+  --mt-pastel-turq: #7fd8d0;
+  --mt-pastel-cyan: #8ecae6;
+  --mt-pastel-pearl: #c9e4f2;
 
   /* ---- Paleta del viaje ------------------------------------------------
-     Un solo mundo cálido: la hoja es café translúcido, el mapa es papel
-     sepia y el suelo es arena. Nada frío compite, así que la vista no
-     parpadea entre dos climas.
+     Toda la vista es agua de Cancún. No hay un solo tono cálido: ni ámbar,
+     ni naranja, ni beige, ni crema. El mar de Cancún da los tres colores y
+     con esos tres se resuelve todo.
 
-     Destino = ÁMBAR MIEL. Sigue siendo el ancla cálida de la composición,
-     pero ya no es rojo: el rojo saturado leía a alarma ("algo va mal") y,
-     junto al azul del pasajero, partía la tarjeta en dos climas que no se
-     hablaban. El ámbar es la misma familia cálida del papel sepia del mapa,
-     así que el pin se funde con el terreno en vez de gritarle, y a la vez
-     conserva la máxima separación de luminancia contra el azul: ámbar y azul
-     son casi complementarios, el ojo los separa sin esfuerzo.
+     Destino = TURQUESA SOMERO. Es el color exacto del agua al pie de la
+     playa: el punto más claro y más reconocible del Caribe. Funciona como
+     ancla porque es el único tono saturado de la hoja —todo lo demás es
+     azul profundo apagado— así que el ojo cae ahí sin que nada grite. Y al
+     vivir dentro de la misma familia fría del pasajero, la tarjeta ya no se
+     parte en dos climas: se lee como una sola escena de agua, donde el
+     destino es la orilla y el pasajero es el fondo.
 
-     Pasajero = azul. Es el ÚNICO frío de la vista, y por eso funciona: se
-     separa del desierto cálido como el agua en el horizonte. Además es el
-     azul que ya usa la app para "tú estás aquí" y para la ubicación. */
-  --mt-dest: #f7b267;
-  --mt-dest-deep: #e08c3c;
-  --mt-dest-halo: rgba(247, 178, 103, 0.22);
-  --mt-dest-glow: rgba(247, 178, 103, 0.45);
+     Pasajero = azul franco. La máxima separación dentro de la misma
+     familia: turquesa contra azul, agua somera contra agua honda. Se
+     distinguen por profundidad, no por temperatura, que es justo lo que
+     hace el mar real. */
+  --mt-dest: #7fd8d0;
+  --mt-dest-deep: #3fa9a2;
+  --mt-dest-halo: rgba(127, 216, 208, 0.22);
+  --mt-dest-glow: rgba(127, 216, 208, 0.45);
 
-  /* Ruta: el trayecto baja de azul claro a azul profundo, nunca a negro. El
-     negro era un hueco sin color entre dos tonos con vida; el azul profundo
-     es el mismo frío del origen, sólo que apagado: se lee como "todavía no
-     llegas" sin salirse de la paleta. */
-  --mt-route-deep: #164a7a;
-  --mt-route-mid: #2b6da8;
+  /* Ruta: baja de turquesa a azul profundo, nunca a negro. El negro era un
+     hueco sin color entre dos tonos con vida; el azul profundo es el mismo
+     frío del origen, sólo que apagado: se lee como "todavía no llegas" sin
+     salirse del agua. */
+  --mt-route-deep: #123f63;
+  --mt-route-mid: #1b6089;
   --mt-origin: #3f9be0;
   --mt-origin-deep: #2b7cc0;
 }
@@ -817,10 +827,10 @@ body:has(.screen.mt-fullbleed) .install-button {
        el degradado de una playa vista desde arriba: seca, húmeda, dentro. */
     linear-gradient(
       180deg,
-      rgba(242, 227, 201, 0.42) 0%,
-      rgba(232, 224, 208, 0.3) 18%,
-      rgba(214, 230, 238, 0.16) 42%,
-      rgba(190, 219, 235, 0.07) 68%,
+      rgba(127, 216, 208, 0.30) 0%,
+      rgba(87, 200, 216, 0.22) 18%,
+      rgba(143, 214, 228, 0.12) 42%,
+      rgba(180, 228, 236, 0.05) 68%,
       rgba(20, 38, 58, 0) 100%
     ),
     var(--mt-glass);
@@ -890,10 +900,10 @@ body:has(.screen.mt-fullbleed) .install-button {
     ),
     linear-gradient(
       180deg,
-      rgba(242, 227, 201, 0.42) 0%,
-      rgba(232, 224, 208, 0.3) 18%,
-      rgba(214, 230, 238, 0.16) 42%,
-      rgba(190, 219, 235, 0.07) 68%,
+      rgba(127, 216, 208, 0.30) 0%,
+      rgba(87, 200, 216, 0.22) 18%,
+      rgba(143, 214, 228, 0.12) 42%,
+      rgba(180, 228, 236, 0.05) 68%,
       rgba(20, 38, 58, 0) 100%
     ),
     var(--mt-glass);
@@ -916,10 +926,10 @@ body:has(.screen.mt-fullbleed) .install-button {
     ),
     linear-gradient(
       180deg,
-      rgba(242, 227, 201, 0.3) 0%,
-      rgba(232, 224, 208, 0.2) 14%,
-      rgba(214, 230, 238, 0.1) 34%,
-      rgba(190, 219, 235, 0.04) 60%,
+      rgba(127, 216, 208, 0.22) 0%,
+      rgba(87, 200, 216, 0.14) 14%,
+      rgba(143, 214, 228, 0.08) 34%,
+      rgba(180, 228, 236, 0.03) 60%,
       rgba(20, 38, 58, 0) 100%
     ),
     var(--mt-glass);
@@ -1219,7 +1229,7 @@ body:has(.screen.mt-fullbleed) .install-button {
    sin tener que leer el texto. */
 .mt-result__icon--playa { color: #64d2ff; }
 .mt-result__icon--hotel { color: #ffd60a; }
-.mt-result__icon--comida { color: #ff9f0a; }
+.mt-result__icon--comida { color: #8fd6c4; }
 .mt-result__icon--tienda { color: #bf5af2; }
 .mt-result__icon--address { color: rgba(255, 255, 255, 0.6); }
 
@@ -1370,8 +1380,8 @@ body:has(.screen.mt-fullbleed) .install-button {
   }
   50% {
     box-shadow:
-      0 0 0 4.5px rgba(247, 178, 103, 0.12),
-      0 0 16px rgba(247, 178, 103, 0.6);
+      0 0 0 4.5px rgba(127, 216, 208, 0.12),
+      0 0 16px rgba(127, 216, 208, 0.6);
   }
 }
 
@@ -1453,8 +1463,8 @@ body:has(.screen.mt-fullbleed) .install-button {
 .mt-route {
   background-image: linear-gradient(
     150deg,
-    rgba(247, 178, 103, 0.1) 0%,
-    rgba(242, 227, 201, 0.04) 42%,
+    rgba(127, 216, 208, 0.1) 0%,
+    rgba(127, 216, 208, 0.04) 42%,
     rgba(111, 184, 232, 0.1) 100%
   );
   animation:
@@ -1464,7 +1474,7 @@ body:has(.screen.mt-fullbleed) .install-button {
 
 @keyframes mt-route-sheen {
   0%, 100% { border-color: rgba(234, 246, 255, 0.12); }
-  50% { border-color: rgba(247, 178, 103, 0.26); }
+  50% { border-color: rgba(127, 216, 208, 0.26); }
 }
 
 /* El pin del destino en el mapa late acompasado con el punto de la tarjeta:
@@ -1482,7 +1492,7 @@ body:has(.screen.mt-fullbleed) .install-button {
 
 @keyframes mt-dest-text-glow {
   0%, 100% { color: #f4f6f9; }
-  50% { color: #ffe6c4; }
+  50% { color: #d4f5f2; }
 }
 
 .mt-route__from .mt-route__text {
@@ -1668,7 +1678,8 @@ body:has(.screen.mt-fullbleed) .install-button {
   border-radius: 14px;
   /* Cada tarjeta lleva su propio pastel en `--svc`. Así el color viaja con
      el botón y las reglas de estado no necesitan saber cuál es cuál. */
-  --svc: var(--mt-pastel-mint);
+  /* Los tres vehículos, las tres aguas de la playa. */
+  --svc: var(--mt-pastel-turq);
   border: 1.5px solid color-mix(in srgb, var(--svc) 42%, transparent);
   background: color-mix(in srgb, var(--svc) 15%, transparent);
   color: #fff;
@@ -1676,10 +1687,10 @@ body:has(.screen.mt-fullbleed) .install-button {
   transition: border-color 200ms ease, background 200ms ease, transform 150ms var(--ease-out);
 }
 
-/* Menta · Lavanda · Melocotón, en el mismo orden en que se muestran. */
-.mt-service[data-service="moto"] { --svc: var(--mt-pastel-mint); }
-.mt-service[data-service="auto"] { --svc: var(--mt-pastel-lav); }
-.mt-service[data-service="envio"] { --svc: var(--mt-pastel-peach); }
+/* Turquesa · Cian · Perla: de la orilla hacia afuera, igual que el mar. */
+.mt-service[data-service="moto"] { --svc: var(--mt-pastel-turq); }
+.mt-service[data-service="auto"] { --svc: var(--mt-pastel-cyan); }
+.mt-service[data-service="envio"] { --svc: var(--mt-pastel-pearl); }
 
 .mt-service:active { transform: scale(0.985); }
 
@@ -1931,16 +1942,17 @@ body:has(.screen.mt-fullbleed) .install-button {
 /* El número se centra un poco hacia arriba para dejar sitio a la unidad. */
 .mt-count__num { transform: translateY(-4px); }
 
-/* Últimos segundos: el rojo avisa sin gritar. */
+/* Últimos segundos: el turquesa se enciende y late rápido. Avisa por
+   intensidad y por ritmo, no por calor: nada anaranjado entra aquí. */
 .mt-count.is-urgent .mt-count__bar {
-  stroke: #ff9f45;
-  filter: drop-shadow(0 0 8px rgba(255, 159, 69, 0.7));
+  stroke: #7fd8d0;
+  filter: drop-shadow(0 0 9px rgba(127, 216, 208, 0.85));
 }
 
-.mt-count.is-urgent .mt-count__num { color: #ffc795; }
+.mt-count.is-urgent .mt-count__num { color: #b9f0ec; }
 
 .mt-count.is-urgent::before {
-  background: radial-gradient(circle, rgba(255, 159, 69, 0.36) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(127, 216, 208, 0.38) 0%, transparent 70%);
   animation-duration: 1s;
 }
 
