@@ -43,13 +43,28 @@ export const dockIcons = {
     <path d="M18.1 18.1a8.6 8.6 0 0 0 0-12.2"/>
   `),
 
-  /* Perfil: busto con hombros en curva amplia, sin cortar en seco. La cabeza
-     es un círculo perfecto y el cuerpo entra por debajo con un solo arco, que
-     es como se dibuja un retrato en miniatura. */
-  profile: svg(`
-    <circle cx="12" cy="8" r="3.5"/>
-    <path d="M4.7 20.3c.5-3.9 3.5-6.4 7.3-6.4s6.8 2.5 7.3 6.4"/>
-  `),
+  /* Perfil: PERSONA, no un busto genérico.
+     Lo que hace que un ícono de usuario se lea como "esa persona" y no como
+     un pictograma de formulario:
+       1. La cabeza es un disco LLENO, no un círculo hueco. Un contorno vacío
+          se lee como "casilla de foto"; un disco sólido se lee como alguien.
+       2. Los hombros son un arco cerrado que abraza la cabeza, con el hueco
+          del cuello insinuado. Así hay una silueta reconocible a 21 px.
+       3. Un punto de luz en la cabeza le da volumen — el cerebro lo lee como
+          un ser, no como una forma plana.
+     El relleno usa currentColor, así que hereda el azul del dock cuando está
+     activo (#007aff) y el gris cuando no. Sin degradados ni colores fijos:
+     el ícono pertenece al sistema, no flota por encima de él. */
+  profile: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <circle cx="12" cy="7.7" r="3.85" fill="currentColor" fill-opacity="0.16"/>
+    <circle cx="12" cy="7.7" r="3.85"/>
+    <path d="M4.6 20.6c0-3.9 3.3-6.5 7.4-6.5s7.4 2.6 7.4 6.5"
+          fill="currentColor" fill-opacity="0.16"/>
+    <path d="M4.6 20.6c0-3.9 3.3-6.5 7.4-6.5s7.4 2.6 7.4 6.5"/>
+    <path d="M9.1 14.4c.5 1.1 1.6 1.8 2.9 1.8s2.4-.7 2.9-1.8"
+          stroke-width="1.2" opacity="0.75"/>
+  </svg>`,
 
   /* Asistente: bombillo que se enciende. Es el símbolo universal de "se me
      ocurrió algo" — funciona para cualquier edad y cultura — y la chispa que
