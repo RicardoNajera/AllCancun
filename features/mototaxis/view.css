@@ -39,8 +39,8 @@
   --mt-turq-halo: rgba(127, 216, 208, 0.22);
   --mt-turq-glow: rgba(127, 216, 208, 0.45);
 
-  --mt-glass: rgba(20, 38, 58, 0.52);
-  --mt-edge: rgba(234, 246, 255, 0.2);
+  --mt-glass: rgba(20, 38, 58, 0.44);
+  --mt-edge: rgba(234, 246, 255, 0.24);
   /* Sombra de agua profunda: da volumen sin aportar marrón. */
   --mt-shadow: rgba(10, 26, 44, 0.38);
 
@@ -827,10 +827,10 @@ body:has(.screen.mt-fullbleed) .install-button {
        el degradado de una playa vista desde arriba: seca, húmeda, dentro. */
     linear-gradient(
       180deg,
-      rgba(127, 216, 208, 0.30) 0%,
-      rgba(87, 200, 216, 0.22) 18%,
-      rgba(143, 214, 228, 0.12) 42%,
-      rgba(180, 228, 236, 0.05) 68%,
+      rgba(242, 251, 255, 0.16) 0%,
+      rgba(180, 232, 240, 0.11) 18%,
+      rgba(143, 214, 228, 0.06) 42%,
+      rgba(180, 228, 236, 0.02) 68%,
       rgba(20, 38, 58, 0) 100%
     ),
     var(--mt-glass);
@@ -900,10 +900,10 @@ body:has(.screen.mt-fullbleed) .install-button {
     ),
     linear-gradient(
       180deg,
-      rgba(127, 216, 208, 0.30) 0%,
-      rgba(87, 200, 216, 0.22) 18%,
-      rgba(143, 214, 228, 0.12) 42%,
-      rgba(180, 228, 236, 0.05) 68%,
+      rgba(242, 251, 255, 0.16) 0%,
+      rgba(180, 232, 240, 0.11) 18%,
+      rgba(143, 214, 228, 0.06) 42%,
+      rgba(180, 228, 236, 0.02) 68%,
       rgba(20, 38, 58, 0) 100%
     ),
     var(--mt-glass);
@@ -926,10 +926,10 @@ body:has(.screen.mt-fullbleed) .install-button {
     ),
     linear-gradient(
       180deg,
-      rgba(127, 216, 208, 0.22) 0%,
-      rgba(87, 200, 216, 0.14) 14%,
-      rgba(143, 214, 228, 0.08) 34%,
-      rgba(180, 228, 236, 0.03) 60%,
+      rgba(242, 251, 255, 0.12) 0%,
+      rgba(180, 232, 240, 0.08) 14%,
+      rgba(143, 214, 228, 0.04) 34%,
+      rgba(180, 228, 236, 0.01) 60%,
       rgba(20, 38, 58, 0) 100%
     ),
     var(--mt-glass);
@@ -1302,8 +1302,12 @@ body:has(.screen.mt-fullbleed) .install-button {
   gap: 7px;
   padding: 10px var(--space-3) 10px 11px;
   border-radius: 15px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  /* Ventana de agua limpia: es el punto del recorrido donde el mar se ve
+     hasta el fondo. Al revés que la hoja —que se hunde a azul profundo—,
+     esta tarjeta sube a blanco translúcido, para que el mapa se lea a través
+     de ella en vez de quedar velado. */
+  background: rgba(242, 251, 255, 0.11);
+  border: 1px solid rgba(233, 250, 255, 0.28);
   animation: mt-route-in 420ms var(--ease-out) both;
 }
 
@@ -1458,14 +1462,15 @@ body:has(.screen.mt-fullbleed) .install-button {
    exactamente donde está. Todo es luz —opacidad y brillo—, así que el
    movimiento no compite con el mapa ni descoloca el texto. */
 
-/* El borde de la tarjeta respira con los dos tonos del viaje: ámbar arriba,
-   azul abajo. Muy tenue, nunca distrae del contenido. */
+/* La ventana es cristal de agua somera: un barrido de espuma muy tenue, casi
+   invisible, que sólo se nota cuando el borde respira. Sin depósito de color:
+   cualquier velo aquí taparía el mapa que está justo debajo. */
 .mt-route {
   background-image: linear-gradient(
     150deg,
-    rgba(127, 216, 208, 0.1) 0%,
-    rgba(127, 216, 208, 0.04) 42%,
-    rgba(111, 184, 232, 0.1) 100%
+    rgba(242, 251, 255, 0.1) 0%,
+    rgba(242, 251, 255, 0.02) 46%,
+    rgba(180, 232, 240, 0.08) 100%
   );
   animation:
     mt-route-in 420ms var(--ease-out) both,
@@ -1473,8 +1478,8 @@ body:has(.screen.mt-fullbleed) .install-button {
 }
 
 @keyframes mt-route-sheen {
-  0%, 100% { border-color: rgba(234, 246, 255, 0.12); }
-  50% { border-color: rgba(127, 216, 208, 0.26); }
+  0%, 100% { border-color: rgba(242, 251, 255, 0.22); }
+  50% { border-color: rgba(127, 216, 208, 0.42); }
 }
 
 /* El pin del destino en el mapa late acompasado con el punto de la tarjeta:
