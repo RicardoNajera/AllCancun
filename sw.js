@@ -10,7 +10,7 @@
  * Los archivos pesados que no cambian (imágenes, iconos) siguen en
  * "cache primero": ahí sí conviene no volver a bajarlos.
  */
-const CACHE_VERSION = "v144";
+const CACHE_VERSION = "v145";
 const CACHE_NAME = `all-cancun-${CACHE_VERSION}`;
 /* Respuestas de Supabase (lista de comercios, menús). Se separa del shell
    para poder borrarlo solo cuando cambia la versión, no en cada visita. */
@@ -220,9 +220,15 @@ self.addEventListener("fetch", (event) => {
 
   /* Código propio (app.js, features/, components/, styles/): RED PRIMERO.
      Es la regla que evita servir JavaScript viejo después de un arreglo.
-     La copia guardada solo se usa si no hay conexión. */
+     La copia guardada solo se usa si no hay conexión.
+
+     `cache: "reload"` es imprescindible y faltaba: GitHub Pages sirve los
+     archivos con `cache-control: max-age=600`, así que un fetch normal
+     devolvía la copia del navegador de hasta 10 minutos atrás. Por eso
+     los cambios tardaban en aparecer en el teléfono aun con el SW bien
+     instalado. Con "reload" se salta esa caché HTTP y se pide al servidor. */
   event.respondWith(
-    fetch(request)
+    fetch(new Request(request, { cache: "reload" }))
       .then((response) => {
         if (response && response.status === 200 && response.type === "basic") {
           const copy = response.clone();

@@ -44,26 +44,24 @@ export const dockIcons = {
   `),
 
   /* Perfil: PERSONA, no un busto genérico.
-     Lo que hace que un ícono de usuario se lea como "esa persona" y no como
-     un pictograma de formulario:
-       1. La cabeza es un disco LLENO, no un círculo hueco. Un contorno vacío
-          se lee como "casilla de foto"; un disco sólido se lee como alguien.
-       2. Los hombros son un arco cerrado que abraza la cabeza, con el hueco
-          del cuello insinuado. Así hay una silueta reconocible a 21 px.
-       3. Un punto de luz en la cabeza le da volumen — el cerebro lo lee como
-          un ser, no como una forma plana.
-     El relleno usa currentColor, así que hereda el azul del dock cuando está
-     activo (#007aff) y el gris cuando no. Sin degradados ni colores fijos:
-     el ícono pertenece al sistema, no flota por encima de él. */
-  profile: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+     A 21 px un contorno hueco se lee como "casilla de foto"; lo que lo
+     convierte en alguien es la MASA. Por eso la cabeza y los hombros van
+     rellenos de currentColor al 30%: suficiente para verse como cuerpo a
+     tamaño de dock, sin llegar a mancha. Antes estaba al 16% y en el
+     teléfono no se distinguía nada: parecía el ícono viejo.
+     El trazo sube a 1.8 (el resto de íconos usa 1.6) porque este lleva
+     relleno por dentro y necesita que el borde no se pierda contra él.
+     El arco del cuello separa la cabeza del torso: sin esa línea la
+     silueta se lee como un solo borrón. */
+  profile: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-    <circle cx="12" cy="7.7" r="3.85" fill="currentColor" fill-opacity="0.16"/>
-    <circle cx="12" cy="7.7" r="3.85"/>
-    <path d="M4.6 20.6c0-3.9 3.3-6.5 7.4-6.5s7.4 2.6 7.4 6.5"
-          fill="currentColor" fill-opacity="0.16"/>
-    <path d="M4.6 20.6c0-3.9 3.3-6.5 7.4-6.5s7.4 2.6 7.4 6.5"/>
-    <path d="M9.1 14.4c.5 1.1 1.6 1.8 2.9 1.8s2.4-.7 2.9-1.8"
-          stroke-width="1.2" opacity="0.75"/>
+    <circle cx="12" cy="7.6" r="3.8" fill="currentColor" fill-opacity="0.3"/>
+    <circle cx="12" cy="7.6" r="3.8"/>
+    <path d="M4.4 20.7c0-4.1 3.4-6.9 7.6-6.9s7.6 2.8 7.6 6.9Z"
+          fill="currentColor" fill-opacity="0.3"/>
+    <path d="M4.4 20.7c0-4.1 3.4-6.9 7.6-6.9s7.6 2.8 7.6 6.9"/>
+    <path d="M9 14.2c.6 1.2 1.7 1.9 3 1.9s2.4-.7 3-1.9"
+          stroke-width="1.3" opacity="0.9"/>
   </svg>`,
 
   /* Asistente: bombillo que se enciende. Es el símbolo universal de "se me

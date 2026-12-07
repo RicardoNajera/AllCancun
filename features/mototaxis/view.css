@@ -1523,14 +1523,18 @@ body:has(.screen.mt-fullbleed) .install-button {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  /* La barrita es el trayecto: sale de la arena y entra al mar. Empieza en el
-     tono de playa profundo y termina en el azul Caribe somero, así que el
-     degradado cuenta el viaje de la orilla al agua. */
+  /* La barrita va de ARENA a BLANCO de arriba a abajo. Es el color de la
+     orilla mojada bajando a la espuma de la ola: el mismo par que ya usa el
+     recuadro, estirado en un solo trazo para que la barra no se sienta como
+     un elemento aparte sino como la playa misma.
+     Sin azul aquí: el azul playa se queda en el destino y en los pines, así
+     la barra no compite con ellos y el degradado se lee de un vistazo. */
   background: linear-gradient(
     to bottom,
-    var(--mt-beach-deep) 0%,
-    var(--mt-beach) 52%,
-    var(--mt-beach-shallow) 100%
+    var(--mt-sand-deep) 0%,
+    var(--mt-sand) 42%,
+    #fdf7ea 78%,
+    #ffffff 100%
   );
   transform-origin: top center;
   animation: mt-track-grow 700ms var(--ease-out) 120ms both;
