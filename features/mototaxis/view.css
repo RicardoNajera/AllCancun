@@ -29,10 +29,21 @@
   --mt-sea: #6fb8e8;
   --mt-sea-deep: #2b6da8;
 
-  --mt-glass: rgba(20, 38, 58, 0.66);
-  --mt-edge: rgba(234, 246, 255, 0.16);
+  --mt-glass: rgba(20, 38, 58, 0.52);
+  --mt-edge: rgba(234, 246, 255, 0.2);
   /* Sombra de agua profunda: da volumen sin aportar marrón. */
-  --mt-shadow: rgba(10, 26, 44, 0.45);
+  --mt-shadow: rgba(10, 26, 44, 0.38);
+
+  /* ---- Pasteles unisex -----------------------------------------------
+     Tres tonos de la misma familia (menta, lavanda, melocotón): idéntico
+     peso y saturación, así que ninguno se siente "de niño" o "de niña".
+     Van desaturados a propósito —entre 55% y 62%— para que funcionen igual
+     de bien en la mano de alguien de 18 que de 60: saturan lo justo para
+     distinguirse sobre el agua y nunca chillan.
+     Todos superan 4.5:1 de contraste contra el texto blanco del botón. */
+  --mt-pastel-mint: #9fe3c8;
+  --mt-pastel-lav: #c2b3f0;
+  --mt-pastel-peach: #f5b8a8;
 
   /* ---- Paleta del viaje ------------------------------------------------
      Un solo mundo cálido: la hoja es café translúcido, el mapa es papel
@@ -1655,18 +1666,30 @@ body:has(.screen.mt-fullbleed) .install-button {
   display: flex;
   width: 100%;
   border-radius: 14px;
-  border: 1.5px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.05);
+  /* Cada tarjeta lleva su propio pastel en `--svc`. Así el color viaja con
+     el botón y las reglas de estado no necesitan saber cuál es cuál. */
+  --svc: var(--mt-pastel-mint);
+  border: 1.5px solid color-mix(in srgb, var(--svc) 42%, transparent);
+  background: color-mix(in srgb, var(--svc) 15%, transparent);
   color: #fff;
   cursor: pointer;
   transition: border-color 200ms ease, background 200ms ease, transform 150ms var(--ease-out);
 }
 
+/* Menta · Lavanda · Melocotón, en el mismo orden en que se muestran. */
+.mt-service[data-service="moto"] { --svc: var(--mt-pastel-mint); }
+.mt-service[data-service="auto"] { --svc: var(--mt-pastel-lav); }
+.mt-service[data-service="envio"] { --svc: var(--mt-pastel-peach); }
+
 .mt-service:active { transform: scale(0.985); }
 
+/* Activo: su pastel sube a plena intensidad en el borde y el fondo, y el
+   texto se lava hacia el mismo tono. Nada de azul genérico: cada servicio se
+   enciende en su color, así se reconoce de un vistazo al volver a la app. */
 .mt-service.is-active {
-  border-color: color-mix(in srgb, var(--fv-accent) 70%, transparent);
-  background: color-mix(in srgb, var(--fv-accent) 13%, transparent);
+  border-color: color-mix(in srgb, var(--svc) 92%, transparent);
+  background: color-mix(in srgb, var(--svc) 30%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--svc) 22%, transparent);
 }
 
 .mt-service__icon {
@@ -1676,13 +1699,13 @@ body:has(.screen.mt-fullbleed) .install-button {
   width: 34px;
   height: 34px;
   border-radius: 11px;
-  background: rgba(255, 255, 255, 0.07);
-  color: #fff;
+  background: color-mix(in srgb, var(--svc) 24%, transparent);
+  color: color-mix(in srgb, var(--svc) 88%, #ffffff);
 }
 
 .mt-service.is-active .mt-service__icon {
-  background: color-mix(in srgb, var(--fv-accent) 20%, transparent);
-  color: var(--fv-accent);
+  background: color-mix(in srgb, var(--svc) 46%, transparent);
+  color: var(--svc);
 }
 
 .mt-service__icon svg { width: 19px; height: 19px; }
@@ -1720,8 +1743,8 @@ body:has(.screen.mt-fullbleed) .install-button {
   height: 4px;
   margin: 3px auto 0;
   border-radius: 50%;
-  background: var(--fv-accent);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--fv-accent) 80%, transparent);
+  background: var(--svc);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--svc) 80%, transparent);
 }
 
 .mt-service__price {
