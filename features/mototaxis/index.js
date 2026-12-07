@@ -219,7 +219,7 @@ export default {
 
   render({ category }) {
     const html = `
-      <div class="fv-body mt-body mt-app" data-step="destino">
+      <div class="fv-body mt-body mt-app" data-step="destino" data-dock-material="dark">
         <section class="mt-map" aria-label="Mapa de la zona">
           <div class="mt-map__canvas" id="mt-map-canvas" role="application"
                aria-label="Mapa interactivo de Cancún"></div>

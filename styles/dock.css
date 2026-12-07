@@ -239,6 +239,53 @@
   isolation: isolate;
 }
 
+/* ---- Sobre un sheet de cristal ----
+   PROBLEMA REAL: cuando el dock queda encima de un sheet que ya tiene su
+   propio `backdrop-filter` (`.mt-sheet` en Mototaxis), el blur del dock NO
+   alcanza al mapa: solo alcanza al sheet, que ya viene teñido de azul-mar al
+   44% y desenfocado. Vidrio sobre vidrio no suma transparencia, la mata: el
+   resultado es el gris azul plano y muerto que se veía en Mototaxis, mientras
+   en Inicio (sin sheet delante) el mismo dock se veía rico.
+
+   La solución de fondo está en la vista: su sheet recorta el fondo justo en la
+   franja de la barra (ver features/mototaxis/view.css), así que el dock vuelve
+   a estar sobre el mapa y conserva EXACTAMENTE el mismo cristal que en Inicio,
+   sin código especial aquí. Lo único que se ajusta es la tinta: sobre un mapa
+   claro la barra necesita tinta oscura, y eso lo resuelve `data-surface`.
+
+   Este bloque se conserva solo como red de seguridad para el caso de que
+   alguna vista futura ponga un vidrio delante sin liberar la franja: ahí el
+   dock se apaga en vez de verse como una placa. */
+.dock__bar[data-surface="sheet"] {
+  --dock-ink: #ffffff;
+  --dock-ink-dim: rgba(235, 245, 255, 0.62);
+  --dock-hairline: rgba(255, 255, 255, 0.10);
+
+  /* Cero fondo: el vidrio que se ve es el del sheet, intacto. Cualquier tinte
+     aquí encima es lo que griseaba la barra. */
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  border: 0;
+
+  /* Se funde con la hoja: mismo ancho, misma base, sin esquinas propias. Una
+     píldora flotante encima de un rectángulo delata que son dos piezas. */
+  width: 100%;
+  max-width: 100%;
+  border-radius: 0;
+  bottom: 0;
+}
+
+.dock__bar[data-surface="sheet"]::before {
+  opacity: 0;
+}
+
+.dock__bar[data-surface="sheet"] .dock__label,
+.dock__bar[data-surface="sheet"] .dock__ai-label {
+  text-shadow: none;
+}
+
 /* ---- Over fondo claro y oscuro ----
    El material de iOS no tiene un color fijo: se adapta. Sobre fondo claro es
    un velo blanco tenue; sobre fondo oscuro, un velo negro tenue. Si se usa el

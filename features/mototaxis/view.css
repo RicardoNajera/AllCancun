@@ -933,6 +933,50 @@ body:has(.screen.mt-fullbleed) .install-button {
   to { opacity: 1; transform: none; }
 }
 
+/* ---- Franja del dock -----------------------------------------------------
+   DOS PROBLEMAS que hacían que la barra se viera gris azul y muerta al entrar
+   a Mototaxis, mientras en Inicio se veía rica:
+
+   1. El sheet tiene su propio `backdrop-filter`. Si su cristal llega hasta el
+      borde inferior, el dock queda ENCIMA de un vidrio YA desenfocado y su
+      blur no alcanza al mapa: vidrio sobre vidrio no suma transparencia.
+   2. La "sombra de cierre" de abajo (rgba(10,26,44,0.55)) se pintaba justo en
+      la franja de la barra, así que el dock desenfocaba un velo azul oscuro.
+
+   La máscara despeja la franja para que el dock vuelva a flotar sobre el mapa,
+   igual que en Inicio, y el velo de cierre se retira porque el dock ya no
+   necesita un fondo que lo separe. */
+.mt-sheet {
+  /* Máscara que solo despeja la franja de la barra. Arranca a la altura exacta
+     del borde superior del dock y llega a transparente en su base: así el
+     cristal del panel se mantiene íntegro hasta el dock y el dock flota sobre
+     el mapa. Un desvanecido más largo abría un hueco gris entre la hoja y la
+     barra, que se leía como un error de pintado. */
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    #000 calc(100% - var(--dock-bar-height, 58px)),
+    rgba(0, 0, 0, 0.55) calc(100% - var(--dock-bar-height, 58px) + 16px),
+    transparent calc(100% - var(--dock-bar-height, 58px) + 30px)
+  );
+  mask-image: linear-gradient(
+    180deg,
+    #000 calc(100% - var(--dock-bar-height, 58px)),
+    rgba(0, 0, 0, 0.55) calc(100% - var(--dock-bar-height, 58px) + 16px),
+    transparent calc(100% - var(--dock-bar-height, 58px) + 30px)
+  );
+  /* Sin velo de cierre en la base: el mapa se ve limpio bajo el dock. */
+  background: linear-gradient(
+    180deg,
+    rgba(242, 251, 255, 0.16) 0%,
+    rgba(180, 232, 240, 0.11) 18%,
+    rgba(143, 214, 228, 0.06) 42%,
+    rgba(180, 228, 236, 0.02) 68%,
+    rgba(20, 38, 58, 0) 100%
+  );
+  background-color: var(--mt-glass);
+  background-origin: border-box;
+}
+
 .mt-sheet__grab {
   width: 40px;
   height: 4px;
@@ -944,64 +988,32 @@ body:has(.screen.mt-fullbleed) .install-button {
 
 /* ---- Sin bloque muerto --------------------------------------------------
    La hoja reserva 72 px + safe-area abajo para que la barra inferior (que va
-   encima, en z-index mayor) no tape los botones. Cuando el panel es corto
-   —el caso del buscador— ese hueco quedaba como un rectángulo de cristal
-   vacío pegado a la barra: ni contenido ni mapa, se veía como un recuadro
-   estático.
-
-   El sobrante deja de ser superficie opaca y pasa a ser una sombra que se
-   desvanece: el cristal se disuelve hacia la barra y el ojo lee el mapa
-   continuando debajo. El degradado va como fondo del propio hueco —no como
-   un hijo más— para no sumar un píxel de alto. */
-.mt-sheet {
-  background:
-    /* Sombra de cierre, abajo del todo, sobre el hueco de la barra. */
-    linear-gradient(
-      to top,
-      rgba(10, 26, 44, 0.55) 0,
-      rgba(10, 26, 44, 0.3) calc(72px + env(safe-area-inset-bottom)),
-      rgba(10, 26, 44, 0.3) calc(72px + env(safe-area-inset-bottom) + 1px),
-      transparent calc(72px + env(safe-area-inset-bottom) + 1px)
-    ),
-    linear-gradient(
-      180deg,
-      rgba(242, 251, 255, 0.16) 0%,
-      rgba(180, 232, 240, 0.11) 18%,
-      rgba(143, 214, 228, 0.06) 42%,
-      rgba(180, 228, 236, 0.02) 68%,
-      rgba(20, 38, 58, 0) 100%
-    ),
-    var(--mt-glass);
-  /* El degradado de cierre se dibuja bajo el contenido: `padding-box` lo
-     mantiene dentro del relleno y no invade los botones. */
-  background-origin: border-box;
-}
+   encima, en z-index mayor) no tape los botones. Ese sobrante se disuelve con
+   la máscara de la franja del dock (ver arriba), así que ya NO se pinta ningún
+   velo de cierre: el mapa se lee limpio bajo la barra y el dock recupera el
+   mismo cristal que en Inicio. El degradado arena→mar se mantiene intacto
+   arriba, que es donde el contenido necesita apoyo. */
 
 /* En el buscador el cristal ya era alto y transparente: la sombra de cierre
    se intensifica para que el hueco se lea como profundidad, no como un
    recuadro gris. */
 .mt-app[data-step="destino"] .mt-sheet {
-  background:
-    linear-gradient(
-      to top,
-      rgba(10, 26, 44, 0.72) 0,
-      rgba(10, 26, 44, 0.46) calc(72px + env(safe-area-inset-bottom)),
-      rgba(10, 26, 44, 0.46) calc(72px + env(safe-area-inset-bottom) + 1px),
-      transparent calc(72px + env(safe-area-inset-bottom) + 40px)
-    ),
-    linear-gradient(
-      180deg,
-      rgba(242, 251, 255, 0.12) 0%,
-      rgba(180, 232, 240, 0.08) 14%,
-      rgba(143, 214, 228, 0.04) 34%,
-      rgba(180, 228, 236, 0.01) 60%,
-      rgba(20, 38, 58, 0) 100%
-    ),
-    var(--mt-glass);
+  /* Sin velo de cierre: la máscara de la franja del dock (ver arriba) ya deja
+     el mapa limpio bajo la barra y el dock recupera su cristal. Solo se
+     mantiene el degradado arena→mar del cristal del panel. */
+  background: linear-gradient(
+    180deg,
+    rgba(242, 251, 255, 0.12) 0%,
+    rgba(180, 232, 240, 0.08) 14%,
+    rgba(143, 214, 228, 0.04) 34%,
+    rgba(180, 228, 236, 0.01) 60%,
+    rgba(20, 38, 58, 0) 100%
+  );
+  background-color: var(--mt-glass);
   /* La hoja se ajusta a su contenido: el mapa gana todo lo que sobraba. */
   max-height: none;
-  /* El sobrante se lee como profundidad, no como recuadro: la sombra de
-     cierre baja hasta el borde de la barra. */
+  /* El sobrante se lee como profundidad, no como recuadro: el cristal se
+     disuelve hacia la barra. */
   padding-bottom: calc(var(--space-3) + 72px + env(safe-area-inset-bottom));
 }
 
@@ -2978,21 +2990,13 @@ body:has(.screen.mt-fullbleed) .install-button {
 .mt-app[data-step="vehiculo"] .mt-sheet,
 .mt-app[data-step="oferta"] .mt-sheet,
 .mt-app[data-step="confirmar"] .mt-sheet {
-  background:
-    linear-gradient(
-      to top,
-      rgba(10, 26, 44, 0.42) 0,
-      rgba(10, 26, 44, 0.2) calc(56px + env(safe-area-inset-bottom)),
-      rgba(10, 26, 44, 0.2) calc(56px + env(safe-area-inset-bottom) + 1px),
-      transparent calc(56px + env(safe-area-inset-bottom) + 1px)
-    ),
-    linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.07) 0%,
-      rgba(255, 255, 255, 0.02) 42%,
-      rgba(255, 255, 255, 0.01) 100%
-    ),
-    var(--mt-glass);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(255, 255, 255, 0.02) 42%,
+    rgba(255, 255, 255, 0.01) 100%
+  );
+  background-color: var(--mt-glass);
 }
 
 

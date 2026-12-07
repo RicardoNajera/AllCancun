@@ -259,6 +259,21 @@ function syncSurface() {
   const r = bar.getBoundingClientRect();
   if (!r.width) return;
 
+  // Una vista puede declarar su material cuando el dock queda sobre un vidrio
+  // ya desenfocado. Ese caso no se puede adivinar desde aquí: `elementsFromPoint`
+  // sigue devolviendo el sheet aunque su máscara CSS ya lo haya recortado en
+  // esta franja (las máscaras afectan al pintado, no al hit-testing). Por eso
+  // la vista lo declara explícitamente con `data-dock-material` en su
+  // contenedor, y el dock obedece sin heurísticas.
+  const declared = document.querySelector("[data-dock-material]");
+  if (declared) {
+    const value = declared.getAttribute("data-dock-material");
+    if (value === "sheet" || value === "dark" || value === "light") {
+      bar.dataset.surface = value;
+      return;
+    }
+  }
+
   // Se sondea POR ENCIMA de la barra, no dentro: el centro de la barra devuelve
   // sus propios iconos (transparentes) y el fallback de "6px arriba" seguía
   // cayendo en la barra de 58px. Hay que salir del rectángulo completo.
