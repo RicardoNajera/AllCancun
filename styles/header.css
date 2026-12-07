@@ -18,14 +18,17 @@
   max-width: var(--app-max-width);
   height: calc(var(--header-height) + var(--safe-top));
   padding: var(--safe-top) var(--space-4) 0;
+  /* Cristal translúcido igual al dock: tinte neutro de baja opacidad + blur
+     alto. Antes era rgba(11,14,19,0.88), casi opaco: sobre el mapa se veía
+     como una placa negra sólida. Ahora el contenido se percibe detrás. */
   background: linear-gradient(
     180deg,
-    rgba(11, 14, 19, 0.88) 0%,
-    rgba(11, 14, 19, 0.72) 62%,
-    rgba(11, 14, 19, 0.42) 100%
+    rgba(11, 14, 19, 0.42) 0%,
+    rgba(11, 14, 19, 0.32) 62%,
+    rgba(11, 14, 19, 0.24) 100%
   );
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: blur(44px) saturate(140%);
+  -webkit-backdrop-filter: blur(44px) saturate(140%);
   border-bottom: 0;
   outline: 0;
   box-shadow: none;
@@ -37,9 +40,9 @@
 .app-header.is-scrolled {
   background: linear-gradient(
     180deg,
-    rgba(11, 14, 19, 0.88) 0%,
-    rgba(11, 14, 19, 0.72) 62%,
-    rgba(11, 14, 19, 0.42) 100%
+    rgba(11, 14, 19, 0.42) 0%,
+    rgba(11, 14, 19, 0.32) 62%,
+    rgba(11, 14, 19, 0.24) 100%
   );
   border-bottom: 0;
   box-shadow: none;

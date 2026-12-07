@@ -39,7 +39,11 @@
   --mt-turq-halo: rgba(127, 216, 208, 0.22);
   --mt-turq-glow: rgba(127, 216, 208, 0.45);
 
-  --mt-glass: rgba(20, 38, 58, 0.44);
+  /* Cristal igual al dock: tinte neutro de BAJA opacidad y blur alto. Antes
+     era rgba(20,38,58,0.44), que sobre el mapa se lee como una placa azul
+     sólida. Con 0.28 y 44px de blur el mapa se percibe detrás y el panel se
+     ve translúcido, sin cambiar nada del diseño. */
+  --mt-glass: rgba(20, 38, 58, 0.28);
   --mt-edge: rgba(234, 246, 255, 0.24);
   /* Sombra de agua profunda: da volumen sin aportar marrón. */
   --mt-shadow: rgba(10, 26, 44, 0.38);
@@ -188,12 +192,13 @@
 #app-header-slot:has(~ .screen.mt-fullbleed) .brand {
   padding: 4px 14px;
   border-radius: 999px;
-  /* Más opaco que un cristal fino: aquí abajo hay avenidas muy claras y el
-     texto debe leerse siempre. Sigue siendo translúcido, así que el mapa se
-     intuye detrás. */
-  background: rgba(12, 34, 56, 0.78);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
+  /* Mismo cristal que el dock: tinte de baja opacidad + blur alto. Antes era
+     rgba(12,34,56,0.78), que se leía como una pastilla azul sólida sobre el
+     mapa. Con 0.34 el mapa se intuye detrás y la pastilla se ve translúcida.
+     El contraste del texto lo sigue dando el blur, no un relleno opaco. */
+  background: rgba(12, 34, 56, 0.34);
+  -webkit-backdrop-filter: blur(44px) saturate(140%);
+  backdrop-filter: blur(44px) saturate(140%);
   box-shadow:
     inset 0 0 0 1px rgba(234, 246, 255, 0.22),
     0 6px 18px rgba(10, 26, 44, 0.34);
@@ -899,8 +904,11 @@ body:has(.screen.mt-fullbleed) .install-button {
       rgba(20, 38, 58, 0) 100%
     ),
     var(--mt-glass);
-  -webkit-backdrop-filter: blur(34px) saturate(185%) brightness(1.08);
-  backdrop-filter: blur(34px) saturate(185%) brightness(1.08);
+  /* Mismo material que el dock: blur(44px) saturate(140%) sobre tinte de baja
+     opacidad. El sheet tenía blur(34px) saturate(185%) brightness(1.08); ese
+     brightness aclaraba el mapa y, junto al tinte alto, lo volvía una placa. */
+  -webkit-backdrop-filter: blur(44px) saturate(140%);
+  backdrop-filter: blur(44px) saturate(140%);
   /* La espuma de la ola: blanco puro, no crema. Es la línea donde el agua
      rompe contra la arena y separa la hoja del mapa. */
   border-top: 1.5px solid rgba(255, 255, 255, 0.34);
