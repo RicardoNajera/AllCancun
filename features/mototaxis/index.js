@@ -135,10 +135,13 @@ const kawaiiPinIcon = `
     <!-- Disco de espuma: el "estás aquí" de instrumento, ahora en blanco
          cálido para no romper la arena del cuerpo. -->
     <circle cx="22" cy="28.4" r="7.4" fill="url(#mt-origin-core)" />
-    <!-- Ola: dos crestas curvas, el trazo mínimo que dice mar. -->
-    <g stroke="#0077b6" stroke-width="1.5" stroke-linecap="round" fill="none">
-      <path d="M17.6 26.2c1.5-1.7 2.9-1.7 4.4 0s2.9 1.7 4.4 0" />
-      <path d="M17.6 30.4c1.5-1.7 2.9-1.7 4.4 0s2.9 1.7 4.4 0" />
+    <!-- PERSONA, no una ola. El mismo dibujo que lleva "Mi ubicación" en la
+         tarjeta de ruta: lo que se ve en la lista es lo que se ve en el mapa,
+         así el pin y la fila hablan del mismo sujeto. La ola decía "playa",
+         que ya dice el color; la persona dice "tú". -->
+    <g fill="#0077b6">
+      <circle cx="22" cy="26.4" r="2.5" />
+      <path d="M17.6 32.6c0-2.7 2-4.5 4.4-4.5s4.4 1.8 4.4 4.5Z" />
     </g>
   </svg>`;
 
@@ -163,9 +166,10 @@ const pinOriginIcon = `
     <path d="M22 53.5c0 0 15.5-12.4 15.5-24.2C37.5 18.9 30.6 12 22 12S6.5 18.9 6.5 29.3C6.5 41.1 22 53.5 22 53.5z"
           fill="url(#mt-center-body)" stroke="#fdf7ea" stroke-width="1.5" />
     <circle cx="22" cy="29.3" r="6.4" fill="#ffffff" opacity="0.95" />
-    <g stroke="#0077b6" stroke-width="1.4" stroke-linecap="round" fill="none">
-      <path d="M18 27.2c1.3-1.5 2.5-1.5 3.8 0s2.5 1.5 3.8 0" />
-      <path d="M18 31.2c1.3-1.5 2.5-1.5 3.8 0s2.5 1.5 3.8 0" />
+    <!-- La misma persona que el pin del origen y que "Mi ubicación". -->
+    <g fill="#0077b6">
+      <circle cx="22" cy="27.4" r="2.2" />
+      <path d="M18.2 32.8c0-2.3 1.7-3.9 3.8-3.9s3.8 1.6 3.8 3.9Z" />
     </g>
   </svg>`;
 

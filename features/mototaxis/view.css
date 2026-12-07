@@ -1534,18 +1534,19 @@ body:has(.screen.mt-fullbleed) .install-button {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  /* La barrita va de ARENA a BLANCO de arriba a abajo: la orilla mojada
-     bajando a la espuma de la ola.
-     Va OPACA y con valores altos al inicio, porque el fondo del recuadro es
-     azul y un arena translúcido se apagaba a gris: parecía que no había
-     degradado. Con #d9bb82 de salida el contraste contra el azul es evidente,
-     y el blanco puro del final cierra el recorrido. */
+  /* La barrita va de ARENA abajo a BLANCO arriba. El arena toca a "Mi
+     ubicación" porque ese es tu punto de partida, la orilla donde estás
+     parado; el blanco sube hacia el destino, la espuma, lo que todavía no
+     conoces. Leída de arriba abajo era al revés y contradecía la propia
+     tarjeta: el destino quedaba en arena, igual que el origen.
+     Va OPACA y con el arena bien cargado porque el fondo del recuadro es
+     azul y un arena pálido se apagaba a gris. */
   background: linear-gradient(
     to bottom,
-    #d9bb82 0%,
-    #ecd9ad 38%,
-    #f9f0dc 72%,
-    #ffffff 100%
+    #ffffff 0%,
+    #f9f0dc 28%,
+    #ecd9ad 62%,
+    #d9bb82 100%
   );
   transform-origin: top center;
   animation: mt-track-grow 700ms var(--ease-out) 120ms both;
