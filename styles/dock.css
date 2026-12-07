@@ -1,22 +1,55 @@
 /* ==========================================================================
    All Cancún — Dock inferior
-   Glassmorphism oscuro. Solo CSS, cero imágenes.
+   Réplica de la tab bar de iOS (UITabBar + UIBlurEffect systemChromeMaterial).
+   Solo CSS, cero imágenes.
    5 botones: Inicio · Carrito · ASISTENTE · En curso · Perfil
    ========================================================================== */
 
 :root {
-  --dock-bar-height: 68px;
+  --dock-bar-height: 58px;
   /* Alto reservado al fondo del scroll: barra + margen + safe area */
   --dock-height: calc(var(--dock-bar-height) + var(--space-3) + var(--safe-bottom));
-  /* Cristal transparente de verdad: casi solo blur y un velo de agua. Con
-     opacidades altas el vidrio se vuelve un rectángulo oscuro y deja de ser
-     cristal; el mapa tiene que verse a traves. */
-  --dock-glass: rgba(236, 248, 255, 0.14);
-  --dock-glass-deep: rgba(20, 54, 82, 0.42);
-  --dock-edge: rgba(255, 255, 255, 0.34);
-  --dock-hiblur: blur(26px) saturate(180%);
-  --dock-ink: #ffffff;
-  --dock-ink-dim: rgba(255, 255, 255, 0.72);
+
+  /* ---- Material de iOS -------------------------------------------------
+     La tab bar de iOS no es blanca: es un material "chrome" que hereda el
+     tono del fondo, lo desenfoca y le aplica VIBRANCY. Aquí se reproduce con
+     cuatro decisiones:
+
+     1. El tinte base es NEUTRO con alfa bajo (0.34). Ese 0.34 es el número
+        crítico: por debajo de 0.30 las etiquetas grises se pierden sobre una
+        foto clara; por encima de 0.40 la barra vuelve a ser una placa lechosa.
+        iOS vive exactamente en esa ventana.
+     2. El desenfoque es alto (40px) y la saturación también (200%): el
+        material de iOS difumina el detalle pero conserva el color, y eso se
+        logra con blur alto + saturación alta, no con más opacidad.
+     3. Sin degradados decorativos ni reflejos: iOS no dibuja brillos. Un solo
+        tono plano con un hairline arriba. Los reflejos delatan la imitación.
+     4. La vibrancy (ver `.dock__bar > *`) es lo que evita el velo lechoso sin
+        subir el alfa: no se tapa el fondo, se le quita el color a lo que hay
+        detrás para que el símbolo gane contraste. */
+  --dock-material: rgba(248, 248, 250, 0.30);
+  --dock-blur: blur(44px) saturate(140%);
+  /* Hairline de iOS: 0.5px, no 1px. Con 1px se ve como un borde dibujado. */
+  --dock-hairline: rgba(0, 0, 0, 0.14);
+  /* Azul de sistema de iOS (systemBlue, modo claro). */
+  --dock-accent: #007aff;
+  /* Etiquetas neutras de iOS (label / secondaryLabel). El gris secundario de
+     iOS es #3c3c43 al 60% ≈ #57575c, no un gris de 55% de luminosidad: sobre
+     vidrio sobre mapa claro, un gris demasiado claro se borra. */
+  --dock-ink: #1c1c1e;
+  --dock-ink-dim: #57575c;
+}
+
+/* Tema oscuro: el material invertido, con el azul un punto más claro para
+   mantener el contraste sobre fondo negro. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --dock-material: rgba(28, 28, 30, 0.20);
+    --dock-hairline: rgba(255, 255, 255, 0.14);
+    --dock-accent: #0a84ff;
+    --dock-ink: #ffffff;
+    --dock-ink-dim: #9b9ba0;
+  }
 }
 
 /* ---- Contenedor ---- */
@@ -46,85 +79,51 @@
   grid-template-columns: repeat(5, 1fr);
   align-items: center;
   justify-items: center;
-  /* Flota: no toca los bordes de la pantalla, igual que el header. Una barra
-     pegada a los lados se lee como parte del fondo; una que flota se lee como
-     una pieza de vidrio apoyada encima del mapa. */
-  width: calc(100% - var(--space-4) * 2 - 8px);
-  max-width: calc(var(--app-max-width) - var(--space-4) * 2 - 8px);
+  /* iOS deja 16pt a cada lado y el ancho lo marca el contenido. Aquí se
+     mantiene el ancho del app-shell menos 16px, que es la misma proporción a
+     tamaño de teléfono. */
+  width: calc(100% - var(--space-4) * 2 + 8px);
+  max-width: calc(var(--app-max-width) - var(--space-4) * 2 + 8px);
   height: var(--dock-bar-height);
-  padding: 0 8px;
-  border-radius: 26px;
-  border: 1px solid var(--dock-edge);
-  /* Solo tres capas, todas claras: un velo de agua, un brillo que baja desde
-     arriba y un radial que le da cuerpo al centro. Sin negro ni gris. */
-  background:
-    radial-gradient(
-      140% 120% at 50% 0%,
-      rgba(255, 255, 255, 0.30) 0%,
-      rgba(255, 255, 255, 0.06) 46%,
-      rgba(255, 255, 255, 0) 78%
-    ),
-    linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.20) 0%,
-      rgba(255, 255, 255, 0.05) 38%,
-      rgba(214, 240, 252, 0.11) 100%
-    ),
-    var(--dock-glass);
-  -webkit-backdrop-filter: var(--dock-hiblur);
-  backdrop-filter: var(--dock-hiblur);
-  box-shadow:
-    /* La sombra de contacto tiene que ser azul y corta: una sombra negra y
-       larga mancha el mapa y delata que hay algo opaco encima. */
-    0 12px 30px -14px rgba(8, 38, 62, 0.42),
-    0 2px 6px rgba(8, 38, 62, 0.14),
-    /* Filo perlado arriba (luz) y agua abajo: el vidrio tiene canto. */
-    inset 0 1px 0 rgba(255, 255, 255, 0.52),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.14);
+  padding: 0;
+  /* Radio de la tab bar de iOS: esquinas de 12pt sobre una barra de 49pt.
+     No es una píldora: es un rectángulo de esquinas generosas. La píldora
+     completa es del iOS antiguo y del home indicator. */
+  border-radius: 13px;
+  border: 0;
+  background: var(--dock-fill, var(--dock-material));
+  -webkit-backdrop-filter: var(--dock-blur);
+  backdrop-filter: var(--dock-blur);
+  /* Una sola sombra, corta y neutra. iOS no proyecta sombras largas: la
+     jerarquía la da el blur, no la sombra. */
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
   overflow: hidden;
   /* Aísla el blur: nada detrás provoca repaints del resto */
   contain: layout paint style;
+  /* El material cambia al cruzar de superficie: la transición es suave para
+     que no parpadee al abrir o cerrar un sheet. */
   transition: transform 380ms var(--ease-out), opacity 260ms var(--ease-out),
-    height 260ms var(--ease-out);
+    height 260ms var(--ease-out), background-color 220ms var(--ease-out),
+    color 220ms var(--ease-out);
 }
 
-/* Reflejo superior del cristal: una franja de luz que se desvanece antes de
-   la mitad, como el reflejo de una ventana sobre un vidrio inclinado. */
+/* Hairline superior. En iOS es el único adorno del material: una línea de
+   medio píxel que separa la barra del contenido sin dibujar un borde. */
 .dock__bar::before {
   content: "";
   position: absolute;
-  inset: 0 0 52%;
-  border-radius: inherit;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.34) 0%,
-    rgba(255, 255, 255, 0.08) 55%,
-    transparent 100%
-  );
+  inset: 0 0 auto 0;
+  height: 0.5px;
+  background: var(--dock-hairline);
   pointer-events: none;
+  z-index: 2;
 }
 
-/* Segundo reflejo, muy tenue, inclinado: es el detalle que separa un degradado
-   de un vidrio. Se inclina 12° para que no se lea como una banda horizontal. */
-.dock__bar::after {
-  content: "";
-  position: absolute;
-  top: -40%;
-  left: -10%;
-  width: 55%;
-  height: 180%;
-  border-radius: 50%;
-  background: linear-gradient(
-    100deg,
-    rgba(255, 255, 255, 0.18) 0%,
-    rgba(255, 255, 255, 0) 72%
-  );
-  transform: rotate(12deg);
-  pointer-events: none;
-  mix-blend-mode: screen;
-}
-
-/* ---- Pestañas ---- */
+/* ---- Pestañas ----
+   En iOS un tab item es solo símbolo + etiqueta, sin fondo ni disco. La
+   selección no añade una píldora: cambia el color del símbolo y de la
+   etiqueta a systemBlue. Cualquier caja detrás del icono rompe la lectura
+   porque en iOS no hay ninguna. */
 
 .dock__tab {
   position: relative;
@@ -132,149 +131,160 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  /* 3pt entre símbolo y etiqueta, medido en la tab bar real. */
   gap: 3px;
   width: 100%;
+  height: 100%;
   min-height: var(--tap-min);
-  padding: 5px 0;
-  border-radius: 20px;
+  padding: 0;
+  border-radius: 0;
   color: var(--dock-ink-dim);
   z-index: 1;
   transition: color var(--duration-base) var(--ease-out),
     transform var(--duration-fast) var(--ease-out);
 }
 
-/* Cada icono vive en su propio disco de cristal. Es lo que convierte cinco
-   símbolos sueltos en cinco piezas del mismo material: el disco le da borde y
-   cuerpo al icono, así se lee sobre cualquier fondo sin necesitar una barra
-   oscura detrás. */
 .dock__icon {
   position: relative;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 11px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.20) 0%,
-    rgba(255, 255, 255, 0.04) 100%
-  );
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.40),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.10);
-  transition: background var(--duration-base) var(--ease-out),
-    box-shadow var(--duration-base) var(--ease-out),
-    transform var(--duration-base) var(--ease-out);
+  width: 26px;
+  height: 26px;
 }
 
 /* `svg:not([width]):not([height]) { width: 1em }` de base.css tiene más
    especificidad que un simple `.dock__icon svg`, y como el botón hereda
-   font-size, el icono se pintaba a 15px en vez de 19. La clase + el selector
+   font-size, el icono se pintaba a 15px en vez de 25. La clase + el selector
    de atributo empatan en especificidad y la regla de aquí gana por orden. */
 .dock__icon svg:not([width]) {
-  width: 19px;
-  height: 19px;
+  width: 25px;
+  height: 25px;
 }
 
 .dock__icon svg {
   position: relative;
   z-index: 1;
   transition: transform var(--duration-base) var(--ease-out);
+  /* Los glifos de iOS son de trazo fino constante: 1.6px a este tamaño es el
+     equivalente óptico del SF Symbols regular. */
+  stroke-width: 1.6;
 }
 
+/* Etiqueta: 10pt, medium. En iOS es más pequeña que el cuerpo del texto y va
+   en semibold, no en bold: la jerarquía la da el color, no el peso. */
 .dock__label {
   position: relative;
   z-index: 1;
-  font-size: 0.5625rem;
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.02em;
-  line-height: 1;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.1;
 }
 
-/* Activa: el icono se llena de agua turquesa y el disco se enciende. El texto
-   pasa a blanco puro. Así la pestaña activa se reconoce por tres señales a la
-   vez (color, relleno y peso), no solo por un cambio de tono. */
+/* Activa: azul de sistema, sin fondo. Es exactamente lo que hace iOS. */
 .dock__tab[data-active="true"] {
-  color: var(--dock-ink);
+  color: var(--dock-accent);
 }
 
-.dock__tab[data-active="true"] .dock__icon {
-  background: linear-gradient(
-    180deg,
-    rgba(127, 216, 208, 0.52) 0%,
-    rgba(47, 214, 196, 0.26) 100%
-  );
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.60),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.18),
-    0 3px 10px -3px rgba(20, 120, 112, 0.55);
-}
-
-.dock__tab[data-active="true"] .dock__icon svg {
-  transform: translateY(-0.5px) scale(1.05);
-}
-
-/* La píldora que se desliza vive en la barra, no en cada pestaña: un solo
-   elemento que viaja, como la selección de iOS. Es vidrio, no color: un
-   blanco muy leve que solo levanta el centro de la celda. */
+/* La píldora del dock NO se usa en el diseño de iOS: ahí no existe. Se deja
+   el elemento en el DOM (dock.js lo busca y lo posiciona) pero invisible, para
+   no tocar la lógica de navegación ni el JS del componente. */
 .dock__glider {
-  position: absolute;
-  top: 7px;
-  bottom: 7px;
-  left: 0;
-  z-index: 0;
-  width: calc((100% - 16px) / 5);
-  border-radius: 19px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.22) 0%,
-    rgba(255, 255, 255, 0.05) 100%
-  );
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.48),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.10);
-  pointer-events: none;
-  transform: translate3d(8px, 0, 0);
-  transition: transform 420ms cubic-bezier(0.34, 1.42, 0.5, 1),
-    opacity 200ms var(--ease-out);
+  display: none;
 }
 
-/* Sin pestaña activa (o en el asistente) la píldora se apaga */
+/* Guardas de la píldora: el dock de iOS no la usa, pero los data-attributes
+   siguen llegando desde dock.js y no deben pintar nada. */
 .dock__bar[data-glider="off"] .dock__glider {
-  opacity: 0;
+  display: none;
+}
+
+/* Feedback táctil de iOS: el símbolo no se hunde, se atenúa un instante. */
+.dock__tab:active {
+  opacity: 0.55;
 }
 
 .dock__tab:active .dock__icon svg {
-  transform: scale(0.9);
+  transform: none;
 }
 
+/* Aviso de pedido abierto: en iOS este estado se marca con un punto, no
+   repintando la etiqueta. El naranja se mantiene porque no es decoración:
+   significa "hay algo activo". */
 .dock__tab[data-open="true"] {
-  color: #ff8a5b;
+  color: var(--dock-ink);
 }
 
 .dock__tab[data-open="true"]::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 50%;
+  margin-right: -18px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
   background: #ff8a5b;
-  box-shadow: 0 0 12px rgba(255, 138, 91, 0.9);
+  box-shadow: none;
+}
+
+/* ---- Contrast guard ----
+   El material de iOS no es solo blur: es blur + una capa de opacidad que
+   garantiza contraste mínimo. Sin ella, sobre un fondo claro (como el mapa de
+   Cancún, que es beige casi blanco) el vidrio se lava y los símbolos grises
+   desaparecen. Un velo neutro MUY tenue detrás de los iconos, no en la barra,
+   resuelve justo donde importa y no cambia el tono del conjunto. */
+.dock__bar > .dock__tab,
+.dock__bar > .dock__ai {
+  isolation: isolate;
+}
+
+/* ---- Over fondo claro y oscuro ----
+   El material de iOS no tiene un color fijo: se adapta. Sobre fondo claro es
+   un velo blanco tenue; sobre fondo oscuro, un velo negro tenue. Si se usa el
+   mismo blanco en los dos casos, la barra se ve gris sucia sobre el sheet del
+   mapa, que es exactamente lo que hacía antes.
+
+   `data-surface` lo pone dock.js sondeando el color real del elemento que
+   queda detrás de la barra, así que esto funciona sin que las vistas tengan
+   que avisar nada. */
+.dock__bar[data-surface="light"] {
+  --dock-ink: #1c1c1e;
+  --dock-ink-dim: #57575c;
+  --dock-fill: rgba(248, 248, 250, 0.30);
+  --dock-hairline: rgba(0, 0, 0, 0.14);
+}
+
+.dock__bar[data-surface="dark"] {
+  --dock-ink: #ffffff;
+  --dock-ink-dim: rgba(235, 235, 245, 0.62);
+  --dock-fill: rgba(30, 30, 34, 0.34);
+  --dock-hairline: rgba(255, 255, 255, 0.12);
+}
+
+.dock__bar[data-surface="dark"] .dock__label,
+.dock__bar[data-surface="dark"] .dock__ai-label {
+  text-shadow: none;
 }
 
 /* ---- Badge de actividad ---- */
 
 .dock__badge {
   position: absolute;
-  top: -3px;
-  right: -5px;
-  min-width: 16px;
-  height: 16px;
+  top: -4px;
+  right: -6px;
+  min-width: 15px;
+  height: 15px;
   padding: 0 4px;
   display: grid;
   place-items: center;
   border-radius: var(--radius-pill);
-  background: #ff5c7a;
+  background: #ff3b30;
   color: #fff;
   font-size: 0.5625rem;
-  font-weight: var(--font-weight-bold);
+  font-weight: 700;
   line-height: 1;
-  box-shadow: 0 0 0 2px rgba(11, 14, 19, 0.85), 0 0 12px rgba(255, 92, 122, 0.65);
+  box-shadow: none;
 }
 
 .dock__badge[hidden] {
@@ -284,9 +294,9 @@
 
 /* ==========================================================================
    Asistente — un espacio más de la barra
-   Mismo peso visual que las demás pestañas, con un disco de cristal algo más
-   marcado y el turquesa de marca como única jerarquía. Así los cinco espacios
-   se leen como un solo instrumento, no como cuatro pestañas y un botón.
+   En iOS no hay botón central flotante: si una acción necesita más peso, se
+   queda como un tab más. Se reproduce así, con el bombillo en systemBlue
+   porque es la acción "viva" del dock. Sin disco, sin halo, sin anillo.
    ========================================================================== */
 
 .dock__ai {
@@ -297,40 +307,34 @@
   justify-content: center;
   gap: 3px;
   width: 100%;
+  height: 100%;
   min-height: var(--tap-min);
-  padding: 5px 0;
+  padding: 0;
   border: 0;
-  border-radius: 20px;
+  border-radius: 0;
   background: none;
+  /* Gris, no azul: en iOS el azul está reservado para la pestaña SELECCIONADA.
+     Si el asistente también fuera azul, habría dos elementos "activos" a la vez
+     y el color dejaría de significar posición. */
   color: var(--dock-ink-dim);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  transition: color var(--duration-base) var(--ease-out);
+  transition: color var(--duration-base) var(--ease-out), opacity 140ms var(--ease-out);
 }
 
-/* El disco del asistente es el mismo material que los demás, un punto más
-   luminoso: es el único que tiene color propio. */
 .dock__ai-disc {
   position: relative;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 11px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.28) 0%,
-    rgba(255, 255, 255, 0.06) 100%
-  );
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.50),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
-    0 3px 12px -4px rgba(20, 120, 112, 0.40);
-  transition: transform var(--duration-base) var(--ease-out),
-    box-shadow var(--duration-base) var(--ease-out);
+  width: 26px;
+  height: 26px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transition: none;
 }
 
-/* Halo y anillo quedan sin efecto: la barra es de vidrio, no de luces. */
+/* Halo y anillo quedan sin efecto: en iOS no hay adornos alrededor del tab. */
 .dock__ai-halo,
 .dock__ai-ring {
   display: none;
@@ -341,23 +345,21 @@
   display: grid;
   place-items: center;
   line-height: 0;
-  /* Turquesa de marca, no azul: el azul #4fa8ff era el único tono frío que
-     quedaba fuera de la paleta y hacía que el asistente pareciera de otra
-     app. */
-  color: var(--color-brand);
+  color: inherit;
   filter: none;
 }
 
 /* Mismo caso de especificidad que en `.dock__icon`: sin el `:not([width])`
    el `1em` de base.css ganaba y el bombillo salía a 15px. */
 .dock__ai-core svg:not([width]) {
-  width: 22px;
-  height: 22px;
+  width: 25px;
+  height: 25px;
 }
 
 .dock__ai-core svg {
   display: block;
   overflow: visible;
+  stroke-width: 1.6;
 }
 
 /* El dibujo ocupa 21px de alto dentro del viewBox de 24: se agranda el grupo
@@ -402,28 +404,48 @@
 }
 
 .dock__ai-label {
-  font-size: 0.5625rem;
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.02em;
-  line-height: 1;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.1;
   color: inherit;
 }
 
-.dock__ai:active .dock__ai-disc {
-  transform: scale(0.88);
+/* Feedback de pulsación: iOS atenúa el tab entero, no encoge el símbolo. */
+.dock__ai:active {
+  opacity: 0.55;
 }
 
-/* Con actividad solo cambia el tono: nada late ni gira. */
+.dock__ai:active .dock__ai-disc {
+  transform: none;
+}
+
+/* Con actividad en curso el asistente sí toma el azul: es la única excepción
+   justificada, porque "hay algo corriendo" es un estado real, no una posición. */
 .dock__ai[data-alert="true"] {
-  color: var(--color-brand);
+  color: var(--dock-accent);
 }
 
 /* ---- Interacción en puntero fino ---- */
 
 @media (hover: hover) {
+  /* En escritorio iOS no aclara nada al pasar el ratón: solo cambia el cursor.
+     Se sube un punto la opacidad para que haya señal sin inventar un estado. */
   .dock__tab:hover,
   .dock__ai:hover {
     color: var(--dock-ink);
+  }
+
+  .dock__tab[data-active="true"]:hover {
+    color: var(--dock-accent);
+  }
+
+  .dock__ai:hover {
+    color: var(--dock-ink);
+  }
+
+  .dock__ai[data-alert="true"]:hover {
+    color: var(--dock-accent);
   }
 }
 

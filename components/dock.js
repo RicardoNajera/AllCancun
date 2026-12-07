@@ -218,11 +218,24 @@ function bindDynamicBar(root) {
   const onResize = () => placeGlider(root);
   window.addEventListener("resize", onResize, { passive: true });
 
+  // Superficie: el material del dock necesita saber si detrás hay claro u
+  // oscuro para elegir la tinta. Se observa qué elemento cubre el centro de la
+  // barra: si es un sheet o una vista de mapa, la tinta se invierte.
+  const surfaceObserver = new MutationObserver(syncSurface);
+  surfaceObserver.observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["class", "data-view", "hidden", "aria-hidden", "open"],
+  });
+  syncSurface();
+
   cleanupBar = () => {
     targets.forEach((t) => t.removeEventListener("scroll", onScroll));
     window.removeEventListener("resize", onResize);
     clearInterval(scanTimer);
     clearTimeout(idleTimer);
+    surfaceObserver.disconnect();
   };
 
   // Estado inicial: visible, completa y con la píldora en su pestaña
@@ -233,6 +246,49 @@ function bindDynamicBar(root) {
 
 function unbindDynamicBar() {
   cleanupBar();
+}
+
+/* Decide si la tinta del dock debe ser clara u oscura según lo que queda
+   detrás de la barra. No se adivina por clase del contenedor (frágil): se
+   pregunta al documento qué elemento está en el centro de la barra y se usa su
+   color de fondo. Es la misma idea que la vibrancy de iOS, que deriva la tinta
+   del material que tiene detrás. */
+function syncSurface() {
+  const bar = document.querySelector(".dock__bar");
+  if (!bar) return;
+  const r = bar.getBoundingClientRect();
+  if (!r.width) return;
+
+  // Se sondea POR ENCIMA de la barra, no dentro: el centro de la barra devuelve
+  // sus propios iconos (transparentes) y el fallback de "6px arriba" seguía
+  // cayendo en la barra de 58px. Hay que salir del rectángulo completo.
+  const gap = 14;
+  const probes = [
+    [Math.round(r.left + r.width * 0.5), Math.round(r.top - gap)],
+    [Math.round(r.left + r.width * 0.25), Math.round(r.top - gap)],
+    [Math.round(r.left + r.width * 0.75), Math.round(r.top - gap)],
+  ];
+
+  let lum = null;
+  for (const [px, py] of probes) {
+    // Se recorren TODAS las capas bajo el punto, no solo la superior: la de
+    // arriba puede ser una foto sin color de fondo.
+    const layers = document.elementsFromPoint(px, py);
+    for (const el of layers) {
+      if (el.closest(".dock")) continue;
+      const m = getComputedStyle(el).backgroundColor.match(/rgba?\(([^)]+)\)/);
+      if (!m) continue;
+      const [rr, gg, bb, aa = "1"] = m[1].split(",").map((v) => parseFloat(v));
+      if (parseFloat(aa) > 0.4) {
+        // Luminancia relativa (sRGB aproximada): basta para claro/oscuro.
+        lum = (0.2126 * rr + 0.7152 * gg + 0.0722 * bb) / 255;
+        break;
+      }
+    }
+    if (lum !== null) break;
+  }
+
+  bar.dataset.surface = lum === null || lum < 0.5 ? "dark" : "light";
 }
 
 /* Busca el contenedor real que scrollea (la app usa <main class="screen"> con
