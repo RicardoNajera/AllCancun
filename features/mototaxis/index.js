@@ -106,34 +106,40 @@ function categoryIcon(place) {
    La carita se leía infantil y no encajaba con una app de traslados; aquí el
    pin es geometría pura con un anillo de sonar que late hacia afuera, que es
    lo que dice "estás aquí" sin necesidad de ojos ni boca. Los tres anillos
-   viajan en desfase para que el pulso nunca se sienta mecánico. */
+   viajan en desfase para que el pulso nunca se sienta mecánico.
+   Dentro lleva una ola en arena: es el mismo lenguaje de playa que la
+   palmera del destino, así los dos pines del mapa cuentan la misma historia
+   en vez de parecer dos estilos distintos. */
 const kawaiiPinIcon = `
   <svg viewBox="0 0 44 56" width="30" height="38" fill="none" aria-hidden="true">
     <defs>
       <linearGradient id="mt-origin-body" x1="8" y1="4" x2="36" y2="52" gradientUnits="userSpaceOnUse">
-        <stop stop-color="#8fc9f0" />
-        <stop offset="1" stop-color="#3f9be0" />
+        <stop stop-color="#f2e4c2" />
+        <stop offset="1" stop-color="#c9ad74" />
       </linearGradient>
       <radialGradient id="mt-origin-halo" cx="0.5" cy="0.5" r="0.5">
-        <stop stop-color="#3f9be0" stop-opacity="0.42" />
-        <stop offset="1" stop-color="#3f9be0" stop-opacity="0" />
+        <stop stop-color="#e8d5a8" stop-opacity="0.46" />
+        <stop offset="1" stop-color="#e8d5a8" stop-opacity="0" />
       </radialGradient>
       <radialGradient id="mt-origin-core" cx="0.38" cy="0.32" r="0.72">
         <stop stop-color="#ffffff" />
-        <stop offset="1" stop-color="#d9eefc" />
+        <stop offset="1" stop-color="#fbf3e0" />
       </radialGradient>
     </defs>
 
     <ellipse cx="22" cy="30" rx="20" ry="19" fill="url(#mt-origin-halo)" />
 
     <path d="M22 53.5c0 0 15.5-12.4 15.5-24.2C37.5 18.9 30.6 12 22 12S6.5 18.9 6.5 29.3C6.5 41.1 22 53.5 22 53.5z"
-          fill="url(#mt-origin-body)" stroke="#dbeefc" stroke-width="1.5" />
+          fill="url(#mt-origin-body)" stroke="#fdf7ea" stroke-width="1.5" />
 
-    <!-- Núcleo de precisión: dos discos concéntricos, el mismo lenguaje que
-         usa un visor de ubicación de instrumento. -->
+    <!-- Disco de espuma: el "estás aquí" de instrumento, ahora en blanco
+         cálido para no romper la arena del cuerpo. -->
     <circle cx="22" cy="28.4" r="7.4" fill="url(#mt-origin-core)" />
-    <circle cx="22" cy="28.4" r="3.4" fill="#3f9be0" />
-    <circle cx="22" cy="28.4" r="1.4" fill="#ffffff" />
+    <!-- Ola: dos crestas curvas, el trazo mínimo que dice mar. -->
+    <g stroke="#0077b6" stroke-width="1.5" stroke-linecap="round" fill="none">
+      <path d="M17.6 26.2c1.5-1.7 2.9-1.7 4.4 0s2.9 1.7 4.4 0" />
+      <path d="M17.6 30.4c1.5-1.7 2.9-1.7 4.4 0s2.9 1.7 4.4 0" />
+    </g>
   </svg>`;
 
 /* Anillos de sonar del pasajero. Van en el elemento del marcador, no dentro
@@ -150,15 +156,17 @@ const pinOriginIcon = `
   <svg viewBox="0 0 44 56" width="34" height="43" fill="none" aria-hidden="true">
     <defs>
       <linearGradient id="mt-center-body" x1="8" y1="4" x2="36" y2="52" gradientUnits="userSpaceOnUse">
-        <stop stop-color="#8fc9f0" />
-        <stop offset="1" stop-color="#3f9be0" />
+        <stop stop-color="#f2e4c2" />
+        <stop offset="1" stop-color="#c9ad74" />
       </linearGradient>
     </defs>
-    <ellipse cx="22" cy="53" rx="7" ry="2.4" fill="#12212e" opacity="0.28" />
     <path d="M22 53.5c0 0 15.5-12.4 15.5-24.2C37.5 18.9 30.6 12 22 12S6.5 18.9 6.5 29.3C6.5 41.1 22 53.5 22 53.5z"
-          fill="url(#mt-center-body)" stroke="#dbeefc" stroke-width="1.5" />
+          fill="url(#mt-center-body)" stroke="#fdf7ea" stroke-width="1.5" />
     <circle cx="22" cy="29.3" r="6.4" fill="#ffffff" opacity="0.95" />
-    <circle cx="22" cy="29.3" r="2.6" fill="#3f9be0" />
+    <g stroke="#0077b6" stroke-width="1.4" stroke-linecap="round" fill="none">
+      <path d="M18 27.2c1.3-1.5 2.5-1.5 3.8 0s2.5 1.5 3.8 0" />
+      <path d="M18 31.2c1.3-1.5 2.5-1.5 3.8 0s2.5 1.5 3.8 0" />
+    </g>
   </svg>`;
 
 /* Marcador de mototaxi: vista de frente, para que se lea a cualquier ángulo */
@@ -287,11 +295,14 @@ export default {
                  SALES, como en Uber y Apple Maps (el destino manda).
                    1. Arriba el DESTINO: lo que el usuario acaba de elegir.
                       Va en blanco roto y con pin negro, el color de la ruta.
-                   2. Abajo "Mi ubicación", en AZUL: el punto de partida, el
-                      único que ya se conoce sin preguntar.
-                 Entre los dos corre una barra que se dibuja de arriba (destino)
-                 hacia abajo (origen), con un pulso que viaja hacia el origen y
-                 se detiene antes de llegar: el vehículo viene a por ti. -->
+                   2. Abajo "Mi ubicación", en ARENA: el punto de partida, el
+                      único que ya se conoce sin preguntar. Es la franja de
+                      playa: donde el pasajero está parado antes de subir.
+                 Entre los dos corre una barra AZUL PLAYA que se dibuja de
+                 arriba (destino) hacia abajo (origen), con un pulso que viaja
+                 hacia el origen y se detiene antes de llegar: el vehículo
+                 viene a por ti. Arena y azul Caribe son los dos tonos de la
+                 orilla de Cancún, así que combinan por naturaleza. -->
             <div class="mt-route">
               <div class="mt-route__to">
                 <span class="mt-route__dot mt-route__dot--to"></span>
@@ -683,43 +694,63 @@ export default {
           /* Sin esto el marcador de destino se creaba vacío: existía en el
              DOM pero no se veía nada en el mapa, así que al elegir destino
              no aparecía la ruta completa.
-             El destino va en turquesa somero, el mismo color que la ruta y
-             que el punto de arriba: la meta y el trazo hablan el mismo idioma.
-             El azul se queda para el pasajero, así que origen y destino nunca
-             se confunden.
-             La forma es una diana: gota exterior en turquesa profundo, aro de
-             espuma y núcleo claro que late. Se lee como una marca de
-             instrumento —precisa, de alto nivel— en vez de como una chincheta
-             de mapa turístico. El degradado vertical le da volumen de objeto
-             físico en lugar de calcomanía plana. */
+
+             PALMERA: la marca de destino es una palmera parada en una isla
+             de arena, dentro de la gota azul playa. Es el ícono que
+             cualquiera dibuja cuando piensa en Cancún, y funciona a 34 px:
+             la silueta se reconoce de un vistazo sin detalle fino.
+             La gota conserva el azul Caribe del recuadro y la arena del
+             suelo es el mismo tono del punto de "Mi ubicación", así que el
+             pin y la tarjeta hablan con los mismos dos colores. */
           el.innerHTML = `
             <svg viewBox="0 0 30 38" width="30" height="38" fill="none" aria-hidden="true">
               <defs>
                 <linearGradient id="mt-dest-body" x1="15" y1="2" x2="15" y2="37"
                                 gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#a8ece6" />
-                  <stop offset="0.55" stop-color="#7fd8d0" />
-                  <stop offset="1" stop-color="#2f8f89" />
+                  <stop stop-color="#48cae4" />
+                  <stop offset="0.55" stop-color="#00b4d8" />
+                  <stop offset="1" stop-color="#0077b6" />
                 </linearGradient>
                 <radialGradient id="mt-dest-shine" cx="0" cy="0" r="1"
                                 gradientUnits="userSpaceOnUse"
                                 gradientTransform="translate(11 11) rotate(52) scale(9)">
-                  <stop stop-color="#ffffff" stop-opacity="0.55" />
+                  <stop stop-color="#ffffff" stop-opacity="0.5" />
                   <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
                 </radialGradient>
+                <!-- Arena de la islita: cálida, el mismo tono del recuadro. -->
+                <linearGradient id="mt-dest-sand" x1="9" y1="18" x2="21" y2="24"
+                                gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#f2e4c2" />
+                  <stop offset="1" stop-color="#c9ad74" />
+                </linearGradient>
               </defs>
+
+              <!-- Cuerpo: la gota azul playa. -->
               <path d="M15 37s13-12.2 13-21.4A13 13 0 0 0 2 15.6C2 24.8 15 37 15 37Z"
                     fill="url(#mt-dest-body)" stroke="rgba(255,255,255,0.95)" stroke-width="2" />
               <path d="M15 37s13-12.2 13-21.4A13 13 0 0 0 2 15.6C2 24.8 15 37 15 37Z"
                     fill="url(#mt-dest-shine)" />
-              <!-- Aro de espuma: separa el núcleo del cuerpo y da el aire de
-                   lente/objetivo. -->
-              <circle cx="15" cy="15.6" r="7.2" fill="none"
-                      stroke="rgba(255,255,255,0.72)" stroke-width="1.4" />
-              <!-- Núcleo: blanco con borde turquesa hundido. -->
-              <circle cx="15" cy="15.6" r="4.4" fill="#f2fbff" />
-              <circle cx="15" cy="15.6" r="2.1" fill="#2f8f89" />
-              <circle cx="15" cy="15.6" r="0.85" fill="#ffffff" />
+
+              <!-- Islita de arena donde se para la palmera. -->
+              <path d="M8.6 21.4c0-1.1 2.9-2 6.4-2s6.4.9 6.4 2-2.9 2-6.4 2-6.4-.9-6.4-2Z"
+                    fill="url(#mt-dest-sand)" />
+
+              <!-- Palmera: tronco curvo + cinco frondas. Trazo oscuro para que
+                   las hojas se separen del azul del cuerpo. -->
+              <g stroke="#0b3f5c" stroke-width="1.5" stroke-linecap="round"
+                 stroke-linejoin="round" fill="none">
+                <path d="M15 21V12.6c0-1.2.5-2.2 1.4-2.9" />
+              </g>
+              <g fill="#0b3f5c">
+                <path d="M16.4 9.7c1.2-1.5 3-2 4.5-1.5-.9 1.4-2.6 2.1-4.5 1.5Z" />
+                <path d="M16.4 9.7c1.5-.4 3.1.2 4 1.4-1.5.4-3-.2-4-1.4Z" />
+                <path d="M16.4 9.7c-1.2-1.5-3-2-4.5-1.5.9 1.4 2.6 2.1 4.5 1.5Z" />
+                <path d="M16.4 9.7c-1.5-.4-3.1.2-4 1.4 1.5.4 3-.2 4-1.4Z" />
+                <path d="M16.4 9.7c.2-1.6-.5-3.1-1.7-3.9-.2 1.6.4 3.1 1.7 3.9Z" />
+              </g>
+              <!-- Cocos: dos toques de arena en la corona. -->
+              <circle cx="15.2" cy="10.6" r="0.8" fill="#e8d5a8" />
+              <circle cx="16.6" cy="11.2" r="0.7" fill="#e8d5a8" />
             </svg>`;
           el.setAttribute("role", "img");
           el.setAttribute("aria-label", label || "Destino");

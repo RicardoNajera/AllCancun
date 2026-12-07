@@ -88,6 +88,28 @@
   --mt-route-mid: #1b6089;
   --mt-origin: #3f9be0;
   --mt-origin-deep: #2b7cc0;
+
+  /* ---- Dos colores del recuadro de ruta -------------------------------
+     Pedido: el bloque de destino/origen tiene que hablar de playa con DOS
+     tonos que combinen. Se usa la pareja clásica de la orilla de Cancún:
+     arena mojada y azul Caribe. Nada más cambia en la vista.
+
+     ARENA: la franja de playa. Es el punto de partida "Mi ubicación", que es
+     donde el pasajero está parado — y siempre se está parado en la arena
+     antes de meterse al agua. Cálido, para separarse del azul sin gritar.
+
+     AZUL PLAYA: el mar Caribe somero, el agua que se ve en las fotos. Es el
+     destino y la barra conectora: el trayecto que cruza de la arena al agua.
+     Estos dos tonos existen juntos en la realidad, así que combinan por
+     naturaleza y no por gusto. */
+  --mt-sand: #e8d5a8;
+  --mt-sand-deep: #c9ad74;
+  --mt-sand-halo: rgba(232, 213, 168, 0.26);
+  --mt-sand-glow: rgba(232, 213, 168, 0.5);
+
+  --mt-beach: #00b4d8;
+  --mt-beach-deep: #0077b6;
+  --mt-beach-shallow: #48cae4;
 }
 
 /* ---- Lienzo completo ----------------------------------------------------
@@ -302,7 +324,7 @@ body:has(.screen.mt-fullbleed) .install-button {
   margin-left: -15px;
   margin-top: -30px;
   border-radius: 50%;
-  border: 1.5px solid rgba(143, 201, 240, 0.7);
+  border: 1.5px solid rgba(232, 213, 168, 0.7);
   transform-origin: 50% 50%;
   animation: mt-sonar-wave 3s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
   pointer-events: none;
@@ -317,7 +339,7 @@ body:has(.screen.mt-fullbleed) .install-button {
   position: absolute;
   inset: -1.5px;
   border-radius: 50%;
-  border: 1.5px solid rgba(143, 201, 240, 0.55);
+  border: 1.5px solid rgba(232, 213, 168, 0.55);
   animation: mt-sonar-wave 3s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
   will-change: transform, opacity;
 }
@@ -1391,8 +1413,8 @@ body:has(.screen.mt-fullbleed) .install-button {
      hasta el fondo. Al revés que la hoja —que se hunde a azul profundo—,
      esta tarjeta sube a blanco translúcido, para que el mapa se lea a través
      de ella en vez de quedar velado. */
-  background: rgba(242, 251, 255, 0.11);
-  border: 1px solid rgba(233, 250, 255, 0.28);
+  background: rgba(0, 180, 216, 0.11);
+  border: 1px solid rgba(232, 213, 168, 0.28);
   animation: mt-route-in 420ms var(--ease-out) both;
 }
 
@@ -1423,23 +1445,23 @@ body:has(.screen.mt-fullbleed) .install-button {
    Ahora comparte la familia del destino, así que los dos extremos del
    trayecto se leen como un mismo recorrido y no como dos colores sueltos. */
 .mt-route__dot--from {
-  background: var(--mt-turq);
+  background: var(--mt-sand);
   box-shadow:
-    0 0 0 3.5px color-mix(in srgb, var(--mt-turq) 24%, transparent),
-    0 0 12px color-mix(in srgb, var(--mt-turq) 55%, transparent);
+    0 0 0 3.5px var(--mt-sand-halo),
+    0 0 12px var(--mt-sand-glow);
   animation: mt-origin-breathe 3.2s ease-in-out infinite;
 }
 
 @keyframes mt-origin-breathe {
   0%, 100% {
     box-shadow:
-      0 0 0 3.5px color-mix(in srgb, var(--mt-turq) 24%, transparent),
-      0 0 12px color-mix(in srgb, var(--mt-turq) 50%, transparent);
+      0 0 0 3.5px var(--mt-sand-halo),
+      0 0 12px var(--mt-sand-glow);
   }
   50% {
     box-shadow:
-      0 0 0 5px color-mix(in srgb, var(--mt-turq) 13%, transparent),
-      0 0 18px color-mix(in srgb, var(--mt-turq) 68%, transparent);
+      0 0 0 5px rgba(232, 213, 168, 0.16),
+      0 0 18px rgba(232, 213, 168, 0.72);
   }
 }
 
@@ -1452,27 +1474,27 @@ body:has(.screen.mt-fullbleed) .install-button {
   width: 11px;
   height: 11px;
   margin-left: -0.5px;
-  background: var(--mt-dest-deep);
+  background: var(--mt-beach-deep);
   /* Borde blanco algo más grueso que el del origen: contra el texto ámbar de
      al lado, un anillo fino dejaba al punto sin contorno y se fundía con la
      palabra. Con 2.5 px la separación se lee a primera vista. */
   border: 2.5px solid rgba(255, 255, 255, 0.9);
   box-shadow:
-    0 0 0 3px var(--mt-dest-halo),
-    0 0 10px var(--mt-dest-glow);
+    0 0 0 3px rgba(0, 180, 216, 0.26),
+    0 0 10px rgba(0, 180, 216, 0.5);
   animation: mt-dest-breathe 4.1s ease-in-out infinite;
 }
 
 @keyframes mt-dest-breathe {
   0%, 100% {
     box-shadow:
-      0 0 0 3px var(--mt-dest-halo),
-      0 0 10px var(--mt-dest-glow);
+      0 0 0 3px rgba(0, 180, 216, 0.26),
+      0 0 10px rgba(0, 180, 216, 0.5);
   }
   50% {
     box-shadow:
-      0 0 0 4.5px rgba(127, 216, 208, 0.12),
-      0 0 16px rgba(127, 216, 208, 0.6);
+      0 0 0 4.5px rgba(0, 180, 216, 0.14),
+      0 0 16px rgba(0, 180, 216, 0.66);
   }
 }
 
@@ -1490,7 +1512,7 @@ body:has(.screen.mt-fullbleed) .install-button {
      se distinguía a tamaño de teléfono. */
   width: 4px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(232, 213, 168, 0.16);
   overflow: hidden;
 }
 
@@ -1501,12 +1523,14 @@ body:has(.screen.mt-fullbleed) .install-button {
   position: absolute;
   inset: 0;
   border-radius: inherit;
+  /* La barrita es el trayecto: sale de la arena y entra al mar. Empieza en el
+     tono de playa profundo y termina en el azul Caribe somero, así que el
+     degradado cuenta el viaje de la orilla al agua. */
   background: linear-gradient(
     to bottom,
-    var(--mt-dest) 0%,
-    var(--mt-sea) 26%,
-    var(--mt-route-mid) 64%,
-    var(--mt-route-deep) 100%
+    var(--mt-beach-deep) 0%,
+    var(--mt-beach) 52%,
+    var(--mt-beach-shallow) 100%
   );
   transform-origin: top center;
   animation: mt-track-grow 700ms var(--ease-out) 120ms both;
@@ -1555,10 +1579,10 @@ body:has(.screen.mt-fullbleed) .install-button {
    cualquier velo aquí taparía el mapa que está justo debajo. */
 .mt-route {
   background-image: linear-gradient(
-    150deg,
-    rgba(242, 251, 255, 0.1) 0%,
-    rgba(242, 251, 255, 0.02) 46%,
-    rgba(180, 232, 240, 0.08) 100%
+    165deg,
+    rgba(0, 180, 216, 0.14) 0%,
+    rgba(72, 202, 228, 0.05) 52%,
+    rgba(232, 213, 168, 0.10) 100%
   );
   animation:
     mt-route-in 420ms var(--ease-out) both,
@@ -1566,8 +1590,8 @@ body:has(.screen.mt-fullbleed) .install-button {
 }
 
 @keyframes mt-route-sheen {
-  0%, 100% { border-color: rgba(242, 251, 255, 0.22); }
-  50% { border-color: rgba(127, 216, 208, 0.42); }
+  0%, 100% { border-color: rgba(232, 213, 168, 0.24); }
+  50% { border-color: rgba(0, 180, 216, 0.42); }
 }
 
 /* El pin del destino en el mapa late acompasado con el punto de la tarjeta:
@@ -1584,8 +1608,8 @@ body:has(.screen.mt-fullbleed) .install-button {
 }
 
 @keyframes mt-dest-text-glow {
-  0%, 100% { color: #f4feff; }
-  50% { color: #c8f7f3; }
+  0%, 100% { color: #e8fbff; }
+  50% { color: #9fe6f5; }
 }
 
 .mt-route__from .mt-route__text {
@@ -1593,8 +1617,8 @@ body:has(.screen.mt-fullbleed) .install-button {
 }
 
 @keyframes mt-origin-text-glow {
-  0%, 100% { color: var(--mt-turq); }
-  50% { color: #c9f5f1; }
+  0%, 100% { color: var(--mt-sand); }
+  50% { color: #f7edd6; }
 }
 
 /* ---- Textos ------------------------------------------------------------ */
@@ -1614,7 +1638,7 @@ body:has(.screen.mt-fullbleed) .install-button {
    luminosidad —que es como se distinguen las cosas en el mar— y el bloque
    entero se lee como una sola pieza. */
 .mt-route__from .mt-route__text {
-  color: var(--mt-turq);
+  color: var(--mt-sand);
   font-weight: 650;
   letter-spacing: -0.005em;
 }
@@ -1679,14 +1703,14 @@ body:has(.screen.mt-fullbleed) .install-button {
   flex: 0 0 auto;
   padding: 5px 11px;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(233, 250, 255, 0.3);
+  border: 1px solid rgba(232, 213, 168, 0.34);
   background:
     linear-gradient(
       160deg,
-      rgba(242, 251, 255, 0.16) 0%,
-      rgba(242, 251, 255, 0.05) 100%
+      rgba(232, 213, 168, 0.20) 0%,
+      rgba(0, 180, 216, 0.12) 100%
     );
-  color: rgba(238, 252, 255, 0.92);
+  color: #fdf5e3;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: -0.005em;
@@ -1718,14 +1742,14 @@ body:has(.screen.mt-fullbleed) .install-button {
 .mt-route__edit:active {
   background: linear-gradient(
     160deg,
-    color-mix(in srgb, var(--mt-turq) 30%, transparent) 0%,
-    color-mix(in srgb, var(--mt-turq) 12%, transparent) 100%
+    rgba(232, 213, 168, 0.32) 0%,
+    rgba(0, 180, 216, 0.20) 100%
   );
-  border-color: color-mix(in srgb, var(--mt-turq) 60%, transparent);
+  border-color: rgba(232, 213, 168, 0.62);
   color: #ffffff;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 0 14px color-mix(in srgb, var(--mt-turq) 45%, transparent);
+    0 0 14px rgba(0, 180, 216, 0.45);
   transform: scale(0.96);
 }
 
@@ -1734,10 +1758,10 @@ body:has(.screen.mt-fullbleed) .install-button {
   .mt-route__edit:hover {
     background: linear-gradient(
       160deg,
-      rgba(242, 251, 255, 0.26) 0%,
-      rgba(242, 251, 255, 0.1) 100%
+      rgba(232, 213, 168, 0.30) 0%,
+      rgba(0, 180, 216, 0.18) 100%
     );
-    border-color: color-mix(in srgb, var(--mt-turq) 48%, transparent);
+    border-color: rgba(0, 180, 216, 0.5);
     color: #ffffff;
   }
 }
