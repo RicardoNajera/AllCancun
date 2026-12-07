@@ -1480,20 +1480,33 @@ body:has(.screen.mt-fullbleed) .install-button {
   }
 }
 
-/* Destino (ARRIBA): punto BLANCO macizo. Es el extremo que manda, y en blanco
-   se separa del nombre del destino que va justo al lado, sin gritar.
-   El halo azul playa se queda: le da el aire de agua sin teñir el punto.
-   Palpita más lento que el origen para que los dos extremos se sientan vivos
-   sin latir al unísono. */
+/* Destino (ARRIBA): punto BLANCO con la PALMERA dentro. Como el origen lleva
+   persona, el destino lleva palmera: mismo peso visual, distinto sujeto.
+   Crece a 20 px por la misma razón que el origen: a 10 px una palmera de
+   cinco frondas es un borrón.
+   El halo azul playa se queda: le da aire de agua sin teñir el punto. */
 .mt-route__dot--to {
-  width: 11px;
-  height: 11px;
-  margin-left: -0.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-left: -4.5px;
+  margin-right: -4.5px;
   background: #ffffff;
+  color: var(--mt-beach-deep);
   box-shadow:
     0 0 0 3px rgba(0, 180, 216, 0.26),
     0 0 10px rgba(0, 180, 216, 0.5);
   animation: mt-dest-breathe 4.1s ease-in-out infinite;
+}
+
+/* La palmera ocupa 14 px: el máximo que deja el punto de 20 sin que el
+   dibujo toque el borde. */
+.mt-route__dot--to svg {
+  width: 14px;
+  height: 14px;
+  display: block;
 }
 
 @keyframes mt-dest-breathe {

@@ -309,7 +309,39 @@ export default {
                  orilla de Cancún, así que combinan por naturaleza. -->
             <div class="mt-route">
               <div class="mt-route__to">
-                <span class="mt-route__dot mt-route__dot--to"></span>
+                <span class="mt-route__dot mt-route__dot--to">
+                  <!-- Palmera: CORONA GRANDE, TRONCO CORTO Y ANCHO.
+                       Dos reglas que la hacen legible a 15 px:
+                         1. La corona ocupa dos tercios del alto; el tronco, uno.
+                            Con el tronco largo el dibujo se lee como un bicho
+                            patón, no como una palmera.
+                         2. Las frondas son masas anchas y nacen del mismo
+                            punto, no hilos. Los hilos finos se ven como patas.
+                       Seis frondas simétricas: tres a cada lado y una arriba.
+                       La isla de arena le da base. -->
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor"
+                       stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                       aria-hidden="true" focusable="false">
+                    <!-- Tronco: corto, grueso y con curva de viento. -->
+                    <path d="M9.6 16.6c0-2.2.1-3.8.4-4.9" />
+                    <!-- Frondas: masas anchas desde un solo punto. -->
+                    <g fill="currentColor" stroke="none">
+                      <!-- derecha, cayendo -->
+                      <path d="M10.4 10.2c1.2-.7 2.8-.6 3.8.5-1.2.6-2.8.5-3.8-.5Z" />
+                      <!-- derecha, arriba -->
+                      <path d="M10.4 10.2c1.4-.1 2.6.7 3 2-1.4 0-2.6-.8-3-2Z" />
+                      <!-- izquierda, cayendo -->
+                      <path d="M10.4 10.2c-1.2-.7-2.8-.6-3.8.5 1.2.6 2.8.5 3.8-.5Z" />
+                      <!-- izquierda, arriba -->
+                      <path d="M10.4 10.2c-1.4-.1-2.6.7-3 2 1.4 0 2.6-.8 3-2Z" />
+                      <!-- copa -->
+                      <path d="M10.2 10.4c-.2-1.5.4-2.9 1.6-3.6.2 1.5-.4 2.9-1.6 3.6Z" />
+                    </g>
+                    <!-- Isla de arena: base firme. -->
+                    <path d="M6.4 16.6c0-.9 1.8-1.6 4-1.6s4 .7 4 1.6"
+                          stroke-width="1.4" opacity="0.8" />
+                  </svg>
+                </span>
                 <span class="mt-route__text" data-route-dest>Destino</span>
                 <button type="button" class="mt-route__edit" data-action="edit-dest">
                   Cambiar
