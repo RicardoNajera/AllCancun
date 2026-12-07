@@ -319,7 +319,17 @@ export default {
               </div>
 
               <div class="mt-route__from">
-                <span class="mt-route__dot mt-route__dot--from"></span>
+                <span class="mt-route__dot mt-route__dot--from">
+                  <!-- Icono de persona: "Mi ubicación" es YO, no un punto
+                       genérico. Sin esto la fila se leía como una coordenada. -->
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                       stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
+                       aria-hidden="true" focusable="false">
+                    <circle cx="12" cy="8" r="3.6" fill="currentColor" fill-opacity="0.35"/>
+                    <path d="M4.8 20.4c0-3.9 3.2-6.5 7.2-6.5s7.2 2.6 7.2 6.5Z"
+                          fill="currentColor" fill-opacity="0.35"/>
+                  </svg>
+                </span>
                 <span class="mt-route__text" data-route-origin>Mi ubicación</span>
                 <!-- Poner el origen a mano: a veces el GPS falla en interiores
                      o el cliente está pidiendo el viaje para otra persona. -->

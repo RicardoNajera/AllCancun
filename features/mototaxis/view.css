@@ -1440,16 +1440,31 @@ body:has(.screen.mt-fullbleed) .install-button {
   border-radius: 50%;
 }
 
-/* Origen: turquesa macizo con halo de agua. El halo respira muy despacio: es
-   el único elemento "vivo" del bloque y confirma que es el punto de partida.
-   Ahora comparte la familia del destino, así que los dos extremos del
-   trayecto se leen como un mismo recorrido y no como dos colores sueltos. */
+/* Origen: "Mi ubicación" con el icono de persona dentro del punto. El punto
+   crece a 20 px para que el icono tenga sitio: a 10 px una cabeza y unos
+   hombros se convierten en una mancha. El punto pasa a ser la persona.
+   El halo de arena respira muy despacio: es el único elemento vivo del bloque
+   y confirma que es el punto de partida. */
 .mt-route__dot--from {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-left: -5px;
+  margin-right: -5px;
   background: var(--mt-sand);
+  color: var(--mt-route-deep);
   box-shadow:
     0 0 0 3.5px var(--mt-sand-halo),
     0 0 12px var(--mt-sand-glow);
   animation: mt-origin-breathe 3.2s ease-in-out infinite;
+}
+
+.mt-route__dot--from svg {
+  width: 14px;
+  height: 14px;
+  display: block;
 }
 
 @keyframes mt-origin-breathe {
@@ -1465,20 +1480,16 @@ body:has(.screen.mt-fullbleed) .install-button {
   }
 }
 
-/* Destino (ARRIBA): turquesa profundo macizo con aro de espuma. Es el extremo
-   que manda en la pantalla y lleva el mismo color que la ruta y que el pin,
-   así que el ojo une los tres sin pensarlo.
-   Palpita más lento —ritmo distinto al del origen— para que los dos extremos
-   se sientan vivos sin latir al unísono. */
+/* Destino (ARRIBA): punto BLANCO macizo. Es el extremo que manda, y en blanco
+   se separa del nombre del destino que va justo al lado, sin gritar.
+   El halo azul playa se queda: le da el aire de agua sin teñir el punto.
+   Palpita más lento que el origen para que los dos extremos se sientan vivos
+   sin latir al unísono. */
 .mt-route__dot--to {
   width: 11px;
   height: 11px;
   margin-left: -0.5px;
-  background: var(--mt-beach-deep);
-  /* Borde blanco algo más grueso que el del origen: contra el texto ámbar de
-     al lado, un anillo fino dejaba al punto sin contorno y se fundía con la
-     palabra. Con 2.5 px la separación se lee a primera vista. */
-  border: 2.5px solid rgba(255, 255, 255, 0.9);
+  background: #ffffff;
   box-shadow:
     0 0 0 3px rgba(0, 180, 216, 0.26),
     0 0 10px rgba(0, 180, 216, 0.5);
@@ -1523,17 +1534,17 @@ body:has(.screen.mt-fullbleed) .install-button {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  /* La barrita va de ARENA a BLANCO de arriba a abajo. Es el color de la
-     orilla mojada bajando a la espuma de la ola: el mismo par que ya usa el
-     recuadro, estirado en un solo trazo para que la barra no se sienta como
-     un elemento aparte sino como la playa misma.
-     Sin azul aquí: el azul playa se queda en el destino y en los pines, así
-     la barra no compite con ellos y el degradado se lee de un vistazo. */
+  /* La barrita va de ARENA a BLANCO de arriba a abajo: la orilla mojada
+     bajando a la espuma de la ola.
+     Va OPACA y con valores altos al inicio, porque el fondo del recuadro es
+     azul y un arena translúcido se apagaba a gris: parecía que no había
+     degradado. Con #d9bb82 de salida el contraste contra el azul es evidente,
+     y el blanco puro del final cierra el recorrido. */
   background: linear-gradient(
     to bottom,
-    var(--mt-sand-deep) 0%,
-    var(--mt-sand) 42%,
-    #fdf7ea 78%,
+    #d9bb82 0%,
+    #ecd9ad 38%,
+    #f9f0dc 72%,
     #ffffff 100%
   );
   transform-origin: top center;
