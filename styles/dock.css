@@ -5,21 +5,18 @@
    ========================================================================== */
 
 :root {
-  --dock-bar-height: 64px;
+  --dock-bar-height: 68px;
   /* Alto reservado al fondo del scroll: barra + margen + safe area */
   --dock-height: calc(var(--dock-bar-height) + var(--space-3) + var(--safe-bottom));
-  /* Cristal azul-mar, NO negro. El negro translúcido se ensuciaba sobre el
-     mapa claro: el fondo se veía gris plomizo detrás del cristal y la barra
-     parecía sucia. Este tinte es el mismo de la pastilla de marca del header
-     (12,34,56) pero más liviano, porque aquí no hace falta cargar texto
-     pequeño sobre avenidas claras: los iconos ya tienen su propio contraste. */
-  --dock-glass: rgba(12, 34, 56, 0.62);
-  /* Filo perlado — el mismo del cristal de arriba, que es lo que le da el
-     aire de "objeto de vidrio" en vez de rectángulo pintado. */
-  --dock-edge: rgba(234, 246, 255, 0.22);
-  --dock-hiblur: blur(22px) saturate(170%);
-  --dock-ink: #f4fbff;
-  --dock-ink-dim: #a8bccf;
+  /* Cristal transparente de verdad: casi solo blur y un velo de agua. Con
+     opacidades altas el vidrio se vuelve un rectángulo oscuro y deja de ser
+     cristal; el mapa tiene que verse a traves. */
+  --dock-glass: rgba(236, 248, 255, 0.14);
+  --dock-glass-deep: rgba(20, 54, 82, 0.42);
+  --dock-edge: rgba(255, 255, 255, 0.34);
+  --dock-hiblur: blur(26px) saturate(180%);
+  --dock-ink: #ffffff;
+  --dock-ink-dim: rgba(255, 255, 255, 0.72);
 }
 
 /* ---- Contenedor ---- */
@@ -49,39 +46,41 @@
   grid-template-columns: repeat(5, 1fr);
   align-items: center;
   justify-items: center;
-  width: calc(100% - var(--space-4) * 2);
-  max-width: calc(var(--app-max-width) - var(--space-4) * 2);
+  /* Flota: no toca los bordes de la pantalla, igual que el header. Una barra
+     pegada a los lados se lee como parte del fondo; una que flota se lee como
+     una pieza de vidrio apoyada encima del mapa. */
+  width: calc(100% - var(--space-4) * 2 - 8px);
+  max-width: calc(var(--app-max-width) - var(--space-4) * 2 - 8px);
   height: var(--dock-bar-height);
-  padding: 0 6px;
-  border-radius: 24px;
+  padding: 0 8px;
+  border-radius: 26px;
   border: 1px solid var(--dock-edge);
-  /* Cuatro capas, en este orden:
-     1. la lámina de luz superior (el reflejo que le da grosor al vidrio)
-     2. un brillo que se apaga a media altura, para que el centro respire
-     3. el tinte azul-mar
-     4. nada más: sin negro, sin gris */
+  /* Solo tres capas, todas claras: un velo de agua, un brillo que baja desde
+     arriba y un radial que le da cuerpo al centro. Sin negro ni gris. */
   background:
+    radial-gradient(
+      140% 120% at 50% 0%,
+      rgba(255, 255, 255, 0.30) 0%,
+      rgba(255, 255, 255, 0.06) 46%,
+      rgba(255, 255, 255, 0) 78%
+    ),
     linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.13) 0%,
-      rgba(255, 255, 255, 0.045) 42%,
-      rgba(255, 255, 255, 0.012) 100%
-    ),
-    radial-gradient(
-      120% 90% at 50% 0%,
-      rgba(143, 214, 236, 0.14) 0%,
-      rgba(143, 214, 236, 0) 62%
+      rgba(255, 255, 255, 0.20) 0%,
+      rgba(255, 255, 255, 0.05) 38%,
+      rgba(214, 240, 252, 0.11) 100%
     ),
     var(--dock-glass);
   -webkit-backdrop-filter: var(--dock-hiblur);
   backdrop-filter: var(--dock-hiblur);
   box-shadow:
-    /* Sombra azul, no negra: sobre el mar y la arena el negro se lee sucio */
-    0 20px 46px -24px rgba(6, 26, 44, 0.72),
-    0 2px 8px rgba(6, 26, 44, 0.22),
-    /* Filo interior perlado arriba y agua abajo: el vidrio tiene borde */
-    inset 0 1px 0 rgba(255, 255, 255, 0.26),
-    inset 0 -1px 0 rgba(143, 214, 236, 0.16);
+    /* La sombra de contacto tiene que ser azul y corta: una sombra negra y
+       larga mancha el mapa y delata que hay algo opaco encima. */
+    0 12px 30px -14px rgba(8, 38, 62, 0.42),
+    0 2px 6px rgba(8, 38, 62, 0.14),
+    /* Filo perlado arriba (luz) y agua abajo: el vidrio tiene canto. */
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.14);
   overflow: hidden;
   /* Aísla el blur: nada detrás provoca repaints del resto */
   contain: layout paint style;
@@ -89,14 +88,40 @@
     height 260ms var(--ease-out);
 }
 
-/* Reflejo superior del cristal: el filo que da el aire de iOS */
+/* Reflejo superior del cristal: una franja de luz que se desvanece antes de
+   la mitad, como el reflejo de una ventana sobre un vidrio inclinado. */
 .dock__bar::before {
   content: "";
   position: absolute;
-  inset: 0 0 55%;
+  inset: 0 0 52%;
   border-radius: inherit;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.10), transparent);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.08) 55%,
+    transparent 100%
+  );
   pointer-events: none;
+}
+
+/* Segundo reflejo, muy tenue, inclinado: es el detalle que separa un degradado
+   de un vidrio. Se inclina 12° para que no se lea como una banda horizontal. */
+.dock__bar::after {
+  content: "";
+  position: absolute;
+  top: -40%;
+  left: -10%;
+  width: 55%;
+  height: 180%;
+  border-radius: 50%;
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(255, 255, 255, 0) 72%
+  );
+  transform: rotate(12deg);
+  pointer-events: none;
+  mix-blend-mode: screen;
 }
 
 /* ---- Pestañas ---- */
@@ -107,30 +132,53 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
   width: 100%;
   min-height: var(--tap-min);
-  padding: 4px 0;
-  border-radius: 18px;
+  padding: 5px 0;
+  border-radius: 20px;
   color: var(--dock-ink-dim);
   z-index: 1;
   transition: color var(--duration-base) var(--ease-out),
     transform var(--duration-fast) var(--ease-out);
 }
 
+/* Cada icono vive en su propio disco de cristal. Es lo que convierte cinco
+   símbolos sueltos en cinco piezas del mismo material: el disco le da borde y
+   cuerpo al icono, así se lee sobre cualquier fondo sin necesitar una barra
+   oscura detrás. */
 .dock__icon {
   position: relative;
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
+  border-radius: 11px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.20) 0%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.40),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.10);
+  transition: background var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+}
+
+/* `svg:not([width]):not([height]) { width: 1em }` de base.css tiene más
+   especificidad que un simple `.dock__icon svg`, y como el botón hereda
+   font-size, el icono se pintaba a 15px en vez de 19. La clase + el selector
+   de atributo empatan en especificidad y la regla de aquí gana por orden. */
+.dock__icon svg:not([width]) {
+  width: 19px;
+  height: 19px;
 }
 
 .dock__icon svg {
   position: relative;
   z-index: 1;
-  width: 21px;
-  height: 21px;
   transition: transform var(--duration-base) var(--ease-out);
 }
 
@@ -143,39 +191,50 @@
   line-height: 1;
 }
 
+/* Activa: el icono se llena de agua turquesa y el disco se enciende. El texto
+   pasa a blanco puro. Así la pestaña activa se reconoce por tres señales a la
+   vez (color, relleno y peso), no solo por un cambio de tono. */
 .dock__tab[data-active="true"] {
-  color: var(--color-brand);
+  color: var(--dock-ink);
+}
+
+.dock__tab[data-active="true"] .dock__icon {
+  background: linear-gradient(
+    180deg,
+    rgba(127, 216, 208, 0.52) 0%,
+    rgba(47, 214, 196, 0.26) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.60),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.18),
+    0 3px 10px -3px rgba(20, 120, 112, 0.55);
 }
 
 .dock__tab[data-active="true"] .dock__icon svg {
-  transform: translateY(-1px) scale(1.04);
+  transform: translateY(-0.5px) scale(1.05);
 }
 
 /* La píldora que se desliza vive en la barra, no en cada pestaña: un solo
-   elemento que viaja y se estira, como la selección de iOS.
-
-   Ahora es una lámina de agua: el mismo turquesa de la marca, muy tenue, con
-   el filo perlado arriba. Antes era blanco genérico y se confundía con el
-   brillo de la barra. */
+   elemento que viaja, como la selección de iOS. Es vidrio, no color: un
+   blanco muy leve que solo levanta el centro de la celda. */
 .dock__glider {
   position: absolute;
-  top: 6px;
-  bottom: 6px;
+  top: 7px;
+  bottom: 7px;
   left: 0;
   z-index: 0;
-  width: calc((100% - 12px) / 5);
-  border-radius: 18px;
+  width: calc((100% - 16px) / 5);
+  border-radius: 19px;
   background: linear-gradient(
     180deg,
-    rgba(143, 214, 236, 0.26) 0%,
-    rgba(127, 216, 208, 0.12) 100%
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.05) 100%
   );
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.34),
-    inset 0 -1px 0 rgba(143, 214, 236, 0.14),
-    0 4px 14px -6px rgba(6, 26, 44, 0.5);
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.10);
   pointer-events: none;
-  transform: translate3d(6px, 0, 0);
+  transform: translate3d(8px, 0, 0);
   transition: transform 420ms cubic-bezier(0.34, 1.42, 0.5, 1),
     opacity 200ms var(--ease-out);
 }
@@ -225,9 +284,9 @@
 
 /* ==========================================================================
    Asistente — un espacio más de la barra
-   Sin disco flotante ni anillo girando: mismo peso visual que las demás
-   pestañas, con el acento de color como única jerarquía. Así los cinco
-   espacios se leen como un solo instrumento.
+   Mismo peso visual que las demás pestañas, con un disco de cristal algo más
+   marcado y el turquesa de marca como única jerarquía. Así los cinco espacios
+   se leen como un solo instrumento, no como cuatro pestañas y un botón.
    ========================================================================== */
 
 .dock__ai {
@@ -236,12 +295,12 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
   width: 100%;
   min-height: var(--tap-min);
-  padding: 4px 0;
+  padding: 5px 0;
   border: 0;
-  border-radius: 16px;
+  border-radius: 20px;
   background: none;
   color: var(--dock-ink-dim);
   -webkit-tap-highlight-color: transparent;
@@ -249,19 +308,29 @@
   transition: color var(--duration-base) var(--ease-out);
 }
 
+/* El disco del asistente es el mismo material que los demás, un punto más
+   luminoso: es el único que tiene color propio. */
 .dock__ai-disc {
   position: relative;
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  transition: transform var(--duration-base) var(--ease-out);
+  width: 32px;
+  height: 32px;
+  border-radius: 11px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.50),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+    0 3px 12px -4px rgba(20, 120, 112, 0.40);
+  transition: transform var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
 }
 
-/* Halo y anillo quedan sin efecto: la barra es plana y translúcida. */
+/* Halo y anillo quedan sin efecto: la barra es de vidrio, no de luces. */
 .dock__ai-halo,
 .dock__ai-ring {
   display: none;
@@ -279,10 +348,15 @@
   filter: none;
 }
 
-.dock__ai-core svg {
-  display: block;
+/* Mismo caso de especificidad que en `.dock__icon`: sin el `:not([width])`
+   el `1em` de base.css ganaba y el bombillo salía a 15px. */
+.dock__ai-core svg:not([width]) {
   width: 22px;
   height: 22px;
+}
+
+.dock__ai-core svg {
+  display: block;
   overflow: visible;
 }
 

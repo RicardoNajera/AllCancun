@@ -250,14 +250,25 @@ function findScroller() {
   return null;
 }
 
-/* Posiciona la píldora bajo la pestaña activa; en el asistente se apaga */
+/* Posiciona la píldora bajo la pestaña activa; en el asistente se apaga.
+
+   OJO: no vale contar `[data-dock-tab]` en orden y usar ese índice como
+   columna. El asistente es un <button> hermano intercalado justo en el centro
+   (el orden real es Inicio · Carrito · ASISTENTE · En curso · Perfil), así que
+   al buscar la 4ª pestaña el índice salía 3 y la píldora se quedaba una
+   columna a la izquierda. Hay que mirar el ORDEN REAL de los hijos de la barra
+   y tomar la columna del que está seleccionado. */
 function placeGlider(root) {
   const bar = root.querySelector(".dock__bar");
   const glider = root.querySelector(".dock__glider");
   if (!bar || !glider) return;
 
-  const tabs = [...root.querySelectorAll("[data-dock-tab]")];
-  const index = tabs.findIndex((t) => t.dataset.active === "true");
+  const cells = [...bar.children].filter(
+    (el) => el.dataset.dockTab || el.hasAttribute("data-dock-ai")
+  );
+  const index = cells.findIndex(
+    (el) => el.dataset.dockTab && el.dataset.active === "true"
+  );
 
   if (index < 0) {
     bar.dataset.glider = "off";
@@ -265,8 +276,15 @@ function placeGlider(root) {
   }
 
   bar.dataset.glider = "on";
-  const cell = (bar.clientWidth - 12) / 5;
-  glider.style.transform = `translate3d(${6 + index * cell}px, 0, 0)`;
+  /* El ancho útil es el del CONTENIDO (sin padding), no `clientWidth`: al
+     entrar en modo compacto la barra cambia de alto y de padding y
+     `clientWidth` arrastra esa diferencia, lo que dejaba la píldora desfasada
+     medio paso. `getBoundingClientRect` mide el borde real y el padding se
+     descuenta explícitamente. Estos números viven también en dock.css. */
+  const PAD = 8;
+  const box = bar.getBoundingClientRect();
+  const cell = (box.width - PAD * 2) / cells.length;
+  glider.style.transform = `translate3d(${PAD + index * cell}px, 0, 0)`;
 }
 
 /* ---- Render sincronizado ---- */
