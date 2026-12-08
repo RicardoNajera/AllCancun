@@ -516,7 +516,7 @@ async function geocodingForward(query, token, { near, signal, limit = 6 } = {}) 
 }
 
 /* ---------- Fuente 3: Nominatim / OpenStreetMap ---------- */
-async function nominatimForward(query, { signal, limit = 6 } = {}) {
+async function nominatimForward(query, { signal, limit = 6, sinAcotar = false } = {}) {
   const url = new URL("https://nominatim.openstreetmap.org/search");
   url.searchParams.set("q", query);
   url.searchParams.set("format", "jsonv2");
@@ -528,13 +528,21 @@ async function nominatimForward(query, { signal, limit = 6 } = {}) {
   /* `bounded=1` hace dos cosas: restringe al recuadro Y exige que la consulta
      coincida CASI COMPLETA con algo indexado. Lo primero es justo lo que
      queremos (nadie pide un mototaxi a 300 km); lo segundo vuelve inútil la
-     búsqueda con una o dos letras, porque "p" o "pl" no coinciden con nada.
-     Sin `bounded` es peor: el `viewbox` sólo ORDENA por cercanía, así que
-     "play" devuelve Playas de Tijuana antes que Cancún — se midió, 15
-     resultados y 0 dentro de la ciudad.
-     Por eso aquí siempre va `bounded=1` y los prefijos cortos se resuelven
-     con `landmarkMatches` (en memoria, sin red). */
-  url.searchParams.set("bounded", "1");
+     búsqueda con una o dos letras, porque "p" o "pl" coinciden con cientos de
+     cosas y el acote las descarta todas.
+     Sin `bounded` el `viewbox` sólo ORDENA por cercanía: es más laxo y por eso
+     se usa únicamente en el tramo corto. Ese `sinAcotar` sólo afecta a
+     Nominatim, que es la fuente DE RESERVA: Mapbox va primero y, si responde,
+     sus resultados mandan. Los 11 resultados de "p" que ve el usuario salen de
+     Mapbox, ya acotados con `bbox`; Nominatim sólo aportaría de más para "p",
+     y para "pl" ya llega vacío.
+     Aun así no se escapa nada: `insideServiceArea` descarta por coordenadas
+     todo lo que caiga fuera de Cancún, así que si alguna vez Nominatim
+     devuelve algo, se filtra igual.
+     Con texto largo se mantiene `bounded=1`, que es más preciso:
+     "play" devolvía Playas de Tijuana antes que Cancún — se midió, 15
+     resultados y 0 dentro de la ciudad. */
+  if (!sinAcotar) url.searchParams.set("bounded", "1");
   url.searchParams.set("accept-language", "es");
   url.searchParams.set("addressdetails", "1");
 
@@ -846,13 +854,15 @@ export async function searchPlaces(query, token, { near, signal } = {}) {
   const largo = foldText(raw).length;
   const limit = largo <= 2 ? 20 : largo <= 4 ? 12 : 8;
 
-  /* Con una o dos letras NO se consulta la red. Se midió: Nominatim con
-     `bounded=1` devuelve cero para "p" y "pl" (exige coincidencia casi
-     completa), y sin `bounded` devuelve playas de otros estados. Pedir algo
-     que se sabe vacío sólo gasta datos y hace parpadear el spinner. En ese
-     tramo responden los lugareños de `landmarkMatches`, en memoria e
-     instantáneo, que es justo lo que el usuario quiere ver al primer toque. */
-  const soloLocal = largo <= 2;
+  /* Con una o dos letras SÍ se consulta la red.
+     Antes se cortaba aquí (soloLocal) y la lista salía vacía al primer
+     toque: se escribía "s" y no aparecía nada, así que parecía que el
+     buscador estaba roto. La razón que había para cortar —que con
+     `bounded=1` Nominatim devuelve cero— se resuelve pidiendo sin acotar
+     cuando el texto es muy corto, en vez de no preguntar nada.
+     Lo local sigue entrando primero y sin red: los lugareños de
+     `landmarkMatches` son instantáneos y van arriba. La red solo suma. */
+  const soloLocal = largo === 0;
 
   const settleFor = (q) =>
     soloLocal
@@ -860,7 +870,9 @@ export async function searchPlaces(query, token, { near, signal } = {}) {
       : Promise.allSettled([
           token ? searchboxForward(q, token, { near, signal, limit }) : Promise.resolve([]),
           token ? geocodingForward(q, token, { near, signal, limit }) : Promise.resolve([]),
-          nominatimForward(q, { signal, limit: limit > 6 ? 10 : limit }),
+          /* Con una o dos letras se pide sin `bounded`: acotado a Cancún,
+             Nominatim exige coincidencia casi completa y devuelve cero. */
+          nominatimForward(q, { signal, limit: limit > 6 ? 10 : limit, sinAcotar: largo <= 2 }),
         ]);
 
   const settledGroups = await Promise.all(variants.map(settleFor));
