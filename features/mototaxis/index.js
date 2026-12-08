@@ -130,14 +130,23 @@ const destinoPinIcon = (icono, ref) => `
          crea el plano y deja que el ícono brille a plena intensidad. -->
     <circle cx="15" cy="15.4" r="7.8" fill="#07222E" fill-opacity="0.34" />
 
-    <!-- El ícono de la categoría, centrado en el disco (15, 15.4) de radio 7.8.
-         El dibujo mide 24x24, así que a escala 0.52 ocupa 12.5 unidades: entra
-         con 1.5 de aire respecto al disco. La traslación es el centro menos la
-         mitad del tamaño escalado (15 - 6.24 = 8.76 en X, 15.4 - 6.24 = 9.16
-         en Y), para que TODOS los íconos caigan en el mismo punto óptico.
-         Ojo: subir la escala a 0.76 hace que el icono desborde el disco y
-         trepe hasta la punta de la gota. -->
-    <g transform="translate(8.76 9.16) scale(0.52)" color="#F2FDFF">
+    <!-- Ícono de la categoría, centrado en el disco.
+         El disco está en (15, 15.4) con radio 7.8.
+
+         POR QUÉ ANTES SE VEÍA "GLOBO". El ícono se colocaba con
+         translate(8.76 9.16) scale(0.52), que centra la CAJA de 24x24 — pero
+         los dibujos no llenan su caja: el carrito del súper va de y=4.5 a y=20.1
+         y el ferry de y=6 a y=20.7. Cada uno tiene su centro óptico en un sitio
+         distinto, así que el ícono se hundía en la mitad baja del disco y dejaba
+         la mitad alta vacía: la gota parecía un globo con algo pegado abajo.
+
+         Medido en el navegador, el desfase era de 3.81 px hacia abajo y 1.18 px
+         a la derecha. Se compensa aquí, en la traslación, en vez de retocar
+         cada SVG. El orden importa: se escala primero (0.52), se traslada al
+         centro del disco (15, 15.4), y sólo entonces se descuenta el desfase
+         óptico ya escalado (-12 -12.9 + 3.5 2.3).
+         Ojo: subir la escala a 0.76 desborda el disco y trepa a la punta. -->
+    <g transform="translate(15 15.4) scale(0.52) translate(-13.96 -19.27)" color="#F2FDFF">
       ${icono.svg}
     </g>
   </svg>`;
@@ -2177,6 +2186,14 @@ export default {
 
       resultsEl?.addEventListener("scroll", sincronizarDifuminado, { passive: true });
       window.addEventListener("resize", sincronizarDifuminado, { passive: true });
+      /* El alto del eje conector depende del ancho (breakpoints): al girar el
+         teléfono o cambiar de tamaño hay que remedirlo o el punto viajero
+         vuelve a quedarse corto. */
+      window.addEventListener(
+        "resize",
+        () => { if (typeof sincronizaAltoDelEje === "function") sincronizaAltoDelEje(); },
+        { passive: true }
+      );
 
       const chooseDestination = (place) => {
         destination = place;
@@ -2421,6 +2438,23 @@ export default {
 
       const PASOS = ["destino", "vehiculo", "oferta", "pago", "confirmar", "buscando"];
 
+      /* ---- Alto real del eje conector -----------------------------------
+         El punto viajero del eje • — • tiene que nacer en la bolita de abajo y
+         morir en la de arriba. Ese recorrido depende del alto de la columna,
+         que cambia con el paso (22 px buscando, 26-28 px en vehículo) y con el
+         breakpoint. En vez de duplicar esos números en el CSS, se mide aquí y
+         se publica como --mt-track-alto; el keyframe `mt-travel` hace el resto
+         con calc(). */
+      const ejeConector = root.querySelector(".mt-route__track");
+      var sincronizaAltoDelEje = () => {
+        if (!ejeConector) return;
+        const alto = ejeConector.getBoundingClientRect().height;
+        if (alto > 0) ejeConector.style.setProperty("--mt-track-alto", `${alto}px`);
+      };
+      /* Primera medida tras el layout inicial (requestAnimationFrame, porque al
+         montar la hoja todavía no tiene alto). */
+      requestAnimationFrame(sincronizaAltoDelEje);
+
       var irA = (nuevo) => {
         if (!PASOS.includes(nuevo)) return;
 
@@ -2433,6 +2467,11 @@ export default {
         stepPanels.forEach((p) => {
           p.hidden = p.dataset.stepPanel !== nuevo;
         });
+
+        /* El alto del eje cambia con el paso: remedir YA, antes de que el
+           punto viajero vuelva a arrancar, para que el recorrido termine justo
+           en la bolita y no a medio riel. */
+        sincronizaAltoDelEje();
 
         /* La hoja cambia de alto en cada paso; se revela para que el título
            nuevo quede a la vista aunque se viniera desplazado. */

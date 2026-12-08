@@ -1686,31 +1686,62 @@ body:has(.screen.mt-fullbleed) .install-button {
 }
 
 /* El punto que viaja. Va en absoluto sobre el riel, así no altera el flujo de
-   la columna: el patrón • — • queda fijo aunque el punto se mueva. */
+   la columna: el patrón • — • queda fijo aunque el punto se mueva.
+
+   GEOMETRÍA DEL RECORRIDO — sin números mágicos.
+
+   La columna NO mide siempre lo mismo: 22 px en el paso de búsqueda y 26-28 px
+   en el de vehículo. Fijar `top` y `translateY` en píxeles absolutos se rompía
+   al cambiar de paso (el punto se pasaba 15 px de largo y salía de la columna),
+   que es exactamente por qué antes no aterrizaba en las bolitas.
+
+   En su lugar se ancla al centro y se desplaza con calc() sobre el alto real:
+     - centro del punto viajero = 50% de la columna
+     - bolita de arriba  = 2 px  (mitad de sus 4 px)
+     - bolita de abajo   = 100% - 2 px
+   Así el recorrido se adapta a cualquier alto sin recalcular nada. */
 .mt-route__track-travel {
   position: absolute;
   left: 50%;
-  top: 4px;
+  top: 50%;
   width: 5px;
   height: 5px;
-  margin-left: -2.5px;
   border-radius: 50%;
   background: #9af2f5;
   box-shadow:
     0 0 8px rgba(68, 200, 205, 0.95),
     0 0 16px rgba(68, 200, 205, 0.5);
+  /* El -50% centra el propio punto sobre la coordenada elegida. */
   animation: mt-travel 2.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
-/* Recorre el alto útil de la columna (22 px - punto de arriba - punto de
-   abajo) y se apaga en cada extremo para que el sentido se lea como un flujo
-   continuo y no como un rebote. */
+/* SENTIDO DEL VIAJE: de abajo hacia arriba.
+
+   En el DOM el destino está ARRIBA (fila 1 de la tarjeta) y "Mi ubicación"
+   ABAJO (fila 2). El recorrido va del usuario al destino, o sea sube. Antes
+   iba al revés y el cliente veía al mototaxi acercándose cuando se alejaba.
+
+   Se apaga sólo en los extremos (opacity 0 al 0% y al 100%) para que el punto
+   nazca de la bolita del usuario, viaje y se disuelva en la del destino.
+
+   --alto es la altura real de la columna, la publica JS en el contenedor
+   (ver `sincronizaAltoDelEje` en index.js); si no está, cae en 26 px que es
+   el valor medido más común. */
 @keyframes mt-travel {
-  0% { transform: translateY(0); opacity: 0; }
+  0% {
+    transform: translate(-50%, calc(var(--mt-track-alto, 26px) / 2 - 2px));
+    opacity: 0;
+  }
   12% { opacity: 1; }
-  50% { transform: translateY(7px); opacity: 1; }
+  50% {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
   88% { opacity: 1; }
-  100% { transform: translateY(14px); opacity: 0; }
+  100% {
+    transform: translate(-50%, calc((var(--mt-track-alto, 26px) / 2 - 2px) * -1));
+    opacity: 0;
+  }
 }
 
 /* ---- Animaciones del bloque (sólo color y opacidad) --------------------
