@@ -1491,19 +1491,26 @@ body:has(.screen.mt-fullbleed) .install-button {
   gap: 7px;
   padding: 10px var(--space-3) 10px 11px;
   border-radius: 15px;
-  /* ---- Glassmorphism oscuro ------------------------------------------
-     #141E26 al 80 % con backdrop-blur: el mapa se intuye detrás pero el
-     texto no compite con las calles. El tinte va en `background-color` y el
-     degradado encima con `background-image` (ver más abajo), para que el
-     `border-color` animado del sheen no arrastre el relleno. */
-  background-color: rgba(20, 30, 38, 0.8);
-  border: 1px solid var(--mt-cyan-edge);
-  -webkit-backdrop-filter: blur(18px) saturate(130%);
-  backdrop-filter: blur(18px) saturate(130%);
+  /* ---- Glassmorphism oscuro, MISMO material que el dock ----------------
+     Antes: rgba(20,30,38,0.8) con blur(18px). El tinte al 80 % es casi una
+     placa opaca y el blur corto no alcanza a fundir el mapa, así que el
+     recuadro se leía como una caja sólida pegada sobre el mapa, no como vidrio.
+
+     Ahora usa el material del dock y de la pastilla de marca (ver .mt-dock y
+     #app-header-slot .brand): tinte de baja opacidad (0.34) + blur alto
+     (44px) con saturate(140%). El contraste del texto lo da el DESENFOQUE, no
+     un relleno opaco — el mapa se intuye detrás y el bloque se ve cristalino.
+     El tinte va en `background-color` y el degradado en `background-image`
+     (ver más abajo), para que el `border-color` animado del sheen no arrastre
+     el relleno. */
+  background-color: rgba(12, 34, 56, 0.34);
+  border: 1px solid rgba(234, 246, 255, 0.22);
+  -webkit-backdrop-filter: blur(44px) saturate(140%);
+  backdrop-filter: blur(44px) saturate(140%);
   animation: mt-route-in 420ms var(--ease-out) both;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 6px 22px rgba(6, 12, 18, 0.4);
+    inset 0 0 0 1px rgba(234, 246, 255, 0.16),
+    0 8px 24px rgba(10, 26, 44, 0.34);
 }
 
 @keyframes mt-route-in {
@@ -1749,24 +1756,30 @@ body:has(.screen.mt-fullbleed) .install-button {
    exactamente donde está. Todo es luz —opacidad y brillo—, así que el
    movimiento no compite con el mapa ni descoloca el texto. */
 
-/* La ventana es cristal oscuro: un barrido de turquesa muy tenue que sólo se
-   nota cuando el borde respira. Sin depósito de color: cualquier velo aquí
-   taparía el mapa que está justo debajo. */
+/* La ventana es cristal: el mismo barrido de espuma que la hoja y el dock
+   (blanco arriba que se disuelve), en muy baja opacidad. Sin depósito de
+   color: cualquier velo aquí taparía el mapa que está justo debajo y el
+   bloque volvería a verse como una placa. */
 .mt-route {
   background-image: linear-gradient(
-    165deg,
-    rgba(68, 200, 205, 0.1) 0%,
-    rgba(68, 200, 205, 0.03) 52%,
-    rgba(20, 30, 38, 0) 100%
+    180deg,
+    rgba(242, 251, 255, 0.14) 0%,
+    rgba(180, 232, 240, 0.08) 18%,
+    rgba(143, 214, 228, 0.04) 44%,
+    rgba(20, 38, 58, 0) 100%
   );
   animation:
     mt-route-in 420ms var(--ease-out) both,
     mt-route-sheen 7s ease-in-out 420ms infinite;
 }
 
+/* El sheen del borde sube de opacidad: sobre un cristal tan claro, un borde
+   turquesa al 0.2 % desaparecía y el bloque perdía su silueta contra el mapa.
+   Ahora respira entre 0.26 y 0.55, y el halo interior de espuma marca el
+   canto superior igual que en el dock. */
 @keyframes mt-route-sheen {
-  0%, 100% { border-color: rgba(68, 200, 205, 0.2); }
-  50% { border-color: rgba(68, 200, 205, 0.48); }
+  0%, 100% { border-color: rgba(234, 246, 255, 0.2); }
+  50% { border-color: rgba(147, 232, 238, 0.52); }
 }
 
 /* El pin del destino en el mapa late acompasado con el punto de la tarjeta:
