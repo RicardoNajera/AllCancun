@@ -25,6 +25,7 @@ import {
   getConductorPublico,
   haySupabase,
 } from "./viajes.js";
+import { iconoDe, ICONO_ORIGEN } from "./icons.js";
 
 const motoIcon = `
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
@@ -55,10 +56,95 @@ const boxIcon = `
 
 const pinIcon = `
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z" />
-    <circle cx="12" cy="10" r="2.6" />
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z" />
+      <circle cx="12" cy="10" r="2.6" />
   </svg>`;
+
+/* ---- Pin del destino en el mapa ----------------------------------------
+ * La gota es el marco; el ícono de dentro lo pone `iconoDe(place)` según la
+ * categoría del lugar (ferry, bolsa de compras, playa, hotel...).
+ *
+ * POR QUÉ NO ES NEGRO. Antes el cuerpo era un degradado #1B2733 → #0E161D,
+ * que es exactamente la pizarra del mapa (#1F242D): el pin no tenía silueta
+ * propia y sólo se veía el filo turquesa, como un contorno flotando. Ahora el
+ * cuerpo es AGUA DE CANCÚ — turquesa profundo con brillo arriba y sombra
+ * abajo — así el marcador es un objeto de color que se apoya sobre la ciudad
+ * oscura, no un agujero en ella. El ícono interior va en blanco-crema (espuma)
+ * sobre ese turquesa: el contraste de valor es máximo y se lee a 34 px.
+ *
+ * Se genera con el `id` en el nombre de los gradientes porque puede haber
+ * varios marcadores de destino vivos a la vez (al cambiar de destino antes de
+ * que el anterior se pinte) y dos `id` iguales en el documento hacen que el
+ * navegador resuelva el `url(#…)` al primero que encuentre: el barco nuevo
+ * saldría con el degradado del viejo.
+ *
+ * @param {{id: string, label: string, svg: string}} icono
+ * @param {string} ref  identificador único para los gradientes
+ */
+const destinoPinIcon = (icono, ref) => `
+  <svg viewBox="0 0 30 38" width="30" height="38" fill="none" aria-hidden="true">
+    <defs>
+      <!-- Cuerpo de agua: turquesa de orilla arriba, mar abierto abajo. -->
+      <linearGradient id="mt-dest-body-${ref}" x1="15" y1="2" x2="15" y2="37"
+                      gradientUnits="userSpaceOnUse">
+        <stop stop-color="#3FC9D2" />
+        <stop offset="0.45" stop-color="#1E8C9E" />
+        <stop offset="1" stop-color="#0C3E52" />
+      </linearGradient>
+      <!-- Brillo especular: la luz entra por arriba-izquierda y se posa en el
+           hombro del pin. Va CONTENIDO en un arco mínimo, no sobre todo el
+           cuerpo: cuando cubría media gota el relleno se lavaba a blanco y el
+           pin parecía un globo de cristal en vez de agua. -->
+      <linearGradient id="mt-dest-gloss-${ref}" x1="9" y1="6" x2="13" y2="14"
+                      gradientUnits="userSpaceOnUse">
+        <stop stop-color="#E8FEFF" stop-opacity="0.3" />
+        <stop offset="1" stop-color="#E8FEFF" stop-opacity="0" />
+      </linearGradient>
+      <!-- Sombra al suelo: un óvalo bajo la punta que ancla el pin al mapa. -->
+      <radialGradient id="mt-dest-floor-${ref}">
+        <stop stop-color="#04080F" stop-opacity="0.5" />
+        <stop offset="1" stop-color="#04080F" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+
+    <!-- Sombra proyectada: sin ella el pin parece pegado con cinta. Va DENTRO
+         del viewBox (y=36.6 + 1.6 de radio = 38.2 no cabe; por eso termina en
+         36.2+1.3). Una sombra que sale del lienzo recorta la punta de la gota. -->
+    <ellipse cx="15" cy="36.2" rx="5.6" ry="1.4" fill="url(#mt-dest-floor-${ref})" />
+
+    <!-- Cuerpo: gota de agua con borde espuma. El borde claro (no turquesa)
+         recorta la silueta contra la pizarra aunque el relleno sea oscuro en
+         la punta. Fino y translúcido: un filo blanco macizo convierte el pin en
+         un sticker recortado; a 0.45 de opacidad sólo separa, no dibuja. -->
+    <path d="M15 36.4s12.6-11.9 12.6-20.8A12.6 12.6 0 0 0 2.4 15.6C2.4 24.5 15 36.4 15 36.4Z"
+          fill="url(#mt-dest-body-${ref})" stroke="#CFEFF4" stroke-width="1"
+          stroke-opacity="0.45" />
+
+    <!-- Brillo especular sobre el cuerpo. -->
+    <path d="M15 36.4s12.6-11.9 12.6-20.8A12.6 12.6 0 0 0 2.4 15.6C2.4 24.5 15 36.4 15 36.4Z"
+          fill="url(#mt-dest-gloss-${ref})" />
+
+    <!-- Disco interior: espacio negativo que separa el ícono del degradado del
+         cuerpo. Un velo OSCURO al 0.58 apagaba el blanco del ícono; al 0.34 sólo
+         crea el plano y deja que el ícono brille a plena intensidad. -->
+    <circle cx="15" cy="15.4" r="7.8" fill="#07222E" fill-opacity="0.34" />
+
+    <!-- El ícono de la categoría, centrado en el disco (15, 15.4) de radio 7.8.
+         El dibujo mide 24x24, así que a escala 0.52 ocupa 12.5 unidades: entra
+         con 1.5 de aire respecto al disco. La traslación es el centro menos la
+         mitad del tamaño escalado (15 - 6.24 = 8.76 en X, 15.4 - 6.24 = 9.16
+         en Y), para que TODOS los íconos caigan en el mismo punto óptico.
+         Ojo: subir la escala a 0.76 hace que el icono desborde el disco y
+         trepe hasta la punta de la gota. -->
+    <g transform="translate(8.76 9.16) scale(0.52)" color="#F2FDFF">
+      ${icono.svg}
+    </g>
+  </svg>`;
+
+/* Contador para que cada pin de destino tenga gradientes propios. */
+let destinoPinSeq = 0;
+
 
 /* Iconos por categoría de lugar: la lista se lee de un vistazo,
  * como en Google Maps (parque, tienda, comida, salud, playa…). */
@@ -102,48 +188,65 @@ function categoryIcon(place) {
   return "address";
 }
 
-/* Marcador del pasajero: un punto de ubicación vivo, no un pin con carita.
-   La carita se leía infantil y no encajaba con una app de traslados; aquí el
-   pin es geometría pura con un anillo de sonar que late hacia afuera, que es
-   lo que dice "estás aquí" sin necesidad de ojos ni boca. Los tres anillos
-   viajan en desfase para que el pulso nunca se sienta mecánico.
-   Dentro lleva una ola en arena: es el mismo lenguaje de playa que la
-   palmera del destino, así los dos pines del mapa cuentan la misma historia
-   en vez de parecer dos estilos distintos. */
+/* Marcador del pasajero: "estás aquí". Mismo lenguaje de agua que el destino
+   (turquesa con brillo arriba y sombra abajo) para que los dos pines cuenten
+   la misma historia, pero un escalón MÁS CLARO y más pequeño: el origen es
+   quien ya está en pantalla, el destino es a donde se va y manda.
+
+   El origen lleva un anillo de sonar que late hacia afuera: eso dice "estás
+   aquí" sin necesidad de ojos ni boca. Los tres anillos viajan en desfase
+   para que el pulso nunca se sienta mecánico.
+
+   La persona de dentro es el MISMO dibujo que "Mi ubicación" en la tarjeta de
+   ruta: lo que se ve en la lista es lo que se ve en el mapa. */
 const kawaiiPinIcon = `
   <svg viewBox="0 0 44 56" width="30" height="38" fill="none" aria-hidden="true">
     <defs>
-      <linearGradient id="mt-origin-body" x1="8" y1="4" x2="36" y2="52" gradientUnits="userSpaceOnUse">
-        <stop stop-color="#f2e4c2" />
-        <stop offset="1" stop-color="#c9ad74" />
+      <!-- Turquesa de agua honda: el origen es agua más profunda que el
+           destino, no otro color. Antes caía en azul marino y rompía la
+           familia; aquí conserva cian y se distingue por VALOR, no por tono. -->
+      <linearGradient id="mt-origin-body" x1="12" y1="12" x2="32" y2="52" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#2FBFC9" />
+        <stop offset="0.5" stop-color="#177F93" />
+        <stop offset="1" stop-color="#093F52" />
       </linearGradient>
-      <radialGradient id="mt-origin-halo" cx="0.5" cy="0.5" r="0.5">
-        <stop stop-color="#e8d5a8" stop-opacity="0.46" />
-        <stop offset="1" stop-color="#e8d5a8" stop-opacity="0" />
-      </radialGradient>
-      <radialGradient id="mt-origin-core" cx="0.38" cy="0.32" r="0.72">
-        <stop stop-color="#ffffff" />
-        <stop offset="1" stop-color="#fbf3e0" />
+      <linearGradient id="mt-origin-gloss" x1="14" y1="14" x2="22" y2="28" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#E8FEFF" stop-opacity="0.32" />
+        <stop offset="1" stop-color="#E8FEFF" stop-opacity="0" />
+      </linearGradient>
+      <radialGradient id="mt-origin-floor">
+        <stop stop-color="#04080F" stop-opacity="0.5" />
+        <stop offset="1" stop-color="#04080F" stop-opacity="0" />
       </radialGradient>
     </defs>
 
-    <ellipse cx="22" cy="30" rx="20" ry="19" fill="url(#mt-origin-halo)" />
+    <!-- Sombra al suelo: ancla el pin a su coordenada real. Cabe completa en el
+         viewBox de 56 de alto (54.2 + 1.6 = 55.8); más abajo la punta de la
+         gota se aplastaba contra el borde del lienzo. -->
+    <ellipse cx="22" cy="54.2" rx="6.6" ry="1.6" fill="url(#mt-origin-floor)" />
 
+    <!-- Cuerpo: gota de agua con filo espuma. El filo claro (no turquesa)
+         recorta la silueta contra la pizarra; el relleno de color evita que el
+         pin se confunda con el mapa oscuro. Fino y translúcido: un filo blanco
+         macizo convierte el pin en un sticker recortado. -->
     <path d="M22 53.5c0 0 15.5-12.4 15.5-24.2C37.5 18.9 30.6 12 22 12S6.5 18.9 6.5 29.3C6.5 41.1 22 53.5 22 53.5z"
-          fill="url(#mt-origin-body)" stroke="#fdf7ea" stroke-width="1.5" />
+          fill="url(#mt-origin-body)" stroke="#CFEFF4" stroke-width="1"
+          stroke-opacity="0.45" />
+    <path d="M22 53.5c0 0 15.5-12.4 15.5-24.2C37.5 18.9 30.6 12 22 12S6.5 18.9 6.5 29.3C6.5 41.1 22 53.5 22 53.5z"
+          fill="url(#mt-origin-gloss)" />
 
-    <!-- Disco de espuma: el "estás aquí" de instrumento, ahora en blanco
-         cálido para no romper la arena del cuerpo. -->
-    <circle cx="22" cy="28.4" r="7.4" fill="url(#mt-origin-core)" />
-    <!-- PERSONA, no una ola. El mismo dibujo que lleva "Mi ubicación" en la
-         tarjeta de ruta: lo que se ve en la lista es lo que se ve en el mapa,
-         así el pin y la fila hablan del mismo sujeto. La ola decía "playa",
-         que ya dice el color; la persona dice "tú". -->
-    <g fill="#0077b6">
-      <circle cx="22" cy="26.4" r="2.5" />
-      <path d="M17.6 32.6c0-2.7 2-4.5 4.4-4.5s4.4 1.8 4.4 4.5Z" />
+    <!-- Disco interior: el mismo espacio negativo que el destino, al 0.34 para
+         que la persona no pierda luminosidad. -->
+    <circle cx="22" cy="29.3" r="9.4" fill="#07222E" fill-opacity="0.3" />
+
+    <!-- PERSONA, no una ola: el mismo dibujo que lleva "Mi ubicación" en la
+         tarjeta de ruta. Lo que se ve en la lista es lo que se ve en el mapa. -->
+    <g fill="#F2FDFF">
+      <circle cx="22" cy="26.4" r="2.7" />
+      <path d="M17.4 33c0-2.8 2.1-4.7 4.6-4.7s4.6 1.9 4.6 4.7Z" />
     </g>
   </svg>`;
+
 
 /* Anillos de sonar del pasajero. Van en el elemento del marcador, no dentro
    del svg, para poder animarlos con transform sin tocar el dibujo. */
@@ -236,6 +339,13 @@ export default {
           <div class="mt-map__canvas" id="mt-map-canvas" role="application"
                aria-label="Mapa interactivo de Cancún"></div>
 
+          <!-- Mar en degradado. El mapa ya pinta el agua en el tono profundo
+               (#0E1C28); esta capa añade el paso a turquesa marino (#185868)
+               hacia arriba. mix-blend-mode: multiply la hace morder SOLO la
+               zona oscura del mapa: sobre el agua se ve el degradado, sobre la
+               pizarra del suelo casi no se nota. Sin JS y sin tocar MapLibre. -->
+          <div class="mt-map__sea" aria-hidden="true"></div>
+
           <!-- Pin fijo al centro: en modo "pon tu ubicación" el mapa se
                arrastra debajo y este pin decide el punto. Su punta marca el
                centro exacto, por eso el desplazamiento del contenedor. -->
@@ -309,16 +419,12 @@ export default {
                  orilla de Cancún, así que combinan por naturaleza. -->
             <div class="mt-route">
               <div class="mt-route__to">
-                <span class="mt-route__dot mt-route__dot--to">
-                  <!-- Palmera: CORONA GRANDE, TRONCO CORTO Y ANCHO.
-                       Dos reglas que la hacen legible a 15 px:
-                         1. La corona ocupa dos tercios del alto; el tronco, uno.
-                            Con el tronco largo el dibujo se lee como un bicho
-                            patón, no como una palmera.
-                         2. Las frondas son masas anchas y nacen del mismo
-                            punto, no hilos. Los hilos finos se ven como patas.
-                       Seis frondas simétricas: tres a cada lado y una arriba.
-                       La isla de arena le da base. -->
+                <span class="mt-route__dot mt-route__dot--to" data-route-dest-icon>
+                  <!-- Palmera por defecto. En cuanto se elige destino, el JS
+                       la sustituye por el ícono de SU categoría (ferry, bolsa
+                       de compras, playa...). El dibujo sale de iconoDe(), la
+                       misma función que pinta el pin del mapa, así que los dos
+                       no pueden desincronizarse. -->
                   <svg viewBox="0 0 20 20" fill="none" stroke="currentColor"
                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
                        aria-hidden="true" focusable="false">
@@ -348,23 +454,24 @@ export default {
                 </button>
               </div>
 
-              <!-- Barra conectora: el trazo animado vive aquí. -->
+              <!-- Eje conector: punto — barra — punto.
+                   Tres piezas, no una barra llena: el ritmo • — • se lee como
+                   un trayecto con estaciones, y el punto que viaja de arriba
+                   abajo es el vehículo en camino. -->
               <div class="mt-route__track" aria-hidden="true">
-                <span class="mt-route__track-fill"></span>
-                <span class="mt-route__track-pulse"></span>
+                <span class="mt-route__track-pip mt-route__track-pip--top"></span>
+                <span class="mt-route__track-rail"></span>
+                <span class="mt-route__track-travel"></span>
+                <span class="mt-route__track-pip mt-route__track-pip--bottom"></span>
               </div>
 
               <div class="mt-route__from">
                 <span class="mt-route__dot mt-route__dot--from">
                   <!-- Icono de persona: "Mi ubicación" es YO, no un punto
-                       genérico. Sin esto la fila se leía como una coordenada. -->
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                       stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
-                       aria-hidden="true" focusable="false">
-                    <circle cx="12" cy="8" r="3.6" fill="currentColor" fill-opacity="0.35"/>
-                    <path d="M4.8 20.4c0-3.9 3.2-6.5 7.2-6.5s7.2 2.6 7.2 6.5Z"
-                          fill="currentColor" fill-opacity="0.35"/>
-                  </svg>
+                       genérico. Es el MISMO dibujo que lleva el pin del origen
+                       en el mapa (ICONO_ORIGEN), para que pin y fila hablen
+                       del mismo sujeto. -->
+                  ${ICONO_ORIGEN}
                 </span>
                 <span class="mt-route__text" data-route-origin>Mi ubicación</span>
                 <!-- Poner el origen a mano: a veces el GPS falla en interiores
@@ -634,6 +741,8 @@ export default {
       const summaryEl = $("[data-summary]");
       const routeDestEl = $("[data-route-dest]");
       const routeOriginEl = $("[data-route-origin]");
+      /* Contenedor del ícono de la categoría del destino en la tarjeta. */
+      const destIconEl = $("[data-route-dest-icon]");
       const countNumEl = $("[data-count-num]");
       const countBarEl = $("[data-count-bar]");
       const countEl = root.querySelector(".mt-count");
@@ -728,7 +837,7 @@ export default {
         }
       };
       /* ---------- Mapa ---------- */
-      const setMarker = (kind, point, label) => {
+      const setMarker = (kind, point, label, place) => {
         if (!map || !window.maplibregl) return null;
         const el = document.createElement("span");
         el.className = `mt-pin mt-pin--${kind}`;
@@ -741,66 +850,19 @@ export default {
              DOM pero no se veía nada en el mapa, así que al elegir destino
              no aparecía la ruta completa.
 
-             PALMERA: la marca de destino es una palmera parada en una isla
-             de arena, dentro de la gota azul playa. Es el ícono que
-             cualquiera dibuja cuando piensa en Cancún, y funciona a 34 px:
-             la silueta se reconoce de un vistazo sin detalle fino.
-             La gota conserva el azul Caribe del recuadro y la arena del
-             suelo es el mismo tono del punto de "Mi ubicación", así que el
-             pin y la tarjeta hablan con los mismos dos colores. */
-          el.innerHTML = `
-            <svg viewBox="0 0 30 38" width="30" height="38" fill="none" aria-hidden="true">
-              <defs>
-                <linearGradient id="mt-dest-body" x1="15" y1="2" x2="15" y2="37"
-                                gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#48cae4" />
-                  <stop offset="0.55" stop-color="#00b4d8" />
-                  <stop offset="1" stop-color="#0077b6" />
-                </linearGradient>
-                <radialGradient id="mt-dest-shine" cx="0" cy="0" r="1"
-                                gradientUnits="userSpaceOnUse"
-                                gradientTransform="translate(11 11) rotate(52) scale(9)">
-                  <stop stop-color="#ffffff" stop-opacity="0.5" />
-                  <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
-                </radialGradient>
-                <!-- Arena de la islita: cálida, el mismo tono del recuadro. -->
-                <linearGradient id="mt-dest-sand" x1="9" y1="18" x2="21" y2="24"
-                                gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#f2e4c2" />
-                  <stop offset="1" stop-color="#c9ad74" />
-                </linearGradient>
-              </defs>
-
-              <!-- Cuerpo: la gota azul playa. -->
-              <path d="M15 37s13-12.2 13-21.4A13 13 0 0 0 2 15.6C2 24.8 15 37 15 37Z"
-                    fill="url(#mt-dest-body)" stroke="rgba(255,255,255,0.95)" stroke-width="2" />
-              <path d="M15 37s13-12.2 13-21.4A13 13 0 0 0 2 15.6C2 24.8 15 37 15 37Z"
-                    fill="url(#mt-dest-shine)" />
-
-              <!-- Islita de arena donde se para la palmera. -->
-              <path d="M8.6 21.4c0-1.1 2.9-2 6.4-2s6.4.9 6.4 2-2.9 2-6.4 2-6.4-.9-6.4-2Z"
-                    fill="url(#mt-dest-sand)" />
-
-              <!-- Palmera: tronco curvo + cinco frondas. Trazo oscuro para que
-                   las hojas se separen del azul del cuerpo. -->
-              <g stroke="#0b3f5c" stroke-width="1.5" stroke-linecap="round"
-                 stroke-linejoin="round" fill="none">
-                <path d="M15 21V12.6c0-1.2.5-2.2 1.4-2.9" />
-              </g>
-              <g fill="#0b3f5c">
-                <path d="M16.4 9.7c1.2-1.5 3-2 4.5-1.5-.9 1.4-2.6 2.1-4.5 1.5Z" />
-                <path d="M16.4 9.7c1.5-.4 3.1.2 4 1.4-1.5.4-3-.2-4-1.4Z" />
-                <path d="M16.4 9.7c-1.2-1.5-3-2-4.5-1.5.9 1.4 2.6 2.1 4.5 1.5Z" />
-                <path d="M16.4 9.7c-1.5-.4-3.1.2-4 1.4 1.5.4 3-.2 4-1.4Z" />
-                <path d="M16.4 9.7c.2-1.6-.5-3.1-1.7-3.9-.2 1.6.4 3.1 1.7 3.9Z" />
-              </g>
-              <!-- Cocos: dos toques de arena en la corona. -->
-              <circle cx="15.2" cy="10.6" r="0.8" fill="#e8d5a8" />
-              <circle cx="16.6" cy="11.2" r="0.7" fill="#e8d5a8" />
-            </svg>`;
+             ÍCONO CONTEXTUAL: la marca de destino ya no es siempre la misma
+             palmera. Se resuelve con `iconoDe(place)` —la misma función que
+             usa la fila de la tarjeta— y así el barco del ferry en el mapa es
+             el barco del ferry en la tarjeta. Si no se pasa `place`, cae en la
+             palmera de siempre (`lugar`), que es el destino genérico de Cancún. */
+          const icono = iconoDe(place);
+          destinoPinSeq += 1;
+          el.innerHTML = destinoPinIcon(icono, String(destinoPinSeq));
+          el.dataset.icono = icono.id;
           el.setAttribute("role", "img");
-          el.setAttribute("aria-label", label || "Destino");
+          el.setAttribute("aria-label", `${icono.label}: ${label || "Destino"}`);
         }
+
         const marker = new window.maplibregl.Marker({
           element: el,
           /* `bottom` en ambos: la PUNTA del pin marca el punto exacto. Con
@@ -811,6 +873,16 @@ export default {
 
         if (label) marker.setPopup(new window.maplibregl.Popup({ offset: 22 }).setText(label));
         marker.addTo(map);
+        /* MapLibre estampa `aria-label="Map marker"` en el elemento al añadir
+           el marcador y PISA el que se puso antes. Se reescribe DESPUÉS de
+           `addTo`, si no, el lector de pantalla anuncia "Map marker" en vez de
+           "Centro comercial: Plaza Las Américas". */
+        if (kind !== "origin") {
+          const icono = iconoDe(place);
+          el.setAttribute("aria-label", `${icono.label}: ${label || "Destino"}`);
+        } else if (label) {
+          el.setAttribute("aria-label", label);
+        }
         markers.push({ kind, marker });
         return marker;
       };
@@ -1390,19 +1462,48 @@ export default {
         map.fitBounds(bounds, { padding, maxZoom: 15.5, duration: 700 });
       };
 
+      /* ---- Tinta del mapa · DARK MODE CARIBEÑO -------------------------
+         Pizarra oscura, no negro: el negro puro mata el contraste de las
+         calles y se ve como una pantalla apagada. Los tonos salen del Caribe
+         de noche, que es exactamente lo que se ve desde la Zona Hotelera a
+         las 8 pm: agua casi tinta, arena gris y manglar apagado.
+
+           fondo      #1F242D  pizarra · el suelo urbano
+           viaPrincipal #5A6472  gris arena claro · avenidas
+           viaSecundaria #434B59  gris arena sutil · calles
+           parque     #2A3C38  salvia apagado · manglar y camellones
+           agua       #0E1C28  turquesa marino PROFUNDO (base del degradado)
+           aguaAlta   #185868  el mismo mar un paso más claro
+           costa      #5AC8D0  turquesa pastel · línea de orilla
+           etiqueta   #A7B6C4  gris azulado legible
+           etiquetaHalo #1F242D  el mismo suelo: separa sin brillar
+
+         El mar va en DEGRADADO (agua → aguaAlta) y NO se hace aquí: MapLibre no
+         tiene gradientes de relleno. El mapa pinta el tono profundo plano y el
+         paso a `aguaAlta` lo pone la capa CSS `.mt-map__sea` encima del canvas.
+         La línea de costa sí es de MapLibre (`line-color` de las capas de agua). */
       const TINTA = {
-        fondo: "#efe4d2",
-        agua: "#b8d4de",
-        /* Oliva apagado, tirando a gris. Un verde con saturación se lee como
-           "césped" y salta sobre el sepia como si fuera otra capa de datos. */
-        parque: "#dcdccb",
-        edificio: "#e6dac6",
-        edificioBorde: "#d9cab2",
-        viaPrincipal: "#fffaf1",
-        viaSecundaria: "#fbf4e8",
-        viaBorde: "#e0cfb4",
-        etiqueta: "#5f5245",
-        etiquetaHalo: "#fffaf1",
+        fondo: "#1F242D",
+        /* El agua NO puede ser #0E1C28 plano: contra la pizarra #1F242D la
+           diferencia es de 17 niveles y el mar desaparece —se veía negro y
+           sin forma en Zona Hotelera—. Se usa un turquesa marino un paso más
+           arriba como tono base; el degradado a #185868 lo remata la capa CSS
+           `.mt-map__sea`, y la línea de costa turquesa pastel dibuja el
+           contorno, que es lo que hace legible la silueta de Cancún. */
+        agua: "#12293A",
+        aguaAlta: "#185868",
+        costa: "#5AC8D0",
+        /* Arena: gris cálido apagado. No es el marfil del tema claro; en
+           pizarra, una playa clara brillaría como un foco. */
+        arena: "#3A3F45",
+        parque: "#2A3C38",
+        edificio: "#252B35",
+        edificioBorde: "#2E3641",
+        viaPrincipal: "#5A6472",
+        viaSecundaria: "#434B59",
+        viaBorde: "#3A414D",
+        etiqueta: "#A7B6C4",
+        etiquetaHalo: "#1F242D",
       };
       /* Pinta UNA capa. Todo va dentro para que un fallo se quede en esa
          capa y no tumbe el resto. */
@@ -1450,6 +1551,11 @@ export default {
            (park, landcover_wood, landcover_grass, landuse_pitch...). */
         const esParque =
           /park|wood|grass|forest|vegetation|cemeter|pitch|golf|track|landcover|landuse_|sand|wetland/i.test(id);
+        /* La ARENA va aparte. Al caer en la regla de "parque" se teñía de
+           salvia y dejaba una franja verde oliva pegada a la costa que
+           ensuciaba justo el borde que la línea turquesa tiene que dibujar.
+           En el Caribe de noche la arena es gris claro, no vegetación. */
+        const esArena = /sand|beach|dune/i.test(id);
         /* Residencial/mancha urbana: se iguala al fondo. Si se deja caer en la
            regla de "parque", el suelo habitado se tiñe de verde y compite con
            las áreas verdes reales. */
@@ -1506,6 +1612,13 @@ export default {
             if (map.getPaintProperty(id, "fill-opacity") !== undefined) {
               map.setPaintProperty(id, "fill-opacity", 1);
             }
+          } else if (esArena) {
+            /* Gris arena apagado: se distingue del suelo (#1F242D) lo justo
+               para leerse como playa, sin competir con el agua. */
+            map.setPaintProperty(id, "fill-color", TINTA.arena);
+            if (map.getPaintProperty(id, "fill-opacity") !== undefined) {
+              map.setPaintProperty(id, "fill-opacity", 1);
+            }
           } else if (esParque) map.setPaintProperty(id, "fill-color", TINTA.parque);
           else if (esEdificio) {
             map.setPaintProperty(id, "fill-color", TINTA.edificio);
@@ -1518,8 +1631,18 @@ export default {
 
         /* Las capas de línea son vías, bordes de agua o rejilla. */
         if (map.getPaintProperty(id, "line-color") === undefined) return;
-        if (esAgua) map.setPaintProperty(id, "line-color", TINTA.agua);
-        else if (esViaPrincipal) {
+        if (esAgua) {
+          /* LÍNEA DE COSTA en turquesa pastel: es lo que dibuja el contorno de
+             Cancún sobre la pizarra. Sin ella, el mar y el suelo se funden y
+             la isla desaparece. Va opaca y con el trazo del estilo, que es
+             fino: a media opacidad se perdía en las zonas de agua grandes. */
+          map.setPaintProperty(id, "line-color", TINTA.costa);
+          if (map.getPaintProperty(id, "line-opacity") !== undefined) {
+            map.setPaintProperty(id, "line-opacity", 0.9);
+          }
+          return;
+        }
+        if (esViaPrincipal) {
           map.setPaintProperty(id, "line-color", TINTA.viaPrincipal);
         } else if (esVia) {
           map.setPaintProperty(id, "line-color", TINTA.viaSecundaria);
@@ -1551,17 +1674,13 @@ export default {
         if (!map || map.getSource("mt-route")) return;
 
         /* ---- El mapa también entra en la paleta -------------------------
-           El estilo "liberty" de OpenFreeMap es frío: papel casi blanco,
-           agua azul eléctrico, parques verde menta. Puesto junto a una hoja
-           cálida, la pantalla se partía en dos climas y ningún acento podía
-           ganar.
+           El estilo "liberty" de OpenFreeMap viene con papel casi blanco,
+           agua azul eléctrico y parques verde menta: en un móvil de noche eso
+           es una lámpara encendida. Aquí se repinta a PIZARRA OSCURA con el
+           mar Caribe de fondo y el turquesa pastel como único acento frío.
 
-           Aquí se repinta a papel sepia: suelo marfil cálido, agua azul
-           sereno (la única agua de la vista, igual que el pin del pasajero
-           es el único frío), parques oliva apagado y vías en blanco cálido.
-           Un solo mundo cálido con un acento frío; así el coral del destino
-           resalta sin gritar. Se recorre POR ID de capa y se filtra por tipo,
-           que es lo que sobrevive a cualquier estilo base. */
+           Se recorre POR ID de capa y se filtra por tipo, que es lo que
+           sobrevive a cualquier estilo base. La tinta vive en `TINTA`. */
         map.addSource("mt-route", {
           type: "geojson",
           /* `lineMetrics` es obligatorio para `line-gradient`: sin él la capa
@@ -1570,19 +1689,42 @@ export default {
           data: { type: "FeatureCollection", features: [] },
         });
 
-        /* Ruta en CORAL PROFUNDO. El casing no es blanco puro sino papel
-           cálido: sobre un mapa sepia, un blanco frío se veía como un recorte
-           pegado encima. Lo que hace el casing es separar la ruta del suelo,
-           y eso lo consigue igual con el tono del propio papel. */
+        /* ---- Mar en DEGRADADO ------------------------------------------
+           El estilo base ya trae las capas de agua; aquí se les da el
+           degradado. En vez de pelearse con el polígono de la costa de
+           OpenMapTiles (que obligaría a copiarlo entero), se pinta UNA capa
+           `fill` propia por debajo de la ruta que cubre el área de servicio
+           completa y se desvanece hacia arriba: `agua` abajo, `aguaAlta`
+           arriba. Las capas de agua reales quedan encima con el tono
+           profundo, así que el resultado se lee como mar Caribe con
+           profundidad en el horizonte.
+
+           `line-gradient` no sirve aquí (solo funciona en líneas); para
+           relleno se usa `fill-color` con la opacidad justa para mezclarse. */
+        /* ---- Mar en DEGRADADO ------------------------------------------
+           El degradado #0E1C28 → #185868 NO se hace aquí. MapLibre no tiene
+           gradientes de relleno sobre `fill`, y falsearlos con una capa
+           geojson inventada encima del estilo base rompía el agua real de
+           OpenMapTiles (la tapaba antes de que se pintara).
+
+           El mar se resuelve en CSS, con una capa `mt-map__sea` sobre el
+           canvas: un degradado vertical con `mix-blend-mode: multiply` que
+           tiñe SOLO las zonas donde el mapa ya es agua oscura. Ver view.css.
+           Aquí solo se deja el agua plana del estilo en el tono profundo. */
+
+        /* Ruta en CIAN / TURQUESA PASTEL LUMINOSO. El casing es pizarra oscura
+           (no blanco): sobre un mapa oscuro un contorno claro se ve como un
+           tubo de neón, y lo que hace el casing es SEPARAR la ruta del suelo.
+           El oscuro separa igual y deja que el cian sea el único que brilla. */
         map.addLayer({
           id: "mt-route-casing",
           type: "line",
           source: "mt-route",
           layout: { "line-cap": "round", "line-join": "round" },
           paint: {
-            "line-color": "#fffaf1",
+            "line-color": "#0E161D",
             "line-width": 10,
-            "line-opacity": 0.95,
+            "line-opacity": 0.85,
             /* Desenfocado: no es una segunda línea, es la separación entre la
                ruta y el mapa. */
             "line-blur": 0.4,
@@ -1594,21 +1736,21 @@ export default {
           source: "mt-route",
           layout: { "line-cap": "round", "line-join": "round" },
           paint: {
-            "line-color": "#7fd8d0",
+            "line-color": "#44C8CD",
             "line-width": 5.5,
           },
         });
-        /* Reflejo cálido en el primer tramo: da volumen a la línea y marca de
-           dónde sale el viaje. */
+        /* Halo del primer tramo: cian más claro y difuso. Marca de dónde sale
+           el viaje y da volumen sin aportar un segundo color. */
         map.addLayer({
           id: "mt-route-glow",
           type: "line",
           source: "mt-route",
           layout: { "line-cap": "round", "line-join": "round" },
           paint: {
-            "line-color": "#ffd9a8",
+            "line-color": "#8FE6EA",
             "line-width": 2,
-            "line-opacity": 0.22,
+            "line-opacity": 0.3,
             "line-blur": 1.6,
           },
         });
@@ -2043,7 +2185,7 @@ export default {
           direccion: place.address || null,
         });
         clearMarkers("destination");
-        setMarker("destination", place.center, nombreLugar(place));
+        setMarker("destination", place.center, nombreLugar(place), place);
         if (input) input.value = place.name && place.name.length > 2 ? place.name : (place.address || place.name || "");
         if (resultsEl) {
           resultsEl.hidden = true;
@@ -2410,6 +2552,18 @@ export default {
           summaryEl.textContent = `${servicio.name} a ${paraResumen} · pagas con ${pago.toLowerCase()}`;
         }
         if (routeDestEl) {
+          /* ÍCONO DEL DESTINO: el mismo que el pin del mapa, resuelto con la
+             misma función. Sin esto la fila mostraba siempre la palmera aunque
+             el pin del mapa fuera un barco. El `data-ico` permite verificar en
+             pruebas que mapa y tarjeta coinciden. */
+          if (destIconEl) {
+            const icono = iconoDe(destination);
+            if (destIconEl.dataset.ico !== icono.id) {
+              destIconEl.innerHTML = icono.svg;
+              destIconEl.dataset.ico = icono.id;
+            }
+            destIconEl.setAttribute("aria-label", icono.label);
+          }
           /* Dos líneas: el nombre arriba y la calle/zona abajo, sin repetir
              texto. Si el nombre es solo la dirección completa, se recorta a
              su primera parte (antes de la primera coma) para que destaque lo
