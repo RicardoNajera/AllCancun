@@ -924,12 +924,10 @@ body:has(.screen.mt-fullbleed) .install-button {
   inset: 0;
   z-index: 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
   pointer-events: none;
-  background: #1b2730;
+  background: transparent;
   transition: opacity 420ms var(--ease-out), visibility 0s linear 420ms;
 }
 
@@ -954,15 +952,7 @@ body:has(.screen.mt-fullbleed) .install-button {
 
 @keyframes mt-cargando-latido { 0%, 100% { opacity: 1; } }
 
-.mt-map__cargando-texto {
-  position: relative;
-  z-index: 1;
-  margin: 0;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  color: rgba(255, 255, 255, 0.7);
-  text-align: center;
-}
+.mt-map__cargando-texto { display: none; }
 
 .mt-mapa-listo .mt-map__cargando {
   opacity: 0;

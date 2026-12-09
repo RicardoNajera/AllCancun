@@ -344,7 +344,6 @@ export default {
         <section class="mt-map" aria-label="Mapa de la zona">
           <div class="mt-map__cargando" data-map-cargando aria-hidden="true">
             <span class="mt-map__cargando-icono"></span>
-            <p class="mt-map__cargando-texto" data-map-cargando-texto>Cargando…</p>
           </div>
 
           <div class="mt-map__canvas" id="mt-map-canvas" role="application"
@@ -2055,8 +2054,6 @@ export default {
           marcarUbicacionResuelta();
           return;
         }
-        if (!mapaPintado && textoCargando) textoCargando.textContent = "Cargando…";
-        if (mapaPintado && textoCargando) textoCargando.textContent = "Ubicándote…";
         navigator.geolocation.getCurrentPosition(
           (pos) => {
             const { longitude: lng, latitude: lat } = pos.coords;
