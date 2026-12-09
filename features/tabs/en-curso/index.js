@@ -66,7 +66,7 @@ export default {
           };
           requestAnimationFrame(() =>
             requestAnimationFrame(() => {
-              temporizador = window.setTimeout(retirar, 900);
+              temporizador = window.setTimeout(retirar, 260);
             })
           );
         }
