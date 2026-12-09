@@ -2464,6 +2464,9 @@ export default {
       /* Primera medida tras el layout inicial (requestAnimationFrame, porque al
          montar la hoja todavía no tiene alto). */
       requestAnimationFrame(sincronizaAltoDelEje);
+      if (ejeConector) new ResizeObserver(sincronizaAltoDelEje).observe(ejeConector);
+
+
 
       var irA = (nuevo) => {
         if (!PASOS.includes(nuevo)) return;
@@ -2482,6 +2485,7 @@ export default {
            punto viajero vuelva a arrancar, para que el recorrido termine justo
            en la bolita y no a medio riel. */
         sincronizaAltoDelEje();
+        requestAnimationFrame(sincronizaAltoDelEje);
 
         /* La hoja cambia de alto en cada paso; se revela para que el título
            nuevo quede a la vista aunque se viniera desplazado. */
