@@ -888,20 +888,23 @@ body:has(.screen.mt-fullbleed) .install-button {
 .mt-map__cargando {
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: 5;
   display: flex;
   align-items: center;
   justify-content: center;
   pointer-events: none;
-  background: transparent;
-  transition: opacity 420ms var(--ease-out), visibility 0s linear 420ms;
+  background: var(--mt-slate);
+  transition: opacity 260ms ease-out, visibility 0s linear 260ms;
 }
 
-.mt-map__cargando::before { content: none; }
+.mt-map:not(.mt-mapa-listo) ~ .mt-sheet,
+.mt-app:not(:has(.mt-mapa-listo)) .mt-sheet,
+.mt-app:not(:has(.mt-mapa-listo)) .brand {
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
 
 .mt-map__cargando-icono {
-  position: relative;
-  z-index: 1;
   width: 34px;
   height: 34px;
   border-radius: 50%;
@@ -915,8 +918,6 @@ body:has(.screen.mt-fullbleed) .install-button {
 }
 
 .mt-map__cargando-icono svg { display: none; }
-
-@keyframes mt-cargando-latido { 0%, 100% { opacity: 1; } }
 
 .mt-map__cargando-texto { display: none; }
 

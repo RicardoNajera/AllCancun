@@ -836,42 +836,17 @@ export default {
 
       const mapEl = $(".mt-map");
       const capaCargando = $("[data-map-cargando]");
-      const textoCargando = $("[data-map-cargando-texto]");
       let mapaPintado = false;
-      let ubicacionResuelta = false;
-      let cargandoRetirada = false;
 
-      const retirarCargando = (motivo) => {
-        if (cargandoRetirada) return;
-        if (!mapaPintado || !ubicacionResuelta) return;
-        cargandoRetirada = true;
-        mapEl?.classList.add("mt-mapa-listo");
-        if (capaCargando) capaCargando.setAttribute("aria-hidden", "true");
-        if (window.__MT_DEBUG__) {
-          console.info("[mt] mapa listo:", motivo || "mapa + ubicación");
-        }
-      };
-      const topeCargando = window.setTimeout(() => {
-        if (cargandoRetirada) return;
-        if (!mapaPintado) return;
-        ubicacionResuelta = true;
-        retirarCargando("tope de 9 s con el GPS pendiente");
-      }, 9000);
-
-      const marcarMapaPintado = (motivo) => {
+      const marcarMapaPintado = () => {
         if (mapaPintado) return;
         mapaPintado = true;
-        retirarCargando(motivo);
+        mapEl?.classList.add("mt-mapa-listo");
+        if (capaCargando) capaCargando.setAttribute("aria-hidden", "true");
       };
 
-      const marcarUbicacionResuelta = () => {
-        ubicacionResuelta = true;
-        retirarCargando("GPS contestó");
-      };
 
-      window.addEventListener("pagehide", () => window.clearTimeout(topeCargando), {
-        once: true,
-      });
+      window.setTimeout(marcarMapaPintado, 8000);
 
       /* Respaldo visible: el mapa nunca queda negro en silencio */
       const mapFallback = $("[data-map-fallback]");
@@ -884,9 +859,7 @@ export default {
           const text = mapFallback.querySelector("[data-map-fallback-text]");
           if (text && msg) text.textContent = msg;
         }
-        ubicacionResuelta = true;
-        mapaPintado = true;
-        retirarCargando("respaldo de error");
+        marcarMapaPintado();
       };
       /* ---------- Mapa ---------- */
       const setMarker = (kind, point, label, place) => {
@@ -1847,7 +1820,7 @@ export default {
             // Si la ubicación llegó antes que el mapa, pintamos el origen ahora
             clearMarkers("origin");
             setMarker("origin", origin, "Mi ubicación");
-            marcarMapaPintado("evento load");
+            marcarMapaPintado();
           });
 
           map.once("styledata", () => {
@@ -1860,7 +1833,7 @@ export default {
               }
               ensureRouteLayers();
               hideMapFallback();
-              marcarMapaPintado("styledata");
+              marcarMapaPintado();
             }
           });
 
@@ -2051,7 +2024,6 @@ export default {
       const detectLocation = () => {
         if (!navigator.geolocation) {
           setError("Tu navegador no permite geolocalización. Escribe tu destino igual.");
-          marcarUbicacionResuelta();
           return;
         }
         navigator.geolocation.getCurrentPosition(
@@ -2067,7 +2039,6 @@ export default {
 
             setError("");
             if (destination) planTrip();
-            marcarUbicacionResuelta();
           },
           (error) => {
             const denied = error?.code === 1;
@@ -2076,7 +2047,6 @@ export default {
                 ? "Bloqueaste la ubicación. Actívala en el candado de la barra de direcciones para usar tu punto de partida real."
                 : "No pudimos leer tu ubicación. Usamos el centro de Cancún como origen."
             );
-            marcarUbicacionResuelta();
           },
           { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
         );
