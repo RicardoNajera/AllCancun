@@ -126,7 +126,7 @@
    34px, que gana sobre el colchón. Solo actúa donde env() es 0 — Android. */
 @media (hover: none) and (pointer: coarse) {
   :root {
-    --safe-system-bottom: max(env(safe-area-inset-bottom, 0px), 34px);
+    --safe-system-bottom: max(env(safe-area-inset-bottom, 0px), 18px);
   }
 }
 
@@ -134,6 +134,6 @@
    mitad, que sigue cubriendo la barra de gestos. */
 @media (hover: none) and (pointer: coarse) and (max-height: 480px) {
   :root {
-    --safe-system-bottom: max(env(safe-area-inset-bottom, 0px), 18px);
+    --safe-system-bottom: max(env(safe-area-inset-bottom, 0px), 10px);
   }
 }
