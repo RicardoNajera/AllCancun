@@ -102,7 +102,7 @@ export function composeReply(ctx, ranking, { probe, seed = 0, raw = "" } = {}) {
 
 /* Sugerencias de seguimiento: lo que de verdad se suele querer después */
 function suggestFor(ctx) {
-  if (ctx.domain === "transport") return ["Cuánto cuesta", "Abrir Mototaxis", "Otro traslado"];
+  if (ctx.domain === "transport") return ["Cuánto cuesta", "Abrir Viajes", "Otro traslado"];
   if (ctx.domain === "repair" || ctx.domain === "health") {
     return ["Abrir la categoría", "Ver Comercios", "Necesito un mototaxi"];
   }

@@ -23,7 +23,7 @@ export const categories = [
   { id: "comida", title: "Comida", caption: "Pide y recibe en casa" },
   { id: "tianguis", title: "Tianguis", caption: "Puestos y mercado local" },
   { id: "comercios", title: "Comercios", caption: "Tiendas de tu zona" },
-  { id: "mototaxis", title: "Mototaxis", caption: "Traslados por la ciudad" },
+  { id: "mototaxis", title: "Viajes", caption: "Traslados por la ciudad" },
   { id: "mantenimiento", title: "Mantenimiento", caption: "Servicio técnico residencial" },
   { id: "mujeres", title: "Solo Mujeres", caption: "Belleza, moda y compra local" },
   { id: "hombres", title: "Solo Hombres", caption: "Calzado, ropa y servicios" },

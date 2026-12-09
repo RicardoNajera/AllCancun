@@ -17,7 +17,7 @@ const NOMBRES = {
   hombres: "Caballeros",
   estudiantes: "Estudiantes",
   tianguis: "Tianguis",
-  mototaxis: "Mototaxis",
+  mototaxis: "Viajes",
 };
 
 export const nombreCategoria = (id) => NOMBRES[id] || "Comercio";

@@ -9,7 +9,7 @@ const photos = (prefix, count) =>
 export const categories = [
   {
     id: "mototaxis",
-    title: "Mototaxis",
+    title: "Viajes",
     caption: "Traslados por la ciudad",
     icon: "viajes",
     accent: "viajes",

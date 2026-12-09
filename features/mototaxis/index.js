@@ -154,7 +154,6 @@ const destinoPinIcon = (icono, ref) => `
 /* Contador para que cada pin de destino tenga gradientes propios. */
 let destinoPinSeq = 0;
 
-
 /* Iconos por categoría de lugar: la lista se lee de un vistazo,
  * como en Google Maps (parque, tienda, comida, salud, playa…). */
 const CATEGORY_ICONS = {
@@ -256,11 +255,9 @@ const kawaiiPinIcon = `
     </g>
   </svg>`;
 
-
 /* Anillos de sonar del pasajero. Van en el elemento del marcador, no dentro
    del svg, para poder animarlos con transform sin tocar el dibujo. */
 const sonarRings = `<span class="mt-sonar" aria-hidden="true"></span>`;
-
 
 /* Pin del centro en modo "pon tu ubicación": la MISMA forma que el pin del
    origen, pero sin la mancha de halo (el halo es del GPS, no del punto que se
@@ -345,6 +342,11 @@ export default {
     const html = `
       <div class="fv-body mt-body mt-app" data-step="destino" data-dock-material="dark">
         <section class="mt-map" aria-label="Mapa de la zona">
+          <div class="mt-map__cargando" data-map-cargando aria-hidden="true">
+            <span class="mt-map__cargando-icono">${pinIcon}</span>
+            <p class="mt-map__cargando-texto" data-map-cargando-texto>Cargando el mapa…</p>
+          </div>
+
           <div class="mt-map__canvas" id="mt-map-canvas" role="application"
                aria-label="Mapa interactivo de Cancún"></div>
 
@@ -833,6 +835,45 @@ export default {
         );
       };
 
+      const mapEl = $(".mt-map");
+      const capaCargando = $("[data-map-cargando]");
+      const textoCargando = $("[data-map-cargando-texto]");
+      let mapaPintado = false;
+      let ubicacionResuelta = false;
+      let cargandoRetirada = false;
+
+      const retirarCargando = (motivo) => {
+        if (cargandoRetirada) return;
+        if (!mapaPintado || !ubicacionResuelta) return;
+        cargandoRetirada = true;
+        mapEl?.classList.add("mt-mapa-listo");
+        if (capaCargando) capaCargando.setAttribute("aria-hidden", "true");
+        if (window.__MT_DEBUG__) {
+          console.info("[mt] mapa listo:", motivo || "mapa + ubicación");
+        }
+      };
+      const topeCargando = window.setTimeout(() => {
+        if (cargandoRetirada) return;
+        if (!mapaPintado) return;
+        ubicacionResuelta = true;
+        retirarCargando("tope de 9 s con el GPS pendiente");
+      }, 9000);
+
+      const marcarMapaPintado = (motivo) => {
+        if (mapaPintado) return;
+        mapaPintado = true;
+        retirarCargando(motivo);
+      };
+
+      const marcarUbicacionResuelta = () => {
+        ubicacionResuelta = true;
+        retirarCargando("GPS contestó");
+      };
+
+      window.addEventListener("pagehide", () => window.clearTimeout(topeCargando), {
+        once: true,
+      });
+
       /* Respaldo visible: el mapa nunca queda negro en silencio */
       const mapFallback = $("[data-map-fallback]");
       const hideMapFallback = () => {
@@ -844,6 +885,9 @@ export default {
           const text = mapFallback.querySelector("[data-map-fallback-text]");
           if (text && msg) text.textContent = msg;
         }
+        ubicacionResuelta = true;
+        mapaPintado = true;
+        retirarCargando("respaldo de error");
       };
       /* ---------- Mapa ---------- */
       const setMarker = (kind, point, label, place) => {
@@ -1207,7 +1251,6 @@ export default {
         assignedRider = null;
         root.classList.remove("mt-is-tracking", "mt-is-simulating");
       };
-
 
       const glideRider = (rider, to, durationMs = 2200) =>
         new Promise((resolve) => {
@@ -1678,7 +1721,6 @@ export default {
         }
       };
 
-
       const ensureRouteLayers = () => {
         if (!map || map.getSource("mt-route")) return;
 
@@ -1785,7 +1827,6 @@ export default {
           });
           if (window.__MT_DEBUG__) window.__mtMap = map;
 
-
           let styleReady = false;
           map.on("load", () => {
             styleReady = true;
@@ -1807,10 +1848,8 @@ export default {
             // Si la ubicación llegó antes que el mapa, pintamos el origen ahora
             clearMarkers("origin");
             setMarker("origin", origin, "Mi ubicación");
+            marcarMapaPintado("evento load");
           });
-
-
-
 
           map.once("styledata", () => {
             if (!styleReady) {
@@ -1822,6 +1861,7 @@ export default {
               }
               ensureRouteLayers();
               hideMapFallback();
+              marcarMapaPintado("styledata");
             }
           });
 
@@ -2012,8 +2052,11 @@ export default {
       const detectLocation = () => {
         if (!navigator.geolocation) {
           setError("Tu navegador no permite geolocalización. Escribe tu destino igual.");
+          marcarUbicacionResuelta();
           return;
         }
+        if (!mapaPintado && textoCargando) textoCargando.textContent = "Cargando el mapa…";
+        if (mapaPintado && textoCargando) textoCargando.textContent = "Buscando tu ubicación…";
         navigator.geolocation.getCurrentPosition(
           (pos) => {
             const { longitude: lng, latitude: lat } = pos.coords;
@@ -2025,10 +2068,9 @@ export default {
             // centro con el offset real disponible.
             centerOnUser(origin);
 
-
-
             setError("");
             if (destination) planTrip();
+            marcarUbicacionResuelta();
           },
           (error) => {
             const denied = error?.code === 1;
@@ -2037,6 +2079,7 @@ export default {
                 ? "Bloqueaste la ubicación. Actívala en el candado de la barra de direcciones para usar tu punto de partida real."
                 : "No pudimos leer tu ubicación. Usamos el centro de Cancún como origen."
             );
+            marcarUbicacionResuelta();
           },
           { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
         );

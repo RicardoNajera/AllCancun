@@ -5,7 +5,7 @@
 
 export const content = {
   eyebrow: "Movilidad local",
-  title: "Mototaxis",
+  title: "Viajes",
   lead: "Traslados cortos y de confianza dentro de tu colonia y hacia el centro.",
   status: "Rutas en preparación",
   cardTitle: "Estamos trazando las rutas",

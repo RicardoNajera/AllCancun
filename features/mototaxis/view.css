@@ -587,13 +587,7 @@ body:has(.screen.mt-fullbleed) .install-button {
 .mt-map__canvas {
   position: absolute;
   inset: 0;
-  /* MapLibre mide este nodo: si queda en 0 el mapa no pinta nada y solo se
-     ve el negro del fondo. El alto está garantizado por `.mt-map`.
-
-     SIN `z-index` a propósito: con uno, este nodo crearía su propio contexto
-     de apilamiento y ningún descendiente suyo —los pines— podría ponerse por
-     encima de la capa del mar, que es hermana suya. Sin z-index, los pines
-     compiten en el mismo nivel que `.mt-map__sea` y ganan con z-index 2. */
+  z-index: 1;
   min-height: 100%;
 }
 
@@ -924,6 +918,112 @@ body:has(.screen.mt-fullbleed) .install-button {
 .mt-is-cancelled .mt-riding__pulse::before,
 .mt-is-cancelled .mt-riding__pulse::after { animation: none; opacity: 0.18; }
 .mt-is-cancelled .mt-riding__bar { display: none; }
+
+.mt-map__cargando {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      120% 90% at 50% 0%,
+      rgba(24, 88, 104, 0.55) 0%,
+      rgba(24, 88, 104, 0.12) 42%,
+      transparent 70%
+    ),
+    var(--mt-slate);
+  transition: opacity 520ms var(--ease-out), visibility 0s linear 520ms;
+}
+
+.mt-map__cargando::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background-image:
+    repeating-linear-gradient(
+      14deg,
+      rgba(255, 255, 255, 0.055) 0 1px,
+      transparent 1px 54px
+    ),
+    repeating-linear-gradient(
+      -76deg,
+      rgba(255, 255, 255, 0.045) 0 1px,
+      transparent 1px 68px
+    ),
+    repeating-linear-gradient(
+      14deg,
+      rgba(255, 255, 255, 0.028) 0 1px,
+      transparent 1px 17px
+    );
+  -webkit-mask-image: radial-gradient(
+    42% 32% at 50% 46%,
+    #000 0%,
+    rgba(0, 0, 0, 0.45) 46%,
+    transparent 78%
+  );
+  mask-image: radial-gradient(
+    42% 32% at 50% 46%,
+    #000 0%,
+    rgba(0, 0, 0, 0.45) 46%,
+    transparent 78%
+  );
+  animation: mt-cargando-barrido 2.6s ease-in-out infinite;
+}
+
+@keyframes mt-cargando-barrido {
+  0%, 100% { opacity: 0.45; transform: scale(1) translateY(0); }
+  50% { opacity: 1; transform: scale(1.03) translateY(-4px); }
+}
+
+.mt-map__cargando-icono {
+  position: relative;
+  z-index: 1;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 0 0 0 rgba(147, 232, 238, 0.34);
+  animation: mt-cargando-latido 2s var(--ease-out) infinite;
+}
+
+.mt-map__cargando-icono svg { width: 22px; height: 22px; }
+
+@keyframes mt-cargando-latido {
+  0% { box-shadow: 0 0 0 0 rgba(147, 232, 238, 0.34); }
+  70% { box-shadow: 0 0 0 20px rgba(147, 232, 238, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(147, 232, 238, 0); }
+}
+
+.mt-map__cargando-texto {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.01em;
+  color: rgba(255, 255, 255, 0.72);
+  text-align: center;
+  text-shadow: 0 1px 12px rgba(8, 20, 32, 0.6);
+}
+
+.mt-mapa-listo .mt-map__cargando {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-map__cargando::before,
+  .mt-map__cargando-icono { animation: none; }
+}
 
 /* ---- Mapa sin conexión ---- */
 .mt-map__fallback {
