@@ -2458,8 +2458,21 @@ export default {
       const ejeConector = root.querySelector(".mt-route__track");
       var sincronizaAltoDelEje = () => {
         if (!ejeConector) return;
-        const alto = ejeConector.getBoundingClientRect().height;
-        if (alto > 0) ejeConector.style.setProperty("--mt-track-alto", `${alto}px`);
+        const eje = ejeConector.getBoundingClientRect();
+        if (eje.height <= 0) return;
+        ejeConector.style.setProperty("--mt-track-alto", `${eje.height}px`);
+        const centroEje = eje.top + eje.height / 2;
+        const medio = (sel) => {
+          const el = root.querySelector(sel);
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          if (r.height <= 0) return null;
+          return r.top + r.height / 2 - centroEje;
+        };
+        const desde = medio(".mt-route__dot--from");
+        const hasta = medio(".mt-route__dot--to");
+        if (desde !== null) ejeConector.style.setProperty("--mt-origen-y", `${desde}px`);
+        if (hasta !== null) ejeConector.style.setProperty("--mt-destino-y", `${hasta}px`);
       };
       /* Primera medida tras el layout inicial (requestAnimationFrame, porque al
          montar la hoja todavía no tiene alto). */

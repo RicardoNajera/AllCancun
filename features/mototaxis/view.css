@@ -1730,12 +1730,12 @@ body:has(.screen.mt-fullbleed) .install-button {
   top: 50%;
   width: 5px;
   height: 5px;
+  margin: -2.5px 0 0 -2.5px;
   border-radius: 50%;
   background: #9af2f5;
   box-shadow:
     0 0 8px rgba(68, 200, 205, 0.95),
     0 0 16px rgba(68, 200, 205, 0.5);
-  /* El -50% centra el propio punto sobre la coordenada elegida. */
   animation: mt-travel 2.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
@@ -1745,25 +1745,23 @@ body:has(.screen.mt-fullbleed) .install-button {
    ABAJO (fila 2). El recorrido va del usuario al destino, o sea sube. Antes
    iba al revés y el cliente veía al mototaxi acercándose cuando se alejaba.
 
-   Se apaga sólo en los extremos (opacity 0 al 0% y al 100%) para que el punto
-   nazca de la bolita del usuario, viaje y se disuelva en la del destino.
-
-   --alto es la altura real de la columna, la publica JS en el contenedor
-   (ver `sincronizaAltoDelEje` en index.js); si no está, cae en 26 px que es
-   el valor medido más común. */
+   --origen-y y --destino-y son las distancias REALES (medidas en JS) desde el
+   centro del eje hasta el centro del círculo de "Mi ubicación" y del destino.
+   Sin ellas el punto sólo recorría los pips de 4 px y nunca tocaba los
+   círculos de 20 px. */
 @keyframes mt-travel {
   0% {
-    transform: translate(-50%, calc(var(--mt-track-alto, 26px) / 2 - 2px));
+    transform: translateY(var(--mt-origen-y, 29px));
     opacity: 0;
   }
   10% { opacity: 1; }
   50% {
-    transform: translate(-50%, 0);
+    transform: translateY(0);
     opacity: 1;
   }
   90% { opacity: 1; }
   100% {
-    transform: translate(-50%, calc((var(--mt-track-alto, 26px) / 2 - 2px) * -1));
+    transform: translateY(var(--mt-destino-y, -14px));
     opacity: 0;
   }
 }
