@@ -444,7 +444,7 @@ body:has(.screen.mt-fullbleed) .install-button {
      de navegación. Esta barra ocupa su lugar cuando la hoja se esconde, así
      que necesita el mismo margen: sin él, "Usar esta ubicación" quedaba justo
      debajo de la barra de pestañas y no se podía tocar. */
-  bottom: calc(72px + env(safe-area-inset-bottom) + 8px);
+  bottom: calc(72px + var(--safe-system-bottom) + 8px);
   z-index: 6;
   padding: 14px;
   border-radius: var(--radius-md);
@@ -989,7 +989,7 @@ body:has(.screen.mt-fullbleed) .install-button {
   padding: var(--space-3) var(--space-5)
            /* La hoja termina por encima de la barra inferior: el mapa se
               extiende debajo, pero los botones no deben quedar tapados. */
-           calc(var(--space-5) + 72px + env(safe-area-inset-bottom));
+           calc(var(--space-5) + 72px + var(--safe-system-bottom));
   border-radius: 26px 26px 0 0;
   /* Cristal real: el color va en una capa aparte y el blur se aplica
      encima. Un fondo muy opaco mata el efecto y parece un panel gris. */
@@ -1126,7 +1126,7 @@ body:has(.screen.mt-fullbleed) .install-button {
   max-height: none;
   /* El sobrante se lee como profundidad, no como recuadro: el cristal se
      disuelve hacia la barra. */
-  padding-bottom: calc(var(--space-3) + 72px + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--space-3) + 72px + var(--safe-system-bottom));
 }
 
 /* Con resultados, la hoja crece justo lo que mide la lista: 3-4 entradas
@@ -1139,7 +1139,7 @@ body:has(.screen.mt-fullbleed) .install-button {
 /* La lista queda a ras del borde inferior de la hoja: así los resultados se
    leen pegados a la barra y no con un colchón de cristal. */
 .mt-app[data-step="destino"]:has(.mt-results:not([hidden])) .mt-sheet {
-  padding-bottom: calc(78px + env(safe-area-inset-bottom));
+  padding-bottom: calc(78px + var(--safe-system-bottom));
 }
 
 .mt-app[data-step="destino"]:has(.mt-results:not([hidden])) [data-step-panel="destino"] {
@@ -2455,7 +2455,7 @@ body:has(.screen.mt-fullbleed) .install-button {
 .mt-app[data-step="vehiculo"] [data-sheet],
 .mt-app[data-step="oferta"] [data-sheet],
 .mt-app[data-step="confirmar"] [data-sheet] {
-  padding-bottom: calc(var(--space-4) + 76px + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--space-4) + 76px + var(--safe-system-bottom));
 }
 
 /* ---- Paso de destino ---------------------------------------------------
@@ -2704,7 +2704,7 @@ body:has(.screen.mt-fullbleed) .install-button {
    veía corrida (20 px a un lado y 99 px al otro en tablet). */
 @media (min-width: 760px) {
   .mt-sheet {
-    inset: auto 0 calc(var(--space-5) + env(safe-area-inset-bottom)) 0;
+    inset: auto 0 calc(var(--space-5) + var(--safe-system-bottom)) 0;
     margin-inline: auto;
     width: min(420px, calc(100% - var(--space-5) * 2));
     max-height: min(78vh, 720px);
@@ -3052,7 +3052,7 @@ body:has(.screen.mt-fullbleed) .install-button {
    Continuar debe quedar visible, no debajo del cristal de la barra. Se
    reserva el alto del dock (68 px) más su aire inferior. */
 .mt-app[data-step="vehiculo"] .mt-sheet {
-  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  padding-bottom: calc(88px + var(--safe-system-bottom));
 }
 
 .mt-app[data-step="vehiculo"] .mt-step {
@@ -3312,7 +3312,7 @@ body:has(.screen.mt-fullbleed) .install-button {
   .mt-app[data-step="vehiculo"] [data-sheet],
   .mt-app[data-step="oferta"] [data-sheet],
   .mt-app[data-step="confirmar"] [data-sheet] {
-    padding-bottom: calc(var(--space-3) + 66px + env(safe-area-inset-bottom));
+    padding-bottom: calc(var(--space-3) + 66px + var(--safe-system-bottom));
   }
 
   /* Oferta: el monto y los chips en una sola pasada. */
@@ -3370,7 +3370,7 @@ body:has(.screen.mt-fullbleed) .install-button {
    ganando por orden se aplican estas. */
 @media (max-height: 720px) {
   .mt-app[data-step="vehiculo"] .mt-sheet {
-    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    padding-bottom: calc(76px + var(--safe-system-bottom));
   }
 
   .mt-app[data-step="vehiculo"] .mt-step {

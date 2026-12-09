@@ -1037,27 +1037,87 @@ export async function reverseGeocode(point, token, { signal } = {}) {
   }
 }
 
-/* ---------- Mapbox: Directions ---------- */
-export async function fetchRoute(from, to, token) {
-  if (!token) throw new Error("token");
+/* ---------- Ruteo por calles reales -------------------------------------
+ * DOS FUENTES, la primera que responda gana:
+ *
+ *   1. Mapbox Directions — solo si hay token. Es la mejor geometría, pero el
+ *      token vive en localStorage/config, así que en un dispositivo nuevo NO
+ *      existe. Ese era el bug: en el navegador de desarrollo se veía la ruta y
+ *      en cualquier otro teléfono solo aparecían los dos pines.
+ *
+ *   2. OSRM público (router.project-osrm.org) — sin llave, sin registro, sin
+ *      cuota por usuario. Es el router de OpenStreetMap y devuelve la misma
+ *      forma geojson, así que el resto del código no distingue de dónde vino.
+ *      Cobertura en Cancún es buena porque OSM tiene las calles mapeadas.
+ *
+ * Si el token falla por 401 (expirado) también se cae a OSRM: un token muerto
+ * no debe dejar al pasajero sin ruta.
+ *
+ * El resultado se etiqueta con `fuente` para poder trazarlo en consola.
+ */
+const OSRM_URL = "https://router.project-osrm.org/route/v1/driving";
+
+/* OSRM: misma salida normalizada que Mapbox, para que `drawRoute` no cambie. */
+async function fetchRouteOSRM(from, to) {
+  /* OSRM pide lng,lat y separa puntos con ";". */
   const coords = `${from.lng},${from.lat};${to.lng},${to.lat}`;
-  const url = new URL(`https://api.mapbox.com/directions/v5/mapbox/driving/${coords}`);
-  url.searchParams.set("access_token", token);
-  url.searchParams.set("geometries", "geojson");
+  const url = new URL(`${OSRM_URL}/${coords}`);
   url.searchParams.set("overview", "full");
-  url.searchParams.set("language", "es");
-  url.searchParams.set("steps", "false");
+  url.searchParams.set("geometries", "geojson");
 
   const res = await fetch(url);
-  if (!res.ok) throw new Error(res.status === 401 ? "token" : `directions ${res.status}`);
+  if (!res.ok) throw new Error(`osrm ${res.status}`);
   const data = await res.json();
+  if (data.code && data.code !== "Ok") throw new Error(`osrm ${data.code}`);
   const route = data.routes?.[0];
-  if (!route) throw new Error("Sin ruta disponible");
+  if (!route?.geometry?.coordinates?.length) throw new Error("Sin ruta disponible");
   return {
     geometry: route.geometry,
     distance: route.distance,
     duration: route.duration,
+    fuente: "osrm",
   };
+}
+
+/* Ruteo con respaldo: Mapbox si hay token, OSRM siempre disponible. */
+export async function fetchRoute(from, to, token) {
+  let errorMapbox = null;
+
+  if (token) {
+    try {
+      const coords = `${from.lng},${from.lat};${to.lng},${to.lat}`;
+      const url = new URL(`https://api.mapbox.com/directions/v5/mapbox/driving/${coords}`);
+      url.searchParams.set("access_token", token);
+      url.searchParams.set("geometries", "geojson");
+      url.searchParams.set("overview", "full");
+      url.searchParams.set("language", "es");
+      url.searchParams.set("steps", "false");
+
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(res.status === 401 ? "token" : `directions ${res.status}`);
+      const data = await res.json();
+      const route = data.routes?.[0];
+      if (!route) throw new Error("Sin ruta disponible");
+      return {
+        geometry: route.geometry,
+        distance: route.distance,
+        duration: route.duration,
+        fuente: "mapbox",
+      };
+    } catch (err) {
+      /* 401 = token inválido. Cualquier otro fallo (red, cuota, timeout)
+         también se intenta por OSRM antes de rendirse. */
+      errorMapbox = err;
+    }
+  }
+
+  try {
+    return await fetchRouteOSRM(from, to);
+  } catch (errOSRM) {
+    /* Ninguna fuente sirvió: se propaga el error de Mapbox si lo hubo, porque
+       su mensaje ("token") es el que el usuario sabe interpretar. */
+    throw errorMapbox || errOSRM;
+  }
 }
 
 /* ---------- Utilidades de formato ---------- */

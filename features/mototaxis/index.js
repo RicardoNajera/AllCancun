@@ -2071,16 +2071,16 @@ export default {
 
       const planTrip = async () => {
         if (!destination) return false;
-        if (!tokenActual()) {
-          traza("[mapa]", "ruta: sin token (se usa la tarifa estimada)");
-          setError("Agrega tu token de Mapbox para calcular la ruta.");
-          return false;
-        }
+        /* Ya NO se exige token: `fetchRoute` cae a OSRM (OpenStreetMap, sin
+           llave) cuando no hay clave de Mapbox. Antes, en un dispositivo nuevo
+           sin token guardado, aquí se abortaba con "Agrega tu token" y el
+           pasajero se quedaba sin línea en el mapa — solo veía los dos pines. */
         try {
           routeData = await fetchRoute(origin, destination.center, tokenActual());
           if (destroyed) return false;
           traza("[mapa]", "ruta calculada", {
             destino: destination.name,
+            fuente: routeData.fuente || "?",
             metros: Math.round(routeData.distance || 0),
             segundos: Math.round(routeData.duration || 0),
             tarifa: precioDeRuta(routeData.distance),

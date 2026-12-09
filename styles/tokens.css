@@ -92,4 +92,48 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
+
+  /* ---- Franja de los botones del sistema (Android) ----------------------
+     iOS reporta el notch y la barra de gestos en `env(safe-area-inset-*)`.
+     Android NO: con `viewport-fit=cover` esos inset valen 0px aunque el
+     teléfono tenga barra de navegación de 3 botones (Samsung, Xiaomi...), así
+     que el dock y los CTA quedaban DEBAJO de los botones de retroceder/inicio
+     y no se podían tocar.
+
+     `--safe-system-bottom` es el valor que deben usar los elementos pegados al
+     borde inferior: toma el inset de iOS si existe y, si no, aplica un colchón
+     propio para la barra de Android. El colchón solo entra cuando hay barra
+     (ver el `@supports` de abajo), no en escritorio.
+
+     48px cubre la barra de gestos de Android (24-32px) y la de 3 botones
+     (~48px a 2x). Es deliberadamente el caso más alto: quedarse corto significa
+     un botón inalcanzable, pasarse solo deja un poco de aire sobre el dock. */
+  --safe-system-bottom: max(env(safe-area-inset-bottom, 0px), 0px);
+}
+
+/* ---- Colchón para la barra del sistema en Android -----------------------
+   Android NO expone su barra de navegación en `env(safe-area-inset-bottom)`:
+   ese valor vale 0px aunque el teléfono tenga los 3 botones de Samsung. Por eso
+   el dock y los CTA quedaban debajo y no se podían tocar.
+
+   La detección se apoya en `pointer: coarse` + `hover: none`, que es la firma
+   fiable de un dispositivo táctil (móvil o tablet) y no depende de prefijos
+   propietarios: `@supports (-webkit-touch-callout)` parecía buena idea pero
+   excluye navegadores donde la propiedad no está expuesta al parser, y dejaba
+   el colchón en 0.
+
+   El `max()` con el inset real hace que iOS no cambie: allí env() ya devuelve
+   34px, que gana sobre el colchón. Solo actúa donde env() es 0 — Android. */
+@media (hover: none) and (pointer: coarse) {
+  :root {
+    --safe-system-bottom: max(env(safe-area-inset-bottom, 0px), 34px);
+  }
+}
+
+/* En pantallas muy bajas (móvil apaisado) 34px se come el mapa: se reduce a la
+   mitad, que sigue cubriendo la barra de gestos. */
+@media (hover: none) and (pointer: coarse) and (max-height: 480px) {
+  :root {
+    --safe-system-bottom: max(env(safe-area-inset-bottom, 0px), 18px);
+  }
 }

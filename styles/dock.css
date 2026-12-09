@@ -7,8 +7,11 @@
 
 :root {
   --dock-bar-height: 58px;
-  /* Alto reservado al fondo del scroll: barra + margen + safe area */
-  --dock-height: calc(var(--dock-bar-height) + var(--space-3) + var(--safe-bottom));
+  /* Alto reservado al fondo del scroll: barra + margen + franja del sistema.
+     Usa `--safe-system-bottom` (no `--safe-bottom`) porque en Android el inset
+     de iOS vale 0 y el dock quedaba pegado al borde, debajo de los botones
+     físicos de retroceder/inicio. Ver la explicación en tokens.css. */
+  --dock-height: calc(var(--dock-bar-height) + var(--space-3) + var(--safe-system-bottom));
 
   /* ---- Material de iOS -------------------------------------------------
      La tab bar de iOS no es blanca: es un material "chrome" que hereda el
@@ -71,7 +74,7 @@
 .dock__bar {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--space-3) + var(--safe-bottom));
+  bottom: calc(var(--space-3) + var(--safe-system-bottom));
   z-index: 120;
   transform: translateX(-50%);
   display: grid;
