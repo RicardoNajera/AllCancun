@@ -53,22 +53,30 @@ export default {
       onMount(root) {
         const capa = root.querySelector("[data-tv-entrada]");
         let temporizador;
+        let tope;
+        let quitarOyente = () => {};
         if (capa) {
           document.body.appendChild(capa);
           const retirar = () => {
             if (!capa.isConnected) return;
+            quitarOyente();
+            window.clearTimeout(tope);
             capa.setAttribute("data-saliendo", "");
-            capa.addEventListener(
-              "animationend",
-              () => capa.remove(),
-              { once: true }
-            );
+            capa.addEventListener("animationend", () => capa.remove(), { once: true });
           };
-          requestAnimationFrame(() =>
-            requestAnimationFrame(() => {
-              temporizador = window.setTimeout(retirar, 260);
-            })
-          );
+          const arrancar = () => {
+            quitarOyente();
+            window.clearTimeout(tope);
+            temporizador = window.setTimeout(retirar, 260);
+          };
+          if (document.documentElement.dataset.mtUbicado === "1") {
+            requestAnimationFrame(() => requestAnimationFrame(arrancar));
+          } else {
+            const alUbicar = () => arrancar();
+            window.addEventListener("mt:ubicado", alUbicar, { once: true });
+            quitarOyente = () => window.removeEventListener("mt:ubicado", alUbicar);
+            tope = window.setTimeout(arrancar, 3500);
+          }
         }
 
         const cta = root.querySelector("[data-tab-go]");
@@ -77,6 +85,8 @@ export default {
 
         return () => {
           window.clearTimeout(temporizador);
+          window.clearTimeout(tope);
+          quitarOyente();
           if (cta) cta.removeEventListener("click", onClick);
           capa?.remove();
         };

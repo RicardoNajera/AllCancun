@@ -2036,12 +2036,16 @@ export default {
             // padding (que se desborda si el canvas es bajo), desplazamos el
             // centro con el offset real disponible.
             centerOnUser(origin);
+            document.documentElement.dataset.mtUbicado = "1";
+            window.dispatchEvent(new CustomEvent("mt:ubicado"));
 
             setError("");
             if (destination) planTrip();
           },
           (error) => {
             const denied = error?.code === 1;
+            document.documentElement.dataset.mtUbicado = "1";
+            window.dispatchEvent(new CustomEvent("mt:ubicado"));
             setError(
               denied
                 ? "Bloqueaste la ubicación. Actívala en el candado de la barra de direcciones para usar tu punto de partida real."
