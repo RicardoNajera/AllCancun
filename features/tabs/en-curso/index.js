@@ -14,6 +14,22 @@ export default {
 
   render({ navigate }) {
     const html = `
+      <div class="tv-entrada" data-tv-entrada aria-live="polite">
+        <div class="tv-entrada__anillo">
+          <span class="tv-entrada__punto">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M3 12h4l2.2-5.4a1.6 1.6 0 0 1 1.5-1h2.6a1.6 1.6 0 0 1 1.5 1L17 12h4" />
+              <path d="M5 12v4.2a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V12" />
+              <circle cx="7.5" cy="18.6" r="1.4" fill="currentColor" stroke="none" />
+              <circle cx="16.5" cy="18.6" r="1.4" fill="currentColor" stroke="none" />
+            </svg>
+          </span>
+        </div>
+        <p class="tv-entrada__texto">Preparando tu actividad</p>
+        <div class="tv-entrada__barra"><span></span></div>
+      </div>
+
       ${hero({
         eyebrow: content.eyebrow,
         title: content.title,
@@ -35,11 +51,35 @@ export default {
     return {
       html,
       onMount(root) {
+        const capa = root.querySelector("[data-tv-entrada]");
+        let temporizador;
+        if (capa) {
+          document.body.appendChild(capa);
+          const retirar = () => {
+            if (!capa.isConnected) return;
+            capa.setAttribute("data-saliendo", "");
+            capa.addEventListener(
+              "animationend",
+              () => capa.remove(),
+              { once: true }
+            );
+          };
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              temporizador = window.setTimeout(retirar, 900);
+            })
+          );
+        }
+
         const cta = root.querySelector("[data-tab-go]");
-        if (!cta) return;
-        const onClick = () => navigate?.(cta.dataset.tabGo);
-        cta.addEventListener("click", onClick);
-        return () => cta.removeEventListener("click", onClick);
+        const onClick = () => navigate?.(cta?.dataset.tabGo);
+        if (cta) cta.addEventListener("click", onClick);
+
+        return () => {
+          window.clearTimeout(temporizador);
+          if (cta) cta.removeEventListener("click", onClick);
+          capa?.remove();
+        };
       },
     };
   },
