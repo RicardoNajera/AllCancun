@@ -551,27 +551,7 @@ body:has(.screen.mt-fullbleed) .install-button {
    `pointer-events: none` es obligatorio: el mapa se arrastra y se hace zoom
    con gestos, y una capa que se come los toques deja el mapa muerto. */
 .mt-map__sea {
-  position: absolute;
-  inset: 0;
-  /* Encima del canvas y DEBAJO de pines, vehículos y controles. Los
-     marcadores de MapLibre se elevan a z-index 2 más abajo, así que el
-     degradado nunca tapa un pin. */
-  z-index: 1;
-  pointer-events: none;
-  /* Arriba turquesa marino, abajo el tono profundo: es el sentido real del
-     mar (más claro hacia el horizonte). Con `multiply`, el tramo de arriba
-     ACLARA el agua del mapa y el de abajo la deja igual. */
-  background: linear-gradient(
-    180deg,
-    var(--mt-sea-2) 0%,
-    #1a4f63 28%,
-    #12384a 55%,
-    var(--mt-sea-1) 100%
-  );
-  mix-blend-mode: multiply;
-  /* Sin esto el navegador puede rasterizar en sRGB plano y perder el paso
-     suave; con `will-change` la capa se compone en GPU. */
-  will-change: opacity;
+  display: none;
 }
 
 /* ---- Pines y vehículos POR ENCIMA del degradado del mar -----------------
@@ -598,20 +578,7 @@ body:has(.screen.mt-fullbleed) .install-button {
    claras. Es un degradado, no un bloque: el mapa sigue viéndose. Tiene dos
    capas para que la transición sea larga y suave, sin corte visible. */
 .mt-map::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 40%;
-  pointer-events: none;
-  z-index: 1;
-  background:
-    linear-gradient(
-      to top,
-      rgba(22, 17, 12, 0.55) 0%,
-      rgba(22, 17, 12, 0.3) 35%,
-      rgba(22, 17, 12, 0.08) 70%,
-      transparent 100%
-    );
+  content: none;
 }
 
 /* Sin velo superior. Antes había un `.mt-map::before` con un degradado oscuro
