@@ -343,8 +343,8 @@ export default {
       <div class="fv-body mt-body mt-app" data-step="destino" data-dock-material="dark">
         <section class="mt-map" aria-label="Mapa de la zona">
           <div class="mt-map__cargando" data-map-cargando aria-hidden="true">
-            <span class="mt-map__cargando-icono">${pinIcon}</span>
-            <p class="mt-map__cargando-texto" data-map-cargando-texto>Cargando el mapa…</p>
+            <span class="mt-map__cargando-icono"></span>
+            <p class="mt-map__cargando-texto" data-map-cargando-texto>Cargando…</p>
           </div>
 
           <div class="mt-map__canvas" id="mt-map-canvas" role="application"
@@ -2055,8 +2055,8 @@ export default {
           marcarUbicacionResuelta();
           return;
         }
-        if (!mapaPintado && textoCargando) textoCargando.textContent = "Cargando el mapa…";
-        if (mapaPintado && textoCargando) textoCargando.textContent = "Buscando tu ubicación…";
+        if (!mapaPintado && textoCargando) textoCargando.textContent = "Cargando…";
+        if (mapaPintado && textoCargando) textoCargando.textContent = "Ubicándote…";
         navigator.geolocation.getCurrentPosition(
           (pos) => {
             const { longitude: lng, latitude: lat } = pos.coords;

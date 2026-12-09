@@ -927,81 +927,32 @@ body:has(.screen.mt-fullbleed) .install-button {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 14px;
   pointer-events: none;
-  background:
-    radial-gradient(
-      120% 90% at 50% 0%,
-      rgba(24, 88, 104, 0.55) 0%,
-      rgba(24, 88, 104, 0.12) 42%,
-      transparent 70%
-    ),
-    var(--mt-slate);
-  transition: opacity 520ms var(--ease-out), visibility 0s linear 520ms;
+  background: #1b2730;
+  transition: opacity 420ms var(--ease-out), visibility 0s linear 420ms;
 }
 
-.mt-map__cargando::before {
-  content: "";
-  position: absolute;
-  inset: -20%;
-  background-image:
-    repeating-linear-gradient(
-      14deg,
-      rgba(255, 255, 255, 0.055) 0 1px,
-      transparent 1px 54px
-    ),
-    repeating-linear-gradient(
-      -76deg,
-      rgba(255, 255, 255, 0.045) 0 1px,
-      transparent 1px 68px
-    ),
-    repeating-linear-gradient(
-      14deg,
-      rgba(255, 255, 255, 0.028) 0 1px,
-      transparent 1px 17px
-    );
-  -webkit-mask-image: radial-gradient(
-    42% 32% at 50% 46%,
-    #000 0%,
-    rgba(0, 0, 0, 0.45) 46%,
-    transparent 78%
-  );
-  mask-image: radial-gradient(
-    42% 32% at 50% 46%,
-    #000 0%,
-    rgba(0, 0, 0, 0.45) 46%,
-    transparent 78%
-  );
-  animation: mt-cargando-barrido 2.6s ease-in-out infinite;
-}
-
-@keyframes mt-cargando-barrido {
-  0%, 100% { opacity: 0.45; transform: scale(1) translateY(0); }
-  50% { opacity: 1; transform: scale(1.03) translateY(-4px); }
-}
+.mt-map__cargando::before { content: none; }
 
 .mt-map__cargando-icono {
   position: relative;
   z-index: 1;
-  width: 46px;
-  height: 46px;
-  display: grid;
-  place-items: center;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  color: rgba(255, 255, 255, 0.85);
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 0 0 0 rgba(147, 232, 238, 0.34);
-  animation: mt-cargando-latido 2s var(--ease-out) infinite;
+  border: 3px solid rgba(255, 255, 255, 0.16);
+  border-top-color: #93e8ee;
+  animation: mt-cargando-giro 800ms linear infinite;
 }
 
-.mt-map__cargando-icono svg { width: 22px; height: 22px; }
-
-@keyframes mt-cargando-latido {
-  0% { box-shadow: 0 0 0 0 rgba(147, 232, 238, 0.34); }
-  70% { box-shadow: 0 0 0 20px rgba(147, 232, 238, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(147, 232, 238, 0); }
+@keyframes mt-cargando-giro {
+  to { transform: rotate(360deg); }
 }
+
+.mt-map__cargando-icono svg { display: none; }
+
+@keyframes mt-cargando-latido { 0%, 100% { opacity: 1; } }
 
 .mt-map__cargando-texto {
   position: relative;
@@ -1009,10 +960,8 @@ body:has(.screen.mt-fullbleed) .install-button {
   margin: 0;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.01em;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255, 255, 255, 0.7);
   text-align: center;
-  text-shadow: 0 1px 12px rgba(8, 20, 32, 0.6);
 }
 
 .mt-mapa-listo .mt-map__cargando {
@@ -1021,8 +970,7 @@ body:has(.screen.mt-fullbleed) .install-button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mt-map__cargando::before,
-  .mt-map__cargando-icono { animation: none; }
+  .mt-map__cargando-icono { animation-duration: 2.4s; }
 }
 
 /* ---- Mapa sin conexión ---- */
