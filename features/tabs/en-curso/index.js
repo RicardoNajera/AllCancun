@@ -57,10 +57,12 @@ export default {
         let quitarOyente = () => {};
         if (capa) {
           document.body.appendChild(capa);
+          document.documentElement.setAttribute("data-tv-transicion", "");
           const retirar = () => {
             if (!capa.isConnected) return;
             quitarOyente();
             window.clearTimeout(tope);
+            document.documentElement.removeAttribute("data-tv-transicion");
             capa.setAttribute("data-saliendo", "");
             capa.addEventListener("animationend", () => capa.remove(), { once: true });
           };
@@ -87,6 +89,7 @@ export default {
           window.clearTimeout(temporizador);
           window.clearTimeout(tope);
           quitarOyente();
+          document.documentElement.removeAttribute("data-tv-transicion");
           if (cta) cta.removeEventListener("click", onClick);
           capa?.remove();
         };

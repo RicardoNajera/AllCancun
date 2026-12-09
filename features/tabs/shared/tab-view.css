@@ -364,6 +364,19 @@
 .tv-entrada__texto,
 .tv-entrada__barra { display: none; }
 
+.tv-entrada ~ .feature-view,
+.feature-view:has(.tv-entrada) {
+  animation: none;
+}
+
+html[data-tv-transicion] .feature-view,
+html[data-tv-transicion] .fv-hero,
+html[data-tv-transicion] .fv-badge,
+html[data-tv-transicion] .tv-body > *,
+html[data-tv-transicion] .tv-body > * > * {
+  animation: none !important;
+}
+
 .tv-entrada[data-saliendo] {
   animation: tv-entrada-out 460ms ease-in both;
 }
