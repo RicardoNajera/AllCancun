@@ -889,12 +889,9 @@ body:has(.screen.mt-fullbleed) .install-button {
   position: absolute;
   inset: 0;
   z-index: 5;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   pointer-events: none;
-  background: var(--mt-slate);
-  transition: opacity 260ms ease-out, visibility 0s linear 260ms;
+  background: #2b3540;
+  transition: opacity 420ms ease-out, visibility 0s linear 420ms;
 }
 
 .mt-map:not(.mt-mapa-listo) ~ .mt-sheet,
@@ -904,30 +901,13 @@ body:has(.screen.mt-fullbleed) .install-button {
   backdrop-filter: blur(10px);
 }
 
-.mt-map__cargando-icono {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 3px solid rgba(255, 255, 255, 0.16);
-  border-top-color: #93e8ee;
-  animation: mt-cargando-giro 800ms linear infinite;
-}
-
-@keyframes mt-cargando-giro {
-  to { transform: rotate(360deg); }
-}
-
-.mt-map__cargando-icono svg { display: none; }
+.mt-map__cargando-icono { display: none; }
 
 .mt-map__cargando-texto { display: none; }
 
 .mt-mapa-listo .mt-map__cargando {
   opacity: 0;
   visibility: hidden;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mt-map__cargando-icono { animation-duration: 2.4s; }
 }
 
 /* ---- Mapa sin conexión ---- */

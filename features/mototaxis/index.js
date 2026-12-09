@@ -841,10 +841,21 @@ export default {
       const marcarMapaPintado = () => {
         if (mapaPintado) return;
         mapaPintado = true;
-        mapEl?.classList.add("mt-mapa-listo");
-        if (capaCargando) capaCargando.setAttribute("aria-hidden", "true");
+        if (window.__MT_UBICADO__) return listo();
+        window.addEventListener(
+          "mt:ubicado",
+          () => {
+            window.setTimeout(listo, 500);
+          },
+          { once: true }
+        );
+        window.setTimeout(listo, 6000);
       };
 
+      const listo = () => {
+        mapEl?.classList.add("mt-mapa-listo");
+        capaCargando?.setAttribute("aria-hidden", "true");
+      };
 
       window.setTimeout(marcarMapaPintado, 8000);
 
@@ -2036,6 +2047,7 @@ export default {
             // padding (que se desborda si el canvas es bajo), desplazamos el
             // centro con el offset real disponible.
             centerOnUser(origin);
+            window.__MT_UBICADO__ = true;
             document.documentElement.dataset.mtUbicado = "1";
             window.dispatchEvent(new CustomEvent("mt:ubicado"));
 
@@ -2044,6 +2056,7 @@ export default {
           },
           (error) => {
             const denied = error?.code === 1;
+            window.__MT_UBICADO__ = true;
             document.documentElement.dataset.mtUbicado = "1";
             window.dispatchEvent(new CustomEvent("mt:ubicado"));
             setError(

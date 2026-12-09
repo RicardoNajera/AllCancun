@@ -351,13 +351,8 @@
   inset: 0;
   z-index: 9999;
   pointer-events: none;
-  background: radial-gradient(
-      120% 90% at 50% 8%,
-      #16293a 0%,
-      #0b1721 55%,
-      #060d14 100%
-    );
-  animation: tv-entrada-in 420ms ease-out both;
+  background: #2b3540;
+  animation: tv-entrada-in 180ms ease-out both;
 }
 
 .tv-entrada__anillo,

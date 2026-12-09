@@ -69,7 +69,7 @@ export default {
           const arrancar = () => {
             quitarOyente();
             window.clearTimeout(tope);
-            temporizador = window.setTimeout(retirar, 260);
+            temporizador = window.setTimeout(retirar, 60);
           };
           if (document.documentElement.dataset.mtUbicado === "1") {
             requestAnimationFrame(() => requestAnimationFrame(arrancar));
