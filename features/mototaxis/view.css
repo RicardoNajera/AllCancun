@@ -601,16 +601,15 @@ body:has(.screen.mt-fullbleed) .install-button {
   content: "";
   position: absolute;
   inset: auto 0 0 0;
-  height: 72%;
+  height: 40%;
   pointer-events: none;
   z-index: 1;
   background:
     linear-gradient(
       to top,
-      rgba(22, 17, 12, 0.9) 0%,
-      rgba(22, 17, 12, 0.74) 22%,
-      rgba(22, 17, 12, 0.42) 48%,
-      rgba(22, 17, 12, 0.14) 74%,
+      rgba(22, 17, 12, 0.55) 0%,
+      rgba(22, 17, 12, 0.3) 35%,
+      rgba(22, 17, 12, 0.08) 70%,
       transparent 100%
     );
 }
