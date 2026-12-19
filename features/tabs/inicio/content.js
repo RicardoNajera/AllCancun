@@ -6,7 +6,7 @@
 
 export const content = {
   eyebrow: "Bienvenido",
-  title: "Todo Cancún, en tu bolsillo",
+  title: "All Cancún, en tu bolsillo",
   lead: "Servicios, negocios y oficinas locales verificados. Sin intermediarios.",
   chips: ["100% local", "Cerca de ti"],
   sectionTitle: "¿Qué necesitas hoy?",

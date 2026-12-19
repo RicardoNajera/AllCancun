@@ -72,7 +72,7 @@ export function renderCategoryGrid(mount) {
     <section class="categories" aria-labelledby="categories-title">
       <div class="hero">
         <span class="hero__eyebrow">Bienvenido</span>
-        <h2 class="hero__title">Todo Cancún, en tu bolsillo</h2>
+        <h2 class="hero__title">All Cancún, en tu bolsillo</h2>
         <p class="hero__text">
           Servicios, negocios y oficios locales verificados. Sin intermediarios.
         </p>
