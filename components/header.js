@@ -48,6 +48,7 @@ export function renderHeader(mount) {
       <div class="brand">
         <div class="brand__text">
           <span class="brand__name">All Cancún</span>
+          <span class="brand__tagline">${escape("Toda la ciudad en un solo lugar")}</span>
         </div>
       </div>
     </header>
