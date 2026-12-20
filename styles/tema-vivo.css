@@ -330,10 +330,107 @@
   background-size: 220% 220%;
 }
 
+/* Oscurecido progresivo del borde inferior (la barra ya no aparece de golpe) */
+.dock::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 210px;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(5, 9, 12, 0.88) 0%,
+    rgba(5, 9, 12, 0.62) 26%,
+    rgba(5, 9, 12, 0.3) 56%,
+    rgba(5, 9, 12, 0) 100%
+  );
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  backdrop-filter: blur(14px) saturate(130%);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.72) 34%, rgba(0, 0, 0, 0.22) 70%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.72) 34%, rgba(0, 0, 0, 0.22) 70%, transparent 100%);
+  transition: background 900ms ease;
+}
+
+/* Cristal de la barra: más transparente y con entrada suave */
+:root {
+  --dock-material: rgba(22, 26, 30, 0.14);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --dock-material: rgba(24, 28, 32, 0.16);
+  }
+}
+
+.dock__bar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03)),
+    var(--dock-fill, var(--dock-material));
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  backdrop-filter: blur(24px) saturate(165%);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.18), 0 10px 26px -16px rgba(0, 0, 0, 0.85);
+  animation: dock-entrada 700ms var(--ease-out);
+}
+
+@keyframes dock-entrada {
+  from { opacity: 0; transform: translateX(-50%) translateY(16px) scale(0.98); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+/* Navidad: el borde inferior se vuelve verde bosque con un guiño dorado */
+:root[data-tema="navidad"] .dock::before {
+  background: linear-gradient(
+    to top,
+    rgba(3, 14, 10, 0.9) 0%,
+    rgba(4, 20, 14, 0.66) 26%,
+    rgba(5, 26, 18, 0.32) 56%,
+    rgba(5, 26, 18, 0) 100%
+  );
+}
+
+:root[data-tema="navidad"] .dock::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -50px;
+  width: 150%;
+  height: 140px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: radial-gradient(50% 62% at 50% 100%, rgba(255, 214, 102, 0.22), rgba(255, 214, 102, 0) 70%);
+}
+
+:root[data-tema="navidad"] .dock__bar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03)),
+    rgba(9, 33, 23, 0.5);
+  box-shadow: inset 0 0.5px 0 rgba(255, 214, 102, 0.2), 0 12px 28px -16px rgba(0, 0, 0, 0.9);
+}
+
+:root[data-tema="navidad"] .dock__bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 214, 102, 0.6), transparent);
+  animation: dock-luce 4.2s ease-in-out infinite;
+}
+
+@keyframes dock-luce {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   #app::before,
   .tema-part,
   .tema-bulbo {
+    animation: none;
+  }
+
+  .dock__bar {
     animation: none;
   }
 
