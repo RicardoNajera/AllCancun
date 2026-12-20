@@ -1,4 +1,4 @@
-const TOTAL = { navidad: 14, muertos: 10, patrias: 12, valentin: 9, madres: 10, verano: 10, normal: 5 };
+const TOTAL = { navidad: 10, muertos: 7, patrias: 8, valentin: 6, madres: 7, verano: 7, normal: 4 };
 const SIMBOLO = { navidad: "❄", muertos: "✿", patrias: "●", valentin: "♥", madres: "✿", verano: "○", normal: "" };
 
 function domingoPascua(anio) {

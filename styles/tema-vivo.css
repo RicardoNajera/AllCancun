@@ -779,3 +779,68 @@ html.ahorro .install-button {
     display: none;
   }
 }
+
+/* ===== Rendimiento: 120 fps sin costo ===== */
+.app-header,
+.dock__bar,
+.install-button {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+body:has(.hero--vivo) .app-header {
+  background-color: rgba(10, 13, 17, calc(var(--cabecera, 0) * 0.5));
+}
+
+:root[data-tema="navidad"] body:has(.hero--vivo) .app-header {
+  background-color: rgba(4, 22, 15, calc(var(--cabecera, 0) * 0.56));
+}
+
+:root {
+  --dock-material: rgba(16, 20, 24, 0.42);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --dock-material: rgba(18, 22, 26, 0.44);
+  }
+}
+
+:root[data-tema="navidad"] .dock__bar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03)),
+    rgba(9, 33, 23, 0.44);
+}
+
+.install-button {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04)),
+    rgba(16, 38, 34, 0.72);
+}
+
+.app-header,
+.dock__bar,
+.categories,
+.category-card {
+  contain: layout paint;
+}
+
+.category-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 284px;
+}
+
+.hero__aura,
+.hero__brillo,
+.hero__clima-icono {
+  animation: none !important;
+}
+
+.hero__brillo,
+.hero__aura--dos,
+.hero__aura--tres {
+  display: none;
+}
+
+.tema-part {
+  text-shadow: none;
+}
+
