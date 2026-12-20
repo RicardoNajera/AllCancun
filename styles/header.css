@@ -476,10 +476,6 @@ body:has(.hero--vivo) .app-header.is-scrolled {
   padding-bottom: var(--space-6);
   border: 1px solid var(--hero-borde);
   background: linear-gradient(140deg, #0f9aab 0%, #116d8a 46%, #0c1c2c 100%);
-  background-size: 220% 220%;
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  animation: hero-marea 18s ease-in-out infinite;
   transition: background 900ms ease, border-color 900ms ease, color 900ms ease;
 }
 
@@ -539,9 +535,7 @@ body:has(.hero--vivo) .app-header.is-scrolled {
 .hero__aura {
   position: absolute;
   border-radius: 50%;
-  filter: blur(26px);
   opacity: 0.55;
-  mix-blend-mode: screen;
 }
 
 .hero__aura--uno {
@@ -579,7 +573,7 @@ body:has(.hero--vivo) .app-header.is-scrolled {
   height: 200%;
   transform: rotate(18deg);
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
-  animation: hero-brillo 7.5s ease-in-out infinite;
+  animation: hero-brillo 16s ease-in-out infinite;
 }
 
 .hero__ola {
@@ -649,11 +643,22 @@ body:has(.hero--vivo) .app-header.is-scrolled {
 }
 
 .hero__latido {
+  position: relative;
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: var(--hero-accent, #8ef7e0);
-  animation: hero-latido 2.4s ease-out infinite;
+}
+
+.hero__latido::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 1.5px solid var(--hero-accent, #8ef7e0);
+  opacity: 0;
+  transform: scale(0.6);
+  animation: hero-latido 2.6s ease-out infinite;
 }
 
 .hero__spotlight {
@@ -694,9 +699,8 @@ body:has(.hero--vivo) .app-header.is-scrolled {
 }
 
 @keyframes hero-latido {
-  0% { box-shadow: 0 0 0 0 rgba(142, 247, 224, 0.55), 0 0 8px rgba(142, 247, 224, 0.9); }
-  70% { box-shadow: 0 0 0 8px rgba(142, 247, 224, 0), 0 0 8px rgba(142, 247, 224, 0.9); }
-  100% { box-shadow: 0 0 0 0 rgba(142, 247, 224, 0), 0 0 8px rgba(142, 247, 224, 0.9); }
+  0% { transform: scale(0.6); opacity: 0.65; }
+  70%, 100% { transform: scale(2.1); opacity: 0; }
 }
 
 @keyframes hero-marea {
@@ -720,9 +724,10 @@ body:has(.hero--vivo) .app-header.is-scrolled {
 }
 
 @keyframes hero-brillo {
-  0% { transform: translateX(-20%) rotate(18deg); opacity: 0; }
-  30% { opacity: 1; }
-  100% { transform: translateX(360%) rotate(18deg); opacity: 0; }
+  0%, 60% { transform: translateX(-25%) rotate(18deg); opacity: 0; }
+  66% { opacity: 1; }
+  92% { transform: translateX(340%) rotate(18deg); opacity: 0; }
+  100% { transform: translateX(340%) rotate(18deg); opacity: 0; }
 }
 
 @keyframes hero-ola {

@@ -1,4 +1,4 @@
-const TOTAL = { navidad: 26, muertos: 16, patrias: 20, valentin: 14, madres: 16, verano: 16, normal: 8 };
+const TOTAL = { navidad: 14, muertos: 10, patrias: 12, valentin: 9, madres: 10, verano: 10, normal: 5 };
 const SIMBOLO = { navidad: "❄", muertos: "✿", patrias: "●", valentin: "♥", madres: "✿", verano: "○", normal: "" };
 
 function domingoPascua(anio) {
@@ -103,7 +103,7 @@ function pintarLuces(festivo) {
 
   if (capa.childElementCount) return;
 
-  const total = 14;
+  const total = 10;
   for (let i = 0; i < total; i += 1) {
     const bulbo = document.createElement("span");
     bulbo.className = "tema-bulbo tono-" + (i % 4);
