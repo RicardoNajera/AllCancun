@@ -234,6 +234,7 @@ export async function montarHeroVivo(mount) {
   const tema = temaDe(condicion, ahora.getHours());
   hero.dataset.clima = condicion;
   hero.dataset.tema = tema;
+  hero.dataset.fiesta = document.documentElement.dataset.tema || "normal";
   hero.dataset.acento = "dia";
   if (gradosEl) gradosEl.textContent = String(grados);
   if (iconoEl) iconoEl.textContent = ICONO_CLIMA[condicion] || "☀️";
@@ -288,5 +289,7 @@ export async function montarHeroVivo(mount) {
   window.setInterval(() => {
     const t = temaDe(condicionDe(clima?.codigo ?? null), new Date().getHours());
     if (hero.dataset.tema !== t) hero.dataset.tema = t;
+    const fiesta = document.documentElement.dataset.tema || "normal";
+    if (hero.dataset.fiesta !== fiesta) hero.dataset.fiesta = fiesta;
   }, 5 * 60 * 1000);
 }

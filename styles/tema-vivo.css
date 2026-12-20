@@ -1,0 +1,307 @@
+/* All Cancún — Tema vivo global (fondo de toda la app, hora y temporada) */
+
+:root {
+  --tema-a: #0c1017;
+  --tema-b: #0b0e13;
+  --tema-c: #080a0f;
+  --tema-h1: rgba(47, 214, 196, 0.16);
+  --tema-h2: rgba(120, 95, 255, 0.18);
+  --tema-h3: rgba(255, 122, 89, 0.1);
+  --tema-texto: #f2f5f9;
+  --tema-texto-2: #9aa6b8;
+}
+
+/* Momento del día: mañana y día claros estilo Apple, tarde cálida, noche profunda */
+:root[data-momento="manana"] {
+  --tema-a: #ffffff;
+  --tema-b: #f5f9ff;
+  --tema-c: #eaf3fd;
+  --tema-h1: rgba(0, 122, 255, 0.12);
+  --tema-h2: rgba(48, 209, 197, 0.12);
+  --tema-h3: rgba(255, 204, 0, 0.08);
+  --tema-texto: #1d1d1f;
+  --tema-texto-2: rgba(29, 29, 31, 0.62);
+}
+
+:root[data-momento="dia"] {
+  --tema-a: #f8f9fc;
+  --tema-b: #f2f4f8;
+  --tema-c: #e9eef6;
+  --tema-h1: rgba(0, 122, 255, 0.12);
+  --tema-h2: rgba(52, 199, 89, 0.1);
+  --tema-h3: rgba(255, 45, 85, 0.07);
+  --tema-texto: #1d1d1f;
+  --tema-texto-2: rgba(29, 29, 31, 0.6);
+}
+
+:root[data-momento="tarde"] {
+  --tema-a: #fffaf3;
+  --tema-b: #fdf2ea;
+  --tema-c: #f7e7ef;
+  --tema-h1: rgba(255, 149, 0, 0.14);
+  --tema-h2: rgba(255, 45, 85, 0.1);
+  --tema-h3: rgba(175, 82, 222, 0.08);
+  --tema-texto: #1d1d1f;
+  --tema-texto-2: rgba(29, 29, 31, 0.6);
+}
+
+:root[data-momento="noche"] {
+  --tema-a: #0c1017;
+  --tema-b: #0b0e13;
+  --tema-c: #080a0f;
+  --tema-h1: rgba(47, 214, 196, 0.16);
+  --tema-h2: rgba(120, 95, 255, 0.18);
+  --tema-h3: rgba(255, 122, 89, 0.1);
+  --tema-texto: #f2f5f9;
+  --tema-texto-2: #9aa6b8;
+}
+
+/* Festejos: mandan sobre la hora del día */
+:root[data-tema="navidad"] {
+  --tema-a: #fffaf5;
+  --tema-b: #fdf4ee;
+  --tema-c: #f2f7f1;
+  --tema-h1: rgba(255, 59, 48, 0.11);
+  --tema-h2: rgba(52, 199, 89, 0.13);
+  --tema-h3: rgba(255, 204, 0, 0.12);
+  --tema-texto: #1d1d1f;
+  --tema-texto-2: rgba(29, 29, 31, 0.6);
+}
+
+:root[data-tema="navidad"][data-momento="noche"] {
+  --tema-a: #071b14;
+  --tema-b: #05120e;
+  --tema-c: #020806;
+  --tema-h1: rgba(255, 214, 102, 0.16);
+  --tema-h2: rgba(52, 199, 89, 0.14);
+  --tema-h3: rgba(255, 59, 48, 0.12);
+  --tema-texto: #f7f4ec;
+  --tema-texto-2: rgba(247, 244, 236, 0.62);
+}
+
+:root[data-tema="muertos"] {
+  --tema-a: #fff8f0;
+  --tema-b: #fdf1e4;
+  --tema-c: #f4ecfb;
+  --tema-h1: rgba(255, 149, 0, 0.14);
+  --tema-h2: rgba(175, 82, 222, 0.11);
+  --tema-h3: rgba(255, 45, 85, 0.07);
+  --tema-texto: #1d1d1f;
+  --tema-texto-2: rgba(29, 29, 31, 0.6);
+}
+
+:root[data-tema="patrias"] {
+  --tema-a: #f7fbf6;
+  --tema-b: #f1f7f0;
+  --tema-c: #f8f2f2;
+  --tema-h1: rgba(52, 199, 89, 0.14);
+  --tema-h2: rgba(255, 59, 48, 0.1);
+  --tema-h3: rgba(255, 255, 255, 0.2);
+  --tema-texto: #1d1d1f;
+  --tema-texto-2: rgba(29, 29, 31, 0.6);
+}
+
+:root[data-tema="valentin"] {
+  --tema-a: #fff6f9;
+  --tema-b: #fdeef4;
+  --tema-c: #fbe4ee;
+  --tema-h1: rgba(255, 45, 85, 0.14);
+  --tema-h2: rgba(255, 105, 180, 0.12);
+  --tema-h3: rgba(175, 82, 222, 0.08);
+  --tema-texto: #1d1d1f;
+  --tema-texto-2: rgba(29, 29, 31, 0.6);
+}
+
+:root[data-tema="madres"] {
+  --tema-a: #fff7fb;
+  --tema-b: #fdf0f7;
+  --tema-c: #f6ecfb;
+  --tema-h1: rgba(255, 105, 180, 0.14);
+  --tema-h2: rgba(175, 82, 222, 0.1);
+  --tema-h3: rgba(255, 204, 0, 0.08);
+  --tema-texto: #1d1d1f;
+  --tema-texto-2: rgba(29, 29, 31, 0.6);
+}
+
+:root[data-tema="pascua"] {
+  --tema-a: #fdfaf2;
+  --tema-b: #f8f4ea;
+  --tema-c: #f0f0fb;
+  --tema-h1: rgba(175, 82, 222, 0.1);
+  --tema-h2: rgba(255, 204, 0, 0.12);
+  --tema-h3: rgba(52, 199, 89, 0.08);
+  --tema-texto: #1d1d1f;
+  --tema-texto-2: rgba(29, 29, 31, 0.6);
+}
+
+:root[data-tema="verano"] {
+  --tema-a: #f7fdff;
+  --tema-b: #f0f9ff;
+  --tema-c: #e6f5fb;
+  --tema-h1: rgba(0, 199, 190, 0.14);
+  --tema-h2: rgba(0, 122, 255, 0.12);
+  --tema-h3: rgba(255, 204, 0, 0.1);
+  --tema-texto: #1d1d1f;
+  --tema-texto-2: rgba(29, 29, 31, 0.6);
+}
+
+/* Fondo de toda la app */
+#app {
+  background: var(--tema-b);
+  transition: background 900ms ease;
+}
+
+#app::before {
+  content: "";
+  position: absolute;
+  inset: -4%;
+  z-index: -1;
+  background:
+    radial-gradient(120% 55% at 0% 0%, var(--tema-h1) 0%, transparent 60%),
+    radial-gradient(90% 45% at 100% 4%, var(--tema-h2) 0%, transparent 62%),
+    radial-gradient(100% 40% at 50% 112%, var(--tema-h3) 0%, transparent 68%),
+    linear-gradient(180deg, var(--tema-a) 0%, var(--tema-b) 48%, var(--tema-c) 100%);
+  animation: tema-respira 26s ease-in-out infinite;
+  transition: background 900ms ease;
+}
+
+@keyframes tema-respira {
+  0%, 100% { transform: scale(1) translate3d(0, 0, 0); }
+  50% { transform: scale(1.05) translate3d(0, -1.2%, 0); }
+}
+
+.screen {
+  position: relative;
+  z-index: 1;
+}
+
+.categories__title {
+  color: var(--tema-texto);
+  transition: color 700ms ease;
+}
+
+.categories__subtitle {
+  color: var(--tema-texto-2);
+  transition: color 700ms ease;
+}
+
+/* Ambiente animado (nieve, pétalos, confeti, corazones, bokeh) */
+.tema-ambiente {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.tema-part {
+  position: absolute;
+  top: -14%;
+  font-size: var(--size, 14px);
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.7);
+  animation: tema-caida var(--dur, 14s) linear var(--delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.tema-part.is-bokeh {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 70%);
+  filter: blur(1px);
+}
+
+:root[data-momento="manana"] .tema-part.is-bokeh,
+:root[data-momento="dia"] .tema-part.is-bokeh,
+:root[data-momento="tarde"] .tema-part.is-bokeh {
+  background: radial-gradient(circle, rgba(29, 29, 31, 0.1), rgba(29, 29, 31, 0) 70%);
+}
+
+.tema-ambiente[data-tipo="navidad"] .tema-part {
+  color: rgba(126, 178, 222, 0.6);
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
+}
+
+:root[data-tema="navidad"][data-momento="noche"] .tema-ambiente[data-tipo="navidad"] .tema-part,
+:root[data-momento="noche"] .tema-ambiente[data-tipo="navidad"] .tema-part {
+  color: rgba(236, 248, 255, 0.82);
+  text-shadow: 0 0 10px rgba(180, 225, 255, 0.65);
+}
+
+.tema-ambiente[data-tipo="muertos"] .tema-part {
+  color: rgba(255, 149, 0, 0.5);
+}
+
+.tema-ambiente[data-tipo="patrias"] .tema-part:nth-child(3n + 1) { color: rgba(52, 199, 89, 0.5); }
+.tema-ambiente[data-tipo="patrias"] .tema-part:nth-child(3n + 2) { color: rgba(29, 29, 31, 0.24); }
+.tema-ambiente[data-tipo="patrias"] .tema-part:nth-child(3n) { color: rgba(255, 59, 48, 0.45); }
+
+.tema-ambiente[data-tipo="valentin"] .tema-part {
+  color: rgba(255, 45, 85, 0.45);
+}
+
+.tema-ambiente[data-tipo="madres"] .tema-part {
+  color: rgba(255, 105, 180, 0.45);
+}
+
+.tema-ambiente[data-tipo="verano"] .tema-part {
+  color: rgba(0, 158, 190, 0.4);
+}
+
+@keyframes tema-caida {
+  0% { transform: translate3d(0, -14vh, 0) rotate(0deg); opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { transform: translate3d(var(--drift, 0px), 114vh, 0) rotate(200deg); opacity: 0; }
+}
+
+/* Hero festivo (el recuadro de bienvenida se viste de la temporada) */
+.hero--vivo[data-fiesta="navidad"] {
+  --hero-fg: #fffdf7;
+  --hero-fg-soft: rgba(255, 253, 247, 0.84);
+  --hero-accent: #ffd98a;
+  --hero-chip-bg: rgba(255, 255, 255, 0.14);
+  --hero-chip-border: rgba(255, 255, 255, 0.26);
+  --hero-borde: rgba(255, 255, 255, 0.2);
+  --hero-sombra: rgba(0, 0, 0, 0.42);
+  background: linear-gradient(140deg, #12503a 0%, #0b3227 46%, #05130f 100%);
+  background-size: 220% 220%;
+}
+
+.hero--vivo[data-fiesta="muertos"] {
+  --hero-accent: #ffd7a1;
+  background: linear-gradient(140deg, #5a2c7a 0%, #37205a 46%, #150c22 100%);
+  background-size: 220% 220%;
+}
+
+.hero--vivo[data-fiesta="patrias"] {
+  --hero-accent: #ffe3b0;
+  background: linear-gradient(140deg, #11613f 0%, #0d3f33 46%, #06140f 100%);
+  background-size: 220% 220%;
+}
+
+.hero--vivo[data-fiesta="valentin"] {
+  --hero-accent: #ffd3e1;
+  background: linear-gradient(140deg, #b83a5d 0%, #7a2447 46%, #240b18 100%);
+  background-size: 220% 220%;
+}
+
+.hero--vivo[data-fiesta="madres"] {
+  --hero-accent: #ffd9ef;
+  background: linear-gradient(140deg, #a44a86 0%, #6d2d63 46%, #1e0d1f 100%);
+  background-size: 220% 220%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #app::before,
+  .tema-part {
+    animation: none;
+  }
+
+  .tema-ambiente {
+    display: none;
+  }
+}

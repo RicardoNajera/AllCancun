@@ -10,7 +10,7 @@
  * Los archivos pesados que no cambian (imágenes, iconos) siguen en
  * "cache primero": ahí sí conviene no volver a bajarlos.
  */
-const CACHE_VERSION = "v182";
+const CACHE_VERSION = "v183";
 const CACHE_NAME = `all-cancun-${CACHE_VERSION}`;
 /* Respuestas de Supabase (lista de comercios, menús). Se separa del shell
    para poder borrarlo solo cuando cambia la versión, no en cada visita. */
@@ -26,12 +26,14 @@ const APP_SHELL = [
   "./styles/header.css",
   "./styles/categories.css",
   "./styles/dock.css",
+  "./styles/tema-vivo.css",
   "./components/icons.js",
   "./components/dock.js",
   "./components/dock-icons.js",
   "./components/header.js",
   "./components/category-grid.js",
   "./components/hero-vivo.js",
+  "./components/tema-vivo.js",
   "./data/categories.js",
   "./features/registry.js",
   "./features/router.js",
