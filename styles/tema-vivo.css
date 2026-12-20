@@ -844,3 +844,57 @@ body:has(.hero--vivo) .app-header {
   text-shadow: none;
 }
 
+
+/* ===== Telefono instalado: el contenido cruza hasta arriba, detras de la barra de estado ===== */
+html.es-pwa #app {
+  padding-top: 0;
+}
+
+html.es-pwa .screen {
+  padding-top: calc(var(--header-height) + var(--safe-top));
+}
+
+html.es-pwa .categories {
+  margin-top: calc((var(--header-height) + var(--safe-top)) * -1);
+}
+
+html.es-pwa .hero {
+  padding-top: calc(var(--header-height) + var(--safe-top) + var(--space-4));
+}
+
+/* ===== Header: el cristal aparece por opacidad (compuesto, sin repintar en cada scroll) ===== */
+body:has(.hero--vivo) .app-header {
+  background: transparent;
+  background-color: transparent;
+  box-shadow: none;
+  transition: none;
+}
+
+body:has(.hero--vivo) .app-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--cabecera, 0);
+  background: linear-gradient(180deg, rgba(10, 13, 17, 0.74) 0%, rgba(10, 13, 17, 0.46) 100%);
+}
+
+:root[data-tema="navidad"] body:has(.hero--vivo) .app-header {
+  box-shadow: none;
+}
+
+:root[data-tema="navidad"] body:has(.hero--vivo) .app-header::before {
+  background: linear-gradient(180deg, rgba(4, 22, 15, 0.78) 0%, rgba(4, 22, 15, 0.5) 100%);
+}
+
+/* Al bajar, el header se va y el contenido cruza hasta arriba; al subir regresa */
+.app-header {
+  transition: transform 280ms var(--ease-out), opacity 200ms linear;
+}
+
+.app-header.is-oculto {
+  transform: translateX(-50%) translateY(-115%);
+  opacity: 0;
+  pointer-events: none;
+}
+

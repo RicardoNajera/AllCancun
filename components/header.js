@@ -123,12 +123,19 @@ function initHeaderScrollState(mount) {
   if (!header || !screen) return;
 
   let ticking = false;
+  let ultimo = 0;
   const update = () => {
     const y = Math.max(0, screen.scrollTop);
     const t = Math.min(1, y / 180);
     const suave = t * t * (3 - 2 * t);
     header.style.setProperty("--cabecera", suave.toFixed(3));
     header.classList.toggle("is-scrolled", suave > 0.02);
+
+    const delta = y - ultimo;
+    if (y < 48) header.classList.remove("is-oculto");
+    else if (delta > 8) header.classList.add("is-oculto");
+    else if (delta < -8) header.classList.remove("is-oculto");
+    ultimo = y;
     ticking = false;
   };
 
