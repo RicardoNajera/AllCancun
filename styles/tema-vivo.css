@@ -252,25 +252,37 @@ html.es-pwa .dock__bar {
   box-shadow: inset 0 -0.5px 0 rgba(255, 214, 102, calc(var(--cabecera, 0) * 0.3));
 }
 
-:root[data-tema="navidad"] .app-header::after {
-  content: "🎄";
-  position: absolute;
-  top: calc(var(--safe-top, 0px) + 15px);
-  right: 14px;
-  font-size: 15px;
-  line-height: 1;
-  pointer-events: none;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+/* Navidad: cara de Santa pegada a la derecha de "Cancún" */
+.brand__row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
-:root[data-tema="navidad"] body:has(.hero--vivo) .app-header::before {
-  content: "🎅";
+.brand__fiesta {
+  display: none;
+  font-size: 1.05rem;
+  line-height: 1;
+  transform: translateY(-1px);
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.45));
+}
+
+:root[data-tema="navidad"] .brand__fiesta {
+  display: inline-block;
+}
+
+/* Renos que aparecen con el cristal al bajar (mismo progreso --cabecera) */
+:root[data-tema="navidad"] .app-header::after {
+  content: "🦌";
   position: absolute;
-  top: calc(var(--safe-top, 0px) + 15px);
-  left: 14px;
-  font-size: 15px;
+  right: 16px;
+  top: calc(var(--safe-top, 0px) + 16px);
+  font-size: 17px;
   line-height: 1;
   pointer-events: none;
+  opacity: var(--cabecera, 0);
+  transform: translateY(calc((1 - var(--cabecera, 0)) * 8px)) scale(calc(0.88 + var(--cabecera, 0) * 0.12));
+  transition: opacity 180ms linear, transform 180ms linear;
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
 }
 

@@ -47,7 +47,10 @@ export function renderHeader(mount) {
       </button>
       <div class="brand">
         <div class="brand__text">
-          <span class="brand__name">All Cancún</span>
+          <span class="brand__row">
+            <span class="brand__name">All Cancún</span>
+            <span class="brand__fiesta" aria-hidden="true">🎅</span>
+          </span>
           <span class="brand__tagline">${escape("Toda la ciudad en un solo lugar")}</span>
         </div>
       </div>
