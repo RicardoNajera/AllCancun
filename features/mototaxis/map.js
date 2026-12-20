@@ -545,6 +545,47 @@ async function photonForward(query, { near, signal, limit = 8 } = {}) {
     .filter(Boolean);
 }
 
+/* ---------- Fuente 0c: Google Places (vía Edge Function, con caché) ----------
+ * Da la calidad de búsqueda de Google Maps (negocios "clínica Juárez",
+ * plazas, direcciones), pero la llave de Google vive en el servidor:
+ * la Edge Function `buscar-google` de Supabase consulta geocache/lugares
+ * primero y solo llama a Google si la consulta es nueva. El mapa, el pin
+ * y la ruta se siguen dibujando gratis (MapLibre + OSM + OSRM).
+ * Si la función no está desplegada todavía (404), devuelve [] y el
+ * buscador sigue con lugares propios + Photon + Nominatim. */
+async function googleForward(query, { near, signal, limit = 8 } = {}) {
+  const base = String(window.ALL_CANCUN_SUPABASE_URL || "").replace(/\/$/, "");
+  const key = String(window.ALL_CANCUN_SUPABASE_ANON_KEY || "");
+  if (!base || !key) return [];
+
+  const centro = near || CANCUN;
+  const url = new URL(`${base}/functions/v1/buscar-google`);
+  url.searchParams.set("q", query);
+  url.searchParams.set("lat", String(centro.lat));
+  url.searchParams.set("lng", String(centro.lng));
+  url.searchParams.set("limit", String(Math.min(limit, 15)));
+
+  const res = await fetch(url, {
+    signal,
+    headers: { apikey: key, Authorization: `Bearer ${key}` },
+  });
+  if (res.status === 404) return [];
+  if (!res.ok) throw new Error(`google-fn ${res.status}`);
+
+  const data = await res.json();
+  return (data?.resultados || [])
+    .filter((r) => Number.isFinite(r.lat) && Number.isFinite(r.lng))
+    .map((r) => ({
+      id: `g:${r.id}`,
+      name: r.nombre,
+      address: r.direccion || "Cancún, Quintana Roo",
+      placeType: "poi",
+      maki: r.categoria || "",
+      center: { lng: r.lng, lat: r.lat },
+      source: "google",
+    }));
+}
+
 /* ---------- Fuente 1: Mapbox SearchBox (la más potente) ---------- */
 async function searchboxForward(query, token, { near, signal, limit = 10 } = {}) {
   const url = new URL("https://api.mapbox.com/search/searchbox/v1/forward");
@@ -972,6 +1013,9 @@ export async function searchPlaces(query, token, { near, signal } = {}) {
           /* Lugares propios (Supabase, $0) y Photon (OSM, gratis): van siempre */
           lugaresForward(q, { near, limit }),
           photonForward(q, { near, signal, limit }),
+          /* Google Places por Edge Function con caché: calidad Google,
+             costo casi nulo (solo se paga lo nunca buscado) */
+          googleForward(q, { near, signal, limit }),
           token ? searchboxForward(q, token, { near, signal, limit }) : Promise.resolve([]),
           token ? geocodingForward(q, token, { near, signal, limit }) : Promise.resolve([]),
           /* Con una o dos letras se pide sin `bounded`: acotado a Cancún,
@@ -1027,6 +1071,7 @@ export async function searchPlaces(query, token, { near, signal } = {}) {
       place.source === "landmark" ? 0.5
       : place.source === "zona" ? 0.6   // interpretación literal del cliente
       : place.source === "lugar" ? 0.16  // lugares curados / POIs de nuestra base
+      : place.source === "google" ? 0.1   // búsqueda con calidad de Google Maps
       : place.source === "searchbox" ? 0.08
       : place.source === "photon" ? 0.05
       : 0;
