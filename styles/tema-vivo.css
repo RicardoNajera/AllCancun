@@ -411,6 +411,96 @@
   50% { opacity: 1; }
 }
 
+/* Botón de instalar: pegado arriba de la barra del dock, con ganas navideñas */
+.install-button {
+  position: fixed;
+  top: auto;
+  right: auto;
+  left: 50%;
+  bottom: calc(var(--dock-height, 76px) + 10px);
+  transform: translateX(-50%);
+  z-index: 125;
+  height: 46px;
+  padding: 0 20px;
+  gap: 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04)),
+    rgba(16, 38, 34, 0.62);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  color: #f2f7f5;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.9), inset 0 0.5px 0 rgba(255, 255, 255, 0.24);
+  overflow: hidden;
+}
+
+.install-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1.5px solid var(--instalar-aro, rgba(255, 255, 255, 0.4));
+  opacity: 0;
+  pointer-events: none;
+  animation: instalar-aro 3.2s ease-in-out infinite;
+}
+
+.install-button:active {
+  transform: translateX(-50%) scale(0.96);
+}
+
+@media (hover: hover) {
+  .install-button:hover {
+    color: #ffffff;
+  }
+}
+
+body.is-immersive .install-button {
+  display: none;
+}
+
+:root[data-tema="navidad"] .install-button {
+  --instalar-aro: rgba(255, 214, 102, 0.85);
+  border-color: rgba(255, 214, 102, 0.6);
+  background: linear-gradient(180deg, #206f4f 0%, #0e3b2a 100%);
+  color: #fff6dd;
+  box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.95), inset 0 0.5px 0 rgba(255, 240, 200, 0.35);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-tema="navidad"] .install-button svg {
+  color: #ffd98a;
+}
+
+:root[data-tema="navidad"] .install-button::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 55%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 226, 150, 0.38), transparent);
+  opacity: 0;
+  transform: translateX(0) skewX(-18deg);
+  animation: instalar-brillo 7s ease-in-out infinite;
+}
+
+@keyframes instalar-aro {
+  0%, 100% { opacity: 0; }
+  45% { opacity: 0.85; }
+}
+
+@keyframes instalar-brillo {
+  0%, 58% { transform: translateX(0) skewX(-18deg); opacity: 0; }
+  64% { opacity: 1; }
+  88% { transform: translateX(360%) skewX(-18deg); opacity: 0; }
+  100% { transform: translateX(360%) skewX(-18deg); opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   #app::before,
   .tema-part,
@@ -419,6 +509,12 @@
   }
 
   .dock__bar {
+    animation: none;
+  }
+
+  .install-button,
+  .install-button::after,
+  .install-button::before {
     animation: none;
   }
 
