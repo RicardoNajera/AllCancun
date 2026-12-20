@@ -2849,10 +2849,20 @@ export default {
 
       async function buscarConductorReal() {
         const { viaje, error } = await crearViaje({
-          origen: origin,
+          origen: {
+            lat: origin.lat,
+            lng: origin.lng,
+            name: `${origenEtiqueta || "Mi ubicación"} (${origin.lat.toFixed(5)}, ${origin.lng.toFixed(5)})`,
+          },
           /* destination guarda el lugar completo; crearViaje espera
              {lat,lng}, que aquí viven en .center (igual que fetchRoute). */
-          destino: destination?.center || null,
+          destino: destination?.center
+            ? {
+                lat: destination.center.lat,
+                lng: destination.center.lng,
+                name: nombreLugar(destination),
+              }
+            : null,
           /* Se calcula con la distancia de la ruta, no leyendo el texto
              de la UI: ese elemento pasa a mostrar el estado del viaje.
              Si el usuario subió la oferta, se manda ESA cifra: es el

@@ -216,15 +216,32 @@ export async function leerViaje(viajeId) {
 }
 
 /** Cancela el viaje. Solo funciona si todavía no lo tomó un conductor. */
-export async function cancelarViaje(viajeId) {
+export async function cancelarViaje(viajeId, motivo = null) {
   const supabase = await getSupabase();
   if (!supabase || !viajeId) return { error: null };
+
+  const { data: cancelado, error: errRpc } = await supabase.rpc("viaje_cancelar", {
+    p_viaje_id: viajeId,
+    p_motivo: motivo,
+  });
+
+  if (!errRpc) {
+    traza("[viaje]", cancelado ? "cancelar: ok por RPC" : "cancelar: viaje ya cerrado", {
+      viajeId,
+    });
+    return { error: null };
+  }
+
+  traza("[viaje]", "cancelar: RPC falló, update directo", {
+    viajeId,
+    mensaje: errRpc?.message || null,
+  });
 
   const { error } = await supabase
     .from("viajes")
     .update({ estado: ESTADO.CANCELADO, cancelado_en: new Date().toISOString() })
     .eq("id", viajeId)
-    .eq("estado", ESTADO.SOLICITADO);
+    .in("estado", [ESTADO.SOLICITADO, ESTADO.ACEPTADO]);
 
   return { error: error?.message || null };
 }
