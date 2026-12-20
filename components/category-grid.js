@@ -5,6 +5,7 @@
 
 import { icons } from "./icons.js";
 import { categories } from "../data/categories.js";
+import { montarHeroVivo } from "./hero-vivo.js";
 
 const escape = (value = "") =>
   String(value).replace(/[&<>"']/g, (char) => {
@@ -70,15 +71,26 @@ function categoryCard(category, position) {
 export function renderCategoryGrid(mount) {
   mount.innerHTML = `
     <section class="categories" aria-labelledby="categories-title">
-      <div class="hero">
-        <span class="hero__eyebrow">Bienvenido</span>
+      <div class="hero hero--vivo" data-hero-vivo data-acento="dia">
+        <span class="hero__cielo" aria-hidden="true">
+          <span class="hero__aura hero__aura--uno"></span>
+          <span class="hero__aura hero__aura--dos"></span>
+          <span class="hero__aura hero__aura--tres"></span>
+          <span class="hero__brillo"></span>
+          <span class="hero__ola"></span>
+        </span>
+        <div class="hero__cinta">
+          <span class="hero__eyebrow">Bienvenido</span>
+          <span class="hero__clima" aria-label="Clima en Cancún">
+            <span class="hero__clima-icono" data-clima-icono aria-hidden="true">☀️</span>
+            <span class="hero__clima-grados"><b data-clima-grados>28</b>°C</span>
+            <span class="hero__clima-ciudad">Cancún</span>
+          </span>
+        </div>
         <h2 class="hero__title">All Cancún, en tu bolsillo</h2>
-        <p class="hero__text">
-          Servicios, negocios y oficios locales verificados. Sin intermediarios.
-        </p>
-        <div class="hero__chips">
-          <span class="hero__chip">${icons.viajes} 100% local</span>
-          <span class="hero__chip">${icons.salud} Cerca de ti</span>
+        <div class="hero__spotlight" data-spotlight aria-live="polite">
+          <span class="hero__spot-kicker" data-spot-kicker>Cargando el día…</span>
+          <p class="hero__spot-texto" data-spot-texto>Lo que Cancún tiene para ti, ahora mismo.</p>
         </div>
       </div>
       <div class="categories__heading">
@@ -97,6 +109,7 @@ export function renderCategoryGrid(mount) {
   });
 
   initCardCarousels(mount);
+  montarHeroVivo(mount);
 
   mount.querySelector(".category-grid")?.addEventListener("click", (event) => {
     const card = event.target.closest(".category-card");
