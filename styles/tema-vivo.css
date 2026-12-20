@@ -291,10 +291,52 @@ html.es-pwa .install-button {
   position: absolute;
   left: 0;
   top: var(--y, 8px);
-  font-size: var(--s, 24px);
-  line-height: 1;
+  width: var(--s, 34px);
+  height: calc(var(--s, 34px) * 0.69);
+  color: #fff3d6;
   opacity: 0.95;
   animation: reno-corre var(--d, 10s) linear var(--dl, 0s) infinite;
+}
+
+.reno svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.reno__patas,
+.reno__cuerpo {
+  transform-box: view-box;
+}
+
+.reno__cuerpo {
+  animation: reno-cuerpo 0.5s ease-in-out infinite;
+}
+
+.reno__patas--atras {
+  transform-origin: 22px 25px;
+  animation: reno-pata-a 0.5s ease-in-out infinite;
+}
+
+.reno__patas--adelante {
+  transform-origin: 42px 25px;
+  animation: reno-pata-b 0.5s ease-in-out infinite;
+}
+
+@keyframes reno-pata-a {
+  0%, 100% { transform: rotate(16deg); }
+  50% { transform: rotate(-16deg); }
+}
+
+@keyframes reno-pata-b {
+  0%, 100% { transform: rotate(-16deg); }
+  50% { transform: rotate(16deg); }
+}
+
+@keyframes reno-cuerpo {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.2px); }
 }
 
 @keyframes reno-corre {
@@ -676,6 +718,11 @@ html.ahorro .hero__latido::after {
   animation: none;
 }
 
+html.ahorro .reno__patas,
+html.ahorro .reno__cuerpo {
+  animation: none;
+}
+
 html.ahorro .app-header,
 html.ahorro .dock__bar,
 html.ahorro .install-button {
@@ -688,6 +735,8 @@ html.ahorro .install-button {
   .tema-part,
   .tema-bulbo,
   .reno,
+  .reno__patas,
+  .reno__cuerpo,
   .hero__aura,
   .hero__brillo,
   .hero__latido::after {
