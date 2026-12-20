@@ -54,6 +54,13 @@ export function renderHeader(mount) {
           <span class="brand__tagline">${escape("Toda la ciudad en un solo lugar")}</span>
         </div>
       </div>
+      <span class="renos" aria-hidden="true">
+        <span class="reno" style="--s:22px;--y:2px;--d:11s;--dl:-1.2s">🦌</span>
+        <span class="reno" style="--s:30px;--y:16px;--d:8.5s;--dl:-4.5s">🦌</span>
+        <span class="reno" style="--s:38px;--y:-4px;--d:13s;--dl:-7.8s">🦌</span>
+        <span class="reno" style="--s:26px;--y:22px;--d:9.5s;--dl:-3s">🦌</span>
+        <span class="reno" style="--s:34px;--y:8px;--d:15s;--dl:-10.4s">🦌</span>
+      </span>
     </header>
     <button
       type="button"

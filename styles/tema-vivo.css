@@ -273,19 +273,38 @@ html.es-pwa .install-button {
   display: inline-block;
 }
 
-/* Renos que aparecen con el cristal al bajar (mismo progreso --cabecera) */
-:root[data-tema="navidad"] .app-header::after {
-  content: "🦌";
+/* Renos corriendo: entran y salen de la pantalla, varios y grandes (solo Navidad) */
+.renos {
+  display: none;
+}
+
+:root[data-tema="navidad"] .renos {
+  display: block;
   position: absolute;
-  right: 16px;
-  top: calc(var(--safe-top, 0px) + 16px);
-  font-size: 17px;
-  line-height: 1;
+  inset: 0;
+  overflow: hidden;
   pointer-events: none;
-  opacity: var(--cabecera, 0);
-  transform: translateY(calc((1 - var(--cabecera, 0)) * 8px)) scale(calc(0.88 + var(--cabecera, 0) * 0.12));
-  transition: opacity 180ms linear, transform 180ms linear;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+  container-type: size;
+}
+
+.reno {
+  position: absolute;
+  left: 0;
+  top: var(--y, 8px);
+  font-size: var(--s, 24px);
+  line-height: 1;
+  opacity: 0.95;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+  animation: reno-corre var(--d, 10s) linear var(--dl, 0s) infinite;
+  will-change: transform;
+}
+
+@keyframes reno-corre {
+  0% { transform: translateX(-130%) scaleX(-1); rotate: -3deg; }
+  25% { rotate: 3deg; }
+  50% { rotate: -3deg; }
+  75% { rotate: 3deg; }
+  100% { transform: translateX(125cqw) scaleX(-1); rotate: -3deg; }
 }
 
 /* Ambiente animado (nieve, pétalos, confeti, corazones, burbujas, bokeh) */
@@ -466,9 +485,9 @@ html.es-pwa .install-button {
   pointer-events: none;
   background: linear-gradient(
     to top,
-    rgba(5, 9, 12, 0.88) 0%,
-    rgba(5, 9, 12, 0.62) 26%,
-    rgba(5, 9, 12, 0.3) 56%,
+    rgba(5, 9, 12, 0.55) 0%,
+    rgba(5, 9, 12, 0.34) 26%,
+    rgba(5, 9, 12, 0.14) 56%,
     rgba(5, 9, 12, 0) 100%
   );
   transition: opacity 900ms ease;
@@ -499,49 +518,29 @@ html.es-pwa .install-button {
   to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
 }
 
-/* Navidad: el borde inferior se vuelve verde bosque con un guiño dorado */
+/* Navidad: el borde inferior se tiñe apenas de verde, ligero y sin bordes de color */
 :root[data-tema="navidad"] .dock::before {
   background: linear-gradient(
     to top,
-    rgba(3, 14, 10, 0.9) 0%,
-    rgba(4, 20, 14, 0.66) 26%,
-    rgba(5, 26, 18, 0.32) 56%,
+    rgba(3, 14, 10, 0.6) 0%,
+    rgba(4, 20, 14, 0.38) 26%,
+    rgba(5, 26, 18, 0.16) 56%,
     rgba(5, 26, 18, 0) 100%
   );
 }
 
 :root[data-tema="navidad"] .dock::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -50px;
-  width: 150%;
-  height: 140px;
-  transform: translateX(-50%);
-  pointer-events: none;
-  background: radial-gradient(50% 62% at 50% 100%, rgba(255, 214, 102, 0.22), rgba(255, 214, 102, 0) 70%);
+  display: none;
 }
 
 :root[data-tema="navidad"] .dock__bar {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03)),
-    rgba(9, 33, 23, 0.5);
-  box-shadow: inset 0 0.5px 0 rgba(255, 214, 102, 0.2), 0 12px 28px -16px rgba(0, 0, 0, 0.9);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03)),
+    rgba(9, 33, 23, 0.3);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.14), 0 10px 26px -16px rgba(0, 0, 0, 0.8);
 }
 
 :root[data-tema="navidad"] .dock__bar::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 1px;
-  z-index: 3;
-  pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgba(255, 214, 102, 0.6), transparent);
-  animation: dock-luce 4.2s ease-in-out infinite;
-}
-
-@keyframes dock-luce {
-  0%, 100% { opacity: 0.25; }
-  50% { opacity: 1; }
+  display: none;
 }
 
 /* Botón de instalar: pegado arriba de la barra del dock, con ganas navideñas */
