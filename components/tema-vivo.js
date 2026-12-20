@@ -45,6 +45,18 @@ export function momentoDe(hora) {
   return "noche";
 }
 
+function modoAhorro() {
+  try {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return true;
+    if (navigator.connection?.saveData === true) return true;
+    if (navigator.deviceMemory && navigator.deviceMemory <= 2) return true;
+    if (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) return true;
+  } catch {
+    /* sin datos: rendimiento normal */
+  }
+  return false;
+}
+
 function capaAmbiente() {
   const app = document.getElementById("app") || document.body;
   let capa = document.getElementById("tema-ambiente");
@@ -68,7 +80,7 @@ function pintarParticulas(festivo) {
   const reducir = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   if (reducir) return;
 
-  const total = TOTAL[festivo] || 8;
+  const total = modoAhorro() ? Math.max(3, Math.round((TOTAL[festivo] || 6) / 3)) : TOTAL[festivo] || 8;
   const simbolo = SIMBOLO[festivo] || "";
 
   for (let i = 0; i < total; i += 1) {
@@ -121,6 +133,8 @@ function aplicar() {
   const raiz = document.documentElement;
   if (raiz.dataset.tema !== festivo) raiz.dataset.tema = festivo;
   if (raiz.dataset.momento !== momento) raiz.dataset.momento = momento;
+
+  raiz.classList.toggle("ahorro", modoAhorro());
 
   pintarParticulas(festivo);
   pintarLuces(festivo);

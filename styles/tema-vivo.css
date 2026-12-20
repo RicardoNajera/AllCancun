@@ -294,17 +294,15 @@ html.es-pwa .install-button {
   font-size: var(--s, 24px);
   line-height: 1;
   opacity: 0.95;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
   animation: reno-corre var(--d, 10s) linear var(--dl, 0s) infinite;
-  will-change: transform;
 }
 
 @keyframes reno-corre {
-  0% { transform: translateX(-130%) scaleX(-1); rotate: -3deg; }
-  25% { rotate: 3deg; }
-  50% { rotate: -3deg; }
-  75% { rotate: 3deg; }
-  100% { transform: translateX(125cqw) scaleX(-1); rotate: -3deg; }
+  0% { transform: translateX(-130%) scaleX(-1) rotate(-3deg); }
+  25% { transform: translateX(0cqw) scaleX(-1) rotate(3deg); }
+  50% { transform: translateX(40cqw) scaleX(-1) rotate(-3deg); }
+  75% { transform: translateX(85cqw) scaleX(-1) rotate(3deg); }
+  100% { transform: translateX(125cqw) scaleX(-1) rotate(-3deg); }
 }
 
 /* Ambiente animado (nieve, pétalos, confeti, corazones, burbujas, bokeh) */
@@ -663,11 +661,41 @@ body.is-immersive .install-button {
   100% { transform: translateX(360%) skewX(-18deg); opacity: 0; }
 }
 
+/* Ahoro de recursos: equipos modestos o modo ahorro de datos */
+html.ahorro .reno:nth-child(n + 3) {
+  display: none;
+}
+
+html.ahorro .tema-bulbo:nth-child(n + 6) {
+  display: none;
+}
+
+html.ahorro .hero__aura,
+html.ahorro .hero__brillo,
+html.ahorro .hero__latido::after {
+  animation: none;
+}
+
+html.ahorro .app-header,
+html.ahorro .dock__bar,
+html.ahorro .install-button {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   #app::before,
   .tema-part,
-  .tema-bulbo {
+  .tema-bulbo,
+  .reno,
+  .hero__aura,
+  .hero__brillo,
+  .hero__latido::after {
     animation: none;
+  }
+
+  .renos {
+    display: none;
   }
 
   .dock__bar {
