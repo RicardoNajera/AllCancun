@@ -472,9 +472,17 @@ body:has(.hero--vivo) .app-header {
   isolation: isolate;
   gap: var(--space-3);
   padding-bottom: var(--space-6);
-  border: 1px solid var(--hero-borde);
+  border: 0;
   background: linear-gradient(140deg, #0f9aab 0%, #116d8a 46%, #0c1c2c 100%);
-  transition: background 900ms ease, border-color 900ms ease, color 900ms ease;
+  transition: background 900ms ease, color 900ms ease;
+}
+
+/* Ancho completo del teléfono, con el borde inferior redondeado: deja de verse como un cuadro suelto */
+.categories > .hero--vivo {
+  margin-inline: calc(var(--space-2) * -1);
+  padding-inline: var(--space-5);
+  padding-bottom: calc(var(--space-6) + var(--space-1));
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
 }
 
 .hero--vivo::after {
