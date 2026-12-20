@@ -797,23 +797,23 @@ body:has(.hero--vivo) .app-header {
 }
 
 :root {
-  --dock-material: rgba(16, 20, 24, 0.42);
+  --dock-material: rgba(22, 26, 30, 0.14);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --dock-material: rgba(18, 22, 26, 0.44);
+    --dock-material: rgba(24, 28, 32, 0.16);
   }
 }
 
 :root[data-tema="navidad"] .dock__bar {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03)),
-    rgba(9, 33, 23, 0.44);
+    rgba(9, 33, 23, 0.3);
 }
 
 .install-button {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04)),
-    rgba(16, 38, 34, 0.72);
+    rgba(16, 38, 34, 0.62);
 }
 
 .app-header,
@@ -876,15 +876,19 @@ body:has(.hero--vivo) .app-header::before {
   inset: 0;
   pointer-events: none;
   opacity: var(--cabecera, 0);
-  background: linear-gradient(180deg, rgba(10, 13, 17, 0.74) 0%, rgba(10, 13, 17, 0.46) 100%);
+  background: rgba(10, 13, 17, 0.3);
+  border-bottom: 0.5px solid rgba(255, 255, 255, 0.09);
 }
 
 :root[data-tema="navidad"] body:has(.hero--vivo) .app-header {
   box-shadow: none;
+  background: transparent;
+  background-color: transparent;
 }
 
 :root[data-tema="navidad"] body:has(.hero--vivo) .app-header::before {
-  background: linear-gradient(180deg, rgba(4, 22, 15, 0.78) 0%, rgba(4, 22, 15, 0.5) 100%);
+  background: rgba(4, 22, 15, 0.34);
+  border-bottom-color: rgba(255, 214, 102, 0.3);
 }
 
 /* Al bajar, el header se va y el contenido cruza hasta arriba; al subir regresa */
