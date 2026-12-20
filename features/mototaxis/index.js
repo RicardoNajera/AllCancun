@@ -2462,6 +2462,34 @@ export default {
         }
       };
 
+      /* Cancelar con viaje vivo pide un toque más: el primero pregunta, el
+         segundo (en 4 s) cancela. Un viaje buscándose no se cae por un roce. */
+      let cancelarTimer = null;
+      const cancelarConConfirmacion = (btn) => {
+        if (paso !== "buscando" || !viajeId) {
+          onCancel();
+          return;
+        }
+        if (btn.dataset.confirm === "1") {
+          clearTimeout(cancelarTimer);
+          btn.dataset.confirm = "";
+          btn.classList.remove("is-confirming");
+          btn.textContent = btn.dataset.label || "Cancelar viaje";
+          onCancel();
+          return;
+        }
+        btn.dataset.label = btn.textContent.trim();
+        btn.dataset.confirm = "1";
+        btn.classList.add("is-confirming");
+        btn.textContent = "¿Seguro? Toca otra vez para cancelar";
+        clearTimeout(cancelarTimer);
+        cancelarTimer = setTimeout(() => {
+          btn.dataset.confirm = "";
+          btn.classList.remove("is-confirming");
+          btn.textContent = btn.dataset.label || "Cancelar viaje";
+        }, 4000);
+      };
+
       /* ---------- Máquina de pasos ----------
          Cada paso es una tarjeta dentro de la misma hoja. Se oculta y se
          muestra en vez de navegar: el mapa nunca se recarga y se puede
@@ -3085,6 +3113,13 @@ export default {
           /* La barra de etapas: se entiende sin leer el subtítulo. */
           pintarEtapasPasajero(fila.estado);
 
+          /* Cancelar deja de existir cuando el viaje ya no se puede
+             cancelar: llegando, terminado o cancelado. */
+          const cancelarBtn = root.querySelector(".mt-ghost--danger");
+          if (cancelarBtn) {
+            cancelarBtn.hidden = ["llegado", "completado", "cancelado"].includes(fila.estado);
+          }
+
           /* Cancelado: puede haberlo cancelado el pasajero (aquí mismo) o
              el conductor desde su panel. Si el origen no fue este cliente,
              hay que decirlo: antes la pantalla se quedaba "buscando" para
@@ -3236,8 +3271,9 @@ export default {
       /* Cancelar y cambiar destino se resuelven en la hoja completa, así
          funcionan tanto en la confirmación como mientras se busca. */
       root.querySelector("[data-sheet]")?.addEventListener("click", (event) => {
-        if (event.target.closest('[data-action="cancel"]')) {
-          onCancel();
+        const cancelBtn = event.target.closest('[data-action="cancel"]');
+        if (cancelBtn) {
+          cancelarConConfirmacion(cancelBtn);
           return;
         }
         /* Tras una cancelación, "Pedir otro viaje" rehace la solicitud con

@@ -2569,6 +2569,19 @@ body:has(.screen.mt-fullbleed) .install-button {
 
 .mt-ghost--danger:active { background: rgba(255, 92, 92, 0.2); }
 
+.mt-ghost--danger.is-confirming {
+  border-color: rgba(255, 92, 92, 0.75);
+  background: rgba(255, 92, 92, 0.24);
+  color: #ffd7d7;
+  font-weight: 800;
+  animation: mt-cancel-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes mt-cancel-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 92, 92, 0.35); }
+  50%      { box-shadow: 0 0 0 6px rgba(255, 92, 92, 0); }
+}
+
 /* ---- Buscando conductor ----
    Onda tipo radar: dos anillos que salen del punto y se disuelven, más una
    barra indeterminada. Comunica "está trabajando" sin números falsos. */
