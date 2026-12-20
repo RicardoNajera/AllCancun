@@ -155,6 +155,33 @@
   transition: color 700ms ease;
 }
 
+/* Instalada como app: pantalla completa real, sin marcos */
+html.es-pwa {
+  --app-max-width: 100vw;
+  background: #05070a;
+}
+
+html.es-pwa #app {
+  max-width: 100%;
+  height: 100dvh;
+}
+
+html.es-pwa .app-header,
+html.es-pwa .dock__bar {
+  max-width: calc(100vw - var(--space-4) * 2 + 8px);
+}
+
+html.es-pwa .install-button {
+  display: none;
+}
+
+@supports (height: 100dvh) {
+  html.es-pwa body,
+  html.es-pwa #app {
+    height: 100dvh;
+  }
+}
+
 /* Barra superior: cristal suave, aparece al bajar sin golpes */
 :root[data-tema="navidad"] body:not(:has(.hero--vivo)) .app-header {
   background: linear-gradient(180deg, rgba(6, 24, 17, 0.22) 0%, rgba(5, 19, 13, 0.1) 100%);
