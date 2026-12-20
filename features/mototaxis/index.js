@@ -686,7 +686,8 @@ export default {
             <div class="mt-riding__bar" aria-hidden="true"><span></span></div>
 
             <!-- Etapas del viaje: se revela al asignarse conductor y
-                 avanza con cada estado (aceptado → en_camino → a_bordo). -->
+                 avanza con cada estado (aceptado → en_camino → a_bordo →
+                 en_viaje → llegado). -->
             <div class="mt-track" data-ride-track hidden>
               <div class="mt-track__rail" aria-hidden="true">
                 <div class="mt-track__fill" data-ride-fill></div>
@@ -702,6 +703,14 @@ export default {
               <div class="mt-track__step" data-step="2">
                 <span class="mt-track__dot">3</span>
                 <span class="mt-track__label">A bordo</span>
+              </div>
+              <div class="mt-track__step" data-step="3">
+                <span class="mt-track__dot">4</span>
+                <span class="mt-track__label">Al destino</span>
+              </div>
+              <div class="mt-track__step" data-step="4">
+                <span class="mt-track__dot">5</span>
+                <span class="mt-track__label">Llegamos</span>
               </div>
             </div>
 
@@ -2950,16 +2959,20 @@ export default {
           aceptado: "¡Ya va por ti!",
           en_camino: "Va en camino",
           a_bordo: "¡Ya vas a bordo!",
-          completado: "¡Hemos llegado!",
+          en_viaje: "En camino al destino",
+          llegado: "¡Hemos llegado!",
+          completado: "Viaje finalizado",
         };
 
         /* Título grande de la tarjeta: es lo primero que se lee y lo
            que debe dejar claro en qué momento va el viaje. */
         const TITULOS = {
           aceptado: "Tu mototaxi ya va por ti",
-          en_camino: "Tu mototaxi ya casi llega",
+          en_camino: "Tu mototaxi va en camino",
           a_bordo: "¡Ya vas a bordo!",
-          completado: "¡Hemos llegado!",
+          en_viaje: "En camino a tu destino",
+          llegado: "¡Hemos llegado!",
+          completado: "Viaje finalizado",
         };
 
         let ultimoEstado = null;
@@ -2967,10 +2980,10 @@ export default {
         /* Orden de los estados para la barra de etapas del pasajero.
            'solicitado' no entra: mientras se busca conductor la barra
            está oculta, porque todavía no hay viaje que mostrar. */
-        const ORDEN_ETAPAS = ["aceptado", "en_camino", "a_bordo"];
+        const ORDEN_ETAPAS = ["aceptado", "en_camino", "a_bordo", "en_viaje", "llegado"];
 
         /**
-         * Pinta la barra de 3 etapas y da un destello al cambiar.
+         * Pinta la barra de 5 etapas y da un destello al cambiar.
          * Deja al pasajero saber en qué punto va sin leer nada.
          */
         function pintarEtapasPasajero(estado) {
@@ -2979,7 +2992,9 @@ export default {
           const fill = $("[data-ride-fill]");
           if (!track) return;
 
-          const idx = ORDEN_ETAPAS.indexOf(estado);
+          const idx = estado === "completado"
+            ? ORDEN_ETAPAS.length
+            : ORDEN_ETAPAS.indexOf(estado);
           if (idx === -1) {
             track.hidden = true;
             return;
@@ -2991,9 +3006,7 @@ export default {
             el.classList.toggle("is-now", i === idx);
           });
 
-          /* 0% en asignado, 50% en camino, 100% a bordo: la tercera
-             etapa es el destino del recorrido, no un paso más. */
-          const pct = idx === 0 ? 0 : idx === 1 ? 50 : 100;
+          const pct = Math.min(100, (idx / (ORDEN_ETAPAS.length - 1)) * 100);
           if (fill) fill.style.width = `${pct}%`;
 
           /* Destello solo si de verdad cambió el estado: repetirlo en
@@ -3088,6 +3101,8 @@ export default {
             terminarEspera();
             cta.classList.remove("is-loading");
             cta.classList.add("is-done");
+            if (rideSubEl) rideSubEl.textContent = "¡Gracias por viajar con All Cancún!";
+            if (priceEl) priceEl.textContent = "Viaje finalizado";
             return;
           }
 
@@ -3102,14 +3117,17 @@ export default {
 
             if (rideSubEl) {
               if (fila.estado === "aceptado") rideSubEl.textContent = `${nombre} va por ti`;
-              else if (fila.estado === "en_camino") rideSubEl.textContent = `${nombre} ya está en el punto`;
-              else if (fila.estado === "a_bordo") rideSubEl.textContent = `Vas con ${nombre}, rumbo a tu destino`;
+              else if (fila.estado === "en_camino") rideSubEl.textContent = `${nombre} va en camino a tu ubicación`;
+              else if (fila.estado === "a_bordo") rideSubEl.textContent = `Vas con ${nombre}`;
+              else if (fila.estado === "en_viaje") rideSubEl.textContent = `Vas con ${nombre}, rumbo a tu destino`;
+              else if (fila.estado === "llegado") rideSubEl.textContent = `Baja con cuidado. ${nombre} cierra el viaje`;
             }
 
             if (priceEl) {
               if (fila.estado === "aceptado") priceEl.textContent = `Con ${nombre} en camino`;
               else if (fila.estado === "a_bordo") priceEl.textContent = `A bordo con ${nombre}`;
-              else if (fila.estado === "completado") priceEl.textContent = "¡Hemos llegado!";
+              else if (fila.estado === "en_viaje") priceEl.textContent = "Rumbo a tu destino";
+              else if (fila.estado === "llegado") priceEl.textContent = "¡Hemos llegado!";
             }
           }
         }

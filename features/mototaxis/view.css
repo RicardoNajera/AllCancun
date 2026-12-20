@@ -2726,7 +2726,7 @@ body:has(.screen.mt-fullbleed) .install-button {
 
 .mt-track {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   position: relative;
   margin: var(--space-4) 0 var(--space-2);
   padding: 0 2px;
@@ -2735,8 +2735,8 @@ body:has(.screen.mt-fullbleed) .install-button {
 .mt-track__rail {
   position: absolute;
   top: 11px;
-  left: 16.6%;
-  right: 16.6%;
+  left: 10%;
+  right: 10%;
   height: 2px;
   border-radius: 2px;
   background: rgba(255, 255, 255, .10);
