@@ -23,16 +23,17 @@
      como una placa negra sólida. Ahora el contenido se percibe detrás. */
   background: linear-gradient(
     180deg,
-    rgba(11, 14, 19, 0.42) 0%,
-    rgba(11, 14, 19, 0.32) 62%,
-    rgba(11, 14, 19, 0.24) 100%
+    rgba(10, 13, 17, 0.26) 0%,
+    rgba(10, 13, 17, 0.18) 62%,
+    rgba(10, 13, 17, 0.12) 100%
   );
-  backdrop-filter: blur(44px) saturate(140%);
-  -webkit-backdrop-filter: blur(44px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(125%);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
   border-bottom: 0;
   outline: 0;
   box-shadow: none;
-  transition: background-color var(--duration-base) var(--ease-out);
+  transition: background-color 380ms var(--ease-out), backdrop-filter 380ms var(--ease-out),
+    -webkit-backdrop-filter 380ms var(--ease-out), box-shadow 380ms var(--ease-out);
 }
 
 /* Al hacer scroll no cambia nada: mismo fondo, sin borde ni sombra.
@@ -40,9 +41,9 @@
 .app-header.is-scrolled {
   background: linear-gradient(
     180deg,
-    rgba(11, 14, 19, 0.42) 0%,
-    rgba(11, 14, 19, 0.32) 62%,
-    rgba(11, 14, 19, 0.24) 100%
+    rgba(10, 13, 17, 0.26) 0%,
+    rgba(10, 13, 17, 0.18) 62%,
+    rgba(10, 13, 17, 0.12) 100%
   );
   border-bottom: 0;
   box-shadow: none;
@@ -451,14 +452,20 @@ body.is-install-open {
 
 body:has(.hero--vivo) .app-header {
   background: transparent;
+  background-color: rgba(10, 13, 17, 0);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  box-shadow: none;
+  transition: background-color 380ms var(--ease-out), backdrop-filter 380ms var(--ease-out),
+    -webkit-backdrop-filter 380ms var(--ease-out), box-shadow 380ms var(--ease-out);
 }
 
 body:has(.hero--vivo) .app-header.is-scrolled {
-  background: linear-gradient(180deg, rgba(11, 14, 19, 0.8) 0%, rgba(11, 14, 19, 0.62) 100%);
-  backdrop-filter: blur(30px) saturate(140%);
-  -webkit-backdrop-filter: blur(30px) saturate(140%);
+  background: transparent;
+  background-color: rgba(10, 13, 17, 0.34);
+  backdrop-filter: blur(16px) saturate(120%);
+  -webkit-backdrop-filter: blur(16px) saturate(120%);
+  box-shadow: inset 0 -0.5px 0 rgba(255, 255, 255, 0.08);
 }
 
 /* Hero vivo: clima de Cancún + temas por hora del día */

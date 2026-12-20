@@ -13,7 +13,7 @@ import { createNavigator, resolve } from "./features/router.js";
 import { categories } from "./data/categories.js";
 import { primeInstall } from "./features/shared/install.js";
 import { capturarErrores, instalarDiagnostico, traza } from "./features/shared/forense.js";
-import { iniciarTemaVivo } from "./components/tema-vivo.js?v=189";
+import { iniciarTemaVivo } from "./components/tema-vivo.js?v=190";
 
 /* Las trazas se instalan antes que nada: así también quedan registrados
    los errores de arranque, que son los más difíciles de reproducir. */
