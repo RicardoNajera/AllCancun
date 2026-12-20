@@ -34,6 +34,15 @@ function climaEstimado(ahora) {
   return Math.round(base);
 }
 
+function temaDe(condicion, hora) {
+  if (condicion === "tormenta") return "tormenta";
+  if (condicion === "lluvia") return "lluvia";
+  if (hora >= 6 && hora < 10) return "manana";
+  if (hora >= 10 && hora < 17) return "dia";
+  if (hora >= 17 && hora < 20) return "tarde";
+  return "noche";
+}
+
 async function leerClima() {
   try {
     const guardado = JSON.parse(sessionStorage.getItem(CLAVE_CLIMA) || "null");
@@ -222,7 +231,9 @@ export async function montarHeroVivo(mount) {
   const condicion = condicionDe(clima?.codigo ?? null);
   const grados = Number.isFinite(clima?.grados) ? clima.grados : climaEstimado(ahora);
 
+  const tema = temaDe(condicion, ahora.getHours());
   hero.dataset.clima = condicion;
+  hero.dataset.tema = tema;
   hero.dataset.acento = "dia";
   if (gradosEl) gradosEl.textContent = String(grados);
   if (iconoEl) iconoEl.textContent = ICONO_CLIMA[condicion] || "☀️";
@@ -271,5 +282,11 @@ export async function montarHeroVivo(mount) {
     if (gradosEl) gradosEl.textContent = String(nuevo.grados);
     if (iconoEl) iconoEl.textContent = ICONO_CLIMA[c] || "☀️";
     hero.dataset.clima = c;
+    hero.dataset.tema = temaDe(c, new Date().getHours());
   }, VIDA_CLIMA_MS);
+
+  window.setInterval(() => {
+    const t = temaDe(condicionDe(clima?.codigo ?? null), new Date().getHours());
+    if (hero.dataset.tema !== t) hero.dataset.tema = t;
+  }, 5 * 60 * 1000);
 }
