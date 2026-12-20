@@ -488,14 +488,8 @@ body:has(.hero--vivo) .app-header.is-scrolled {
 }
 
 .hero--vivo[data-tema="manana"] {
-  --hero-fg: #06303a;
-  --hero-fg-soft: rgba(6, 48, 58, 0.74);
-  --hero-accent: #0b7d8d;
-  --hero-chip-bg: rgba(255, 255, 255, 0.66);
-  --hero-chip-border: rgba(6, 48, 58, 0.14);
-  --hero-borde: rgba(255, 255, 255, 0.92);
-  --hero-sombra: rgba(6, 48, 58, 0.18);
-  background: linear-gradient(150deg, #ffffff 0%, #eaf8fc 38%, #cdeff6 72%, #b9e6f2 100%);
+  --hero-accent: #a9f0e4;
+  background: linear-gradient(140deg, #1b4b5a 0%, #143240 46%, #0a1520 100%);
   background-size: 220% 220%;
 }
 
@@ -540,19 +534,6 @@ body:has(.hero--vivo) .app-header.is-scrolled {
     radial-gradient(120% 85% at 10% -12%, rgba(255, 255, 255, 0.32), transparent 56%),
     radial-gradient(90% 70% at 102% -4%, rgba(255, 255, 255, 0.14), transparent 60%);
   mix-blend-mode: screen;
-}
-
-.hero--vivo[data-tema="manana"] .hero__cielo::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(130% 62% at 50% -14%, rgba(7, 48, 60, 0.62) 0%, rgba(7, 48, 60, 0.2) 44%, rgba(7, 48, 60, 0) 72%);
-}
-
-.hero--vivo[data-tema="manana"] .hero__cielo::after {
-  background:
-    radial-gradient(120% 85% at 12% -12%, rgba(255, 255, 255, 0.9), transparent 58%),
-    radial-gradient(90% 70% at 100% -6%, rgba(47, 214, 196, 0.18), transparent 62%);
 }
 
 .hero__aura {

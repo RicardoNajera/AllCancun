@@ -1,4 +1,4 @@
-/* All Cancún — Tema vivo global (fondo de toda la app, hora y temporada) */
+/* All Cancún — Tema vivo global (fondo oscuro de toda la app, hora y temporada) */
 
 :root {
   --tema-a: #0c1017;
@@ -11,38 +11,32 @@
   --tema-texto-2: #9aa6b8;
 }
 
-/* Momento del día: mañana y día claros estilo Apple, tarde cálida, noche profunda */
+/* Momento del día: siempre oscuro, solo cambia la temperatura del color */
 :root[data-momento="manana"] {
-  --tema-a: #ffffff;
-  --tema-b: #f5f9ff;
-  --tema-c: #eaf3fd;
-  --tema-h1: rgba(0, 122, 255, 0.12);
-  --tema-h2: rgba(48, 209, 197, 0.12);
+  --tema-a: #111823;
+  --tema-b: #0e141d;
+  --tema-c: #090d13;
+  --tema-h1: rgba(48, 209, 197, 0.16);
+  --tema-h2: rgba(90, 200, 250, 0.14);
   --tema-h3: rgba(255, 204, 0, 0.08);
-  --tema-texto: #1d1d1f;
-  --tema-texto-2: rgba(29, 29, 31, 0.62);
 }
 
 :root[data-momento="dia"] {
-  --tema-a: #f8f9fc;
-  --tema-b: #f2f4f8;
-  --tema-c: #e9eef6;
-  --tema-h1: rgba(0, 122, 255, 0.12);
-  --tema-h2: rgba(52, 199, 89, 0.1);
-  --tema-h3: rgba(255, 45, 85, 0.07);
-  --tema-texto: #1d1d1f;
-  --tema-texto-2: rgba(29, 29, 31, 0.6);
+  --tema-a: #0f151e;
+  --tema-b: #0c1118;
+  --tema-c: #080b11;
+  --tema-h1: rgba(0, 122, 255, 0.16);
+  --tema-h2: rgba(52, 199, 89, 0.12);
+  --tema-h3: rgba(255, 149, 0, 0.08);
 }
 
 :root[data-momento="tarde"] {
-  --tema-a: #fffaf3;
-  --tema-b: #fdf2ea;
-  --tema-c: #f7e7ef;
-  --tema-h1: rgba(255, 149, 0, 0.14);
-  --tema-h2: rgba(255, 45, 85, 0.1);
+  --tema-a: #1c1310;
+  --tema-b: #150e10;
+  --tema-c: #0b0709;
+  --tema-h1: rgba(255, 149, 0, 0.16);
+  --tema-h2: rgba(255, 45, 85, 0.12);
   --tema-h3: rgba(175, 82, 222, 0.08);
-  --tema-texto: #1d1d1f;
-  --tema-texto-2: rgba(29, 29, 31, 0.6);
 }
 
 :root[data-momento="noche"] {
@@ -52,97 +46,79 @@
   --tema-h1: rgba(47, 214, 196, 0.16);
   --tema-h2: rgba(120, 95, 255, 0.18);
   --tema-h3: rgba(255, 122, 89, 0.1);
-  --tema-texto: #f2f5f9;
-  --tema-texto-2: #9aa6b8;
 }
 
-/* Festejos: mandan sobre la hora del día */
+/* Temporadas: mandan sobre la hora del día */
 :root[data-tema="navidad"] {
-  --tema-a: #fffaf5;
-  --tema-b: #fdf4ee;
-  --tema-c: #f2f7f1;
-  --tema-h1: rgba(255, 59, 48, 0.11);
-  --tema-h2: rgba(52, 199, 89, 0.13);
-  --tema-h3: rgba(255, 204, 0, 0.12);
-  --tema-texto: #1d1d1f;
-  --tema-texto-2: rgba(29, 29, 31, 0.6);
+  --tema-a: #0d3325;
+  --tema-b: #071b14;
+  --tema-c: #030c09;
+  --tema-h1: rgba(255, 214, 102, 0.16);
+  --tema-h2: rgba(255, 59, 48, 0.13);
+  --tema-h3: rgba(52, 199, 89, 0.15);
 }
 
 :root[data-tema="navidad"][data-momento="noche"] {
-  --tema-a: #071b14;
-  --tema-b: #05120e;
+  --tema-a: #092519;
+  --tema-b: #05130e;
   --tema-c: #020806;
-  --tema-h1: rgba(255, 214, 102, 0.16);
-  --tema-h2: rgba(52, 199, 89, 0.14);
-  --tema-h3: rgba(255, 59, 48, 0.12);
-  --tema-texto: #f7f4ec;
-  --tema-texto-2: rgba(247, 244, 236, 0.62);
+  --tema-h1: rgba(255, 214, 102, 0.14);
+  --tema-h2: rgba(255, 59, 48, 0.12);
+  --tema-h3: rgba(52, 199, 89, 0.13);
 }
 
 :root[data-tema="muertos"] {
-  --tema-a: #fff8f0;
-  --tema-b: #fdf1e4;
-  --tema-c: #f4ecfb;
-  --tema-h1: rgba(255, 149, 0, 0.14);
-  --tema-h2: rgba(175, 82, 222, 0.11);
-  --tema-h3: rgba(255, 45, 85, 0.07);
-  --tema-texto: #1d1d1f;
-  --tema-texto-2: rgba(29, 29, 31, 0.6);
+  --tema-a: #26183a;
+  --tema-b: #180f26;
+  --tema-c: #0a0712;
+  --tema-h1: rgba(255, 149, 0, 0.18);
+  --tema-h2: rgba(175, 82, 222, 0.16);
+  --tema-h3: rgba(255, 45, 85, 0.08);
 }
 
 :root[data-tema="patrias"] {
-  --tema-a: #f7fbf6;
-  --tema-b: #f1f7f0;
-  --tema-c: #f8f2f2;
-  --tema-h1: rgba(52, 199, 89, 0.14);
-  --tema-h2: rgba(255, 59, 48, 0.1);
-  --tema-h3: rgba(255, 255, 255, 0.2);
-  --tema-texto: #1d1d1f;
-  --tema-texto-2: rgba(29, 29, 31, 0.6);
+  --tema-a: #0b2b1d;
+  --tema-b: #081b13;
+  --tema-c: #040c09;
+  --tema-h1: rgba(52, 199, 89, 0.18);
+  --tema-h2: rgba(255, 59, 48, 0.14);
+  --tema-h3: rgba(255, 255, 255, 0.05);
 }
 
 :root[data-tema="valentin"] {
-  --tema-a: #fff6f9;
-  --tema-b: #fdeef4;
-  --tema-c: #fbe4ee;
-  --tema-h1: rgba(255, 45, 85, 0.14);
-  --tema-h2: rgba(255, 105, 180, 0.12);
+  --tema-a: #2c101c;
+  --tema-b: #1d0a13;
+  --tema-c: #0c0408;
+  --tema-h1: rgba(255, 45, 85, 0.18);
+  --tema-h2: rgba(255, 105, 180, 0.14);
   --tema-h3: rgba(175, 82, 222, 0.08);
-  --tema-texto: #1d1d1f;
-  --tema-texto-2: rgba(29, 29, 31, 0.6);
 }
 
 :root[data-tema="madres"] {
-  --tema-a: #fff7fb;
-  --tema-b: #fdf0f7;
-  --tema-c: #f6ecfb;
-  --tema-h1: rgba(255, 105, 180, 0.14);
-  --tema-h2: rgba(175, 82, 222, 0.1);
+  --tema-a: #2b1132;
+  --tema-b: #1c0b21;
+  --tema-c: #0b0410;
+  --tema-h1: rgba(255, 105, 180, 0.18);
+  --tema-h2: rgba(175, 82, 222, 0.14);
   --tema-h3: rgba(255, 204, 0, 0.08);
-  --tema-texto: #1d1d1f;
-  --tema-texto-2: rgba(29, 29, 31, 0.6);
 }
 
 :root[data-tema="pascua"] {
-  --tema-a: #fdfaf2;
-  --tema-b: #f8f4ea;
-  --tema-c: #f0f0fb;
-  --tema-h1: rgba(175, 82, 222, 0.1);
+  --tema-a: #231b30;
+  --tema-b: #161020;
+  --tema-c: #0a0710;
+  --tema-h1: rgba(175, 82, 222, 0.14);
   --tema-h2: rgba(255, 204, 0, 0.12);
   --tema-h3: rgba(52, 199, 89, 0.08);
-  --tema-texto: #1d1d1f;
-  --tema-texto-2: rgba(29, 29, 31, 0.6);
 }
 
 :root[data-tema="verano"] {
-  --tema-a: #f7fdff;
-  --tema-b: #f0f9ff;
-  --tema-c: #e6f5fb;
-  --tema-h1: rgba(0, 199, 190, 0.14);
-  --tema-h2: rgba(0, 122, 255, 0.12);
-  --tema-h3: rgba(255, 204, 0, 0.1);
-  --tema-texto: #1d1d1f;
-  --tema-texto-2: rgba(29, 29, 31, 0.6);
+  --tema-a: #07222c;
+  --tema-b: #05161e;
+  --tema-c: #020a0f;
+  --tema-h1: rgba(0, 199, 190, 0.18);
+  --tema-h2: rgba(0, 122, 255, 0.14);
+  --tema-h3: rgba(255, 204, 0, 0.08);
 }
 
 /* Fondo de toda la app */
@@ -185,7 +161,7 @@
   transition: color 700ms ease;
 }
 
-/* Ambiente animado (nieve, pétalos, confeti, corazones, bokeh) */
+/* Ambiente animado (nieve, pétalos, confeti, corazones, burbujas, bokeh) */
 .tema-ambiente {
   position: absolute;
   inset: 0;
@@ -210,45 +186,36 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 70%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 70%);
   filter: blur(1px);
 }
 
-:root[data-momento="manana"] .tema-part.is-bokeh,
-:root[data-momento="dia"] .tema-part.is-bokeh,
-:root[data-momento="tarde"] .tema-part.is-bokeh {
-  background: radial-gradient(circle, rgba(29, 29, 31, 0.1), rgba(29, 29, 31, 0) 70%);
-}
-
 .tema-ambiente[data-tipo="navidad"] .tema-part {
-  color: rgba(126, 178, 222, 0.6);
-  text-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
-}
-
-:root[data-tema="navidad"][data-momento="noche"] .tema-ambiente[data-tipo="navidad"] .tema-part,
-:root[data-momento="noche"] .tema-ambiente[data-tipo="navidad"] .tema-part {
-  color: rgba(236, 248, 255, 0.82);
-  text-shadow: 0 0 10px rgba(180, 225, 255, 0.65);
+  color: rgba(238, 248, 255, 0.85);
+  text-shadow: 0 0 10px rgba(180, 225, 255, 0.6);
 }
 
 .tema-ambiente[data-tipo="muertos"] .tema-part {
-  color: rgba(255, 149, 0, 0.5);
+  color: rgba(255, 168, 56, 0.6);
+  text-shadow: 0 0 8px rgba(255, 149, 0, 0.35);
 }
 
-.tema-ambiente[data-tipo="patrias"] .tema-part:nth-child(3n + 1) { color: rgba(52, 199, 89, 0.5); }
-.tema-ambiente[data-tipo="patrias"] .tema-part:nth-child(3n + 2) { color: rgba(29, 29, 31, 0.24); }
-.tema-ambiente[data-tipo="patrias"] .tema-part:nth-child(3n) { color: rgba(255, 59, 48, 0.45); }
+.tema-ambiente[data-tipo="patrias"] .tema-part:nth-child(3n + 1) { color: rgba(72, 209, 106, 0.6); }
+.tema-ambiente[data-tipo="patrias"] .tema-part:nth-child(3n + 2) { color: rgba(255, 255, 255, 0.4); }
+.tema-ambiente[data-tipo="patrias"] .tema-part:nth-child(3n) { color: rgba(255, 82, 72, 0.6); }
 
 .tema-ambiente[data-tipo="valentin"] .tema-part {
-  color: rgba(255, 45, 85, 0.45);
+  color: rgba(255, 96, 130, 0.55);
+  text-shadow: 0 0 8px rgba(255, 45, 85, 0.35);
 }
 
 .tema-ambiente[data-tipo="madres"] .tema-part {
-  color: rgba(255, 105, 180, 0.45);
+  color: rgba(255, 130, 190, 0.55);
+  text-shadow: 0 0 8px rgba(255, 105, 180, 0.3);
 }
 
 .tema-ambiente[data-tipo="verano"] .tema-part {
-  color: rgba(0, 158, 190, 0.4);
+  color: rgba(150, 225, 245, 0.5);
 }
 
 @keyframes tema-caida {
@@ -258,16 +225,84 @@
   100% { transform: translate3d(var(--drift, 0px), 114vh, 0) rotate(200deg); opacity: 0; }
 }
 
+/* Luces navideñas colgadas arriba (solo en Navidad) */
+.tema-luces {
+  position: absolute;
+  top: var(--safe-top, 0px);
+  left: 0;
+  right: 0;
+  height: 44px;
+  z-index: 6;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.tema-luces::before {
+  content: "";
+  position: absolute;
+  left: -1%;
+  right: -1%;
+  top: 0;
+  height: 18px;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0 0 46% 46% / 0 0 20px 20px;
+}
+
+.tema-bulbo {
+  position: absolute;
+  top: 13px;
+  width: 9px;
+  height: 13px;
+  margin-left: -4.5px;
+  border-radius: 50% 50% 46% 46%;
+  transform-origin: 50% -8px;
+  background: radial-gradient(circle at 50% 30%, #fff8e6, #ffd166 58%, #a97b12 100%);
+  box-shadow: 0 0 12px 2px rgba(255, 209, 102, 0.5);
+  animation: tema-parpadeo 2.8s ease-in-out infinite, tema-balanceo 3.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.37s), calc(var(--i) * -0.29s);
+  will-change: opacity, transform;
+}
+
+.tema-bulbo.tono-0 {
+  background: radial-gradient(circle at 50% 30%, #fff1ee, #ff5f52 58%, #8c1a12 100%);
+  box-shadow: 0 0 12px 2px rgba(255, 95, 82, 0.5);
+}
+
+.tema-bulbo.tono-1 {
+  background: radial-gradient(circle at 50% 30%, #eafff0, #34c759 58%, #0f6b2c 100%);
+  box-shadow: 0 0 12px 2px rgba(52, 199, 89, 0.5);
+}
+
+.tema-bulbo.tono-2 {
+  background: radial-gradient(circle at 50% 30%, #fff8e6, #ffd166 58%, #a97b12 100%);
+  box-shadow: 0 0 12px 2px rgba(255, 209, 102, 0.5);
+}
+
+.tema-bulbo.tono-3 {
+  background: radial-gradient(circle at 50% 30%, #eaf6ff, #5ac8fa 58%, #0b5d8a 100%);
+  box-shadow: 0 0 12px 2px rgba(90, 200, 250, 0.5);
+}
+
+@keyframes tema-parpadeo {
+  0%, 100% { opacity: 0.42; filter: saturate(0.72) brightness(0.9); }
+  50% { opacity: 1; filter: saturate(1.25) brightness(1.3); }
+}
+
+@keyframes tema-balanceo {
+  0%, 100% { transform: rotate(-3.5deg); }
+  50% { transform: rotate(3.5deg); }
+}
+
 /* Hero festivo (el recuadro de bienvenida se viste de la temporada) */
 .hero--vivo[data-fiesta="navidad"] {
   --hero-fg: #fffdf7;
   --hero-fg-soft: rgba(255, 253, 247, 0.84);
   --hero-accent: #ffd98a;
-  --hero-chip-bg: rgba(255, 255, 255, 0.14);
-  --hero-chip-border: rgba(255, 255, 255, 0.26);
-  --hero-borde: rgba(255, 255, 255, 0.2);
+  --hero-chip-bg: rgba(255, 255, 255, 0.12);
+  --hero-chip-border: rgba(255, 255, 255, 0.24);
+  --hero-borde: rgba(255, 255, 255, 0.18);
   --hero-sombra: rgba(0, 0, 0, 0.42);
-  background: linear-gradient(140deg, #12503a 0%, #0b3227 46%, #05130f 100%);
+  background: linear-gradient(140deg, #14523c 0%, #0b3227 46%, #05130f 100%);
   background-size: 220% 220%;
 }
 
@@ -297,7 +332,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   #app::before,
-  .tema-part {
+  .tema-part,
+  .tema-bulbo {
     animation: none;
   }
 
