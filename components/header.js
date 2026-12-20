@@ -38,26 +38,6 @@ const escape = (value = "") =>
     }
   });
 
-const renoSVG = `
-        <svg viewBox="0 0 64 44" aria-hidden="true" focusable="false">
-          <g class="reno__cuerpo" fill="currentColor">
-            <path d="M50 9c-1-3-3-4-4-6 1 0 3 1 4 3 0-2 0-4 1-6 1 2 1 4 1 6 1-2 2-3 4-3-1 2-3 3-4 6z" opacity=".85"/>
-            <path d="M46 11h8c2 0 3 1 3 3s-1 3-3 3h-8z"/>
-            <path d="M44 15c4 1 6 4 5 8l-2 6c-1 3-3 4-6 4H22c-4 0-7-3-7-7s3-7 7-7h18z"/>
-            <path d="M15 21c-2 0-3 1-4 3 2 1 4 1 5 0z"/>
-          </g>
-          <g class="reno__patas reno__patas--atras" fill="currentColor">
-            <rect x="19" y="25" width="3" height="17" rx="1.5"/>
-            <rect x="25" y="25" width="3" height="17" rx="1.5"/>
-          </g>
-          <g class="reno__patas reno__patas--adelante" fill="currentColor">
-            <rect x="38" y="25" width="3" height="17" rx="1.5"/>
-            <rect x="44" y="25" width="3" height="17" rx="1.5"/>
-          </g>
-        </svg>`;
-
-const reno = (style) => `<span class="reno" style="${style}">${renoSVG}</span>`;
-
 export function renderHeader(mount) {
   mount.innerHTML = `
     <header class="app-header" id="app-header">
@@ -74,13 +54,6 @@ export function renderHeader(mount) {
           <span class="brand__tagline">${escape("Toda la ciudad en un solo lugar")}</span>
         </div>
       </div>
-      <span class="renos" aria-hidden="true">
-        ${reno("--s:30px;--y:2px;--d:11s;--dl:-1.2s")}
-        ${reno("--s:40px;--y:16px;--d:8.5s;--dl:-4.5s")}
-        ${reno("--s:50px;--y:-6px;--d:13s;--dl:-7.8s")}
-        ${reno("--s:34px;--y:22px;--d:9.5s;--dl:-3s")}
-        ${reno("--s:46px;--y:8px;--d:15s;--dl:-10.4s")}
-      </span>
     </header>
     <button
       type="button"

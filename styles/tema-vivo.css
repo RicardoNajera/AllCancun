@@ -324,6 +324,14 @@ html.es-pwa .install-button {
   animation: reno-pata-b 0.5s ease-in-out infinite;
 }
 
+/* Fuera renos y luces de enfrente: la Navidad se queda solo en el fondo */
+.renos,
+.reno,
+.tema-luces,
+.tema-bulbo {
+  display: none !important;
+}
+
 @keyframes reno-pata-a {
   0%, 100% { transform: rotate(16deg); }
   50% { transform: rotate(-16deg); }
@@ -701,6 +709,16 @@ body.is-immersive .install-button {
   64% { opacity: 1; }
   88% { transform: translateX(360%) skewX(-18deg); opacity: 0; }
   100% { transform: translateX(360%) skewX(-18deg); opacity: 0; }
+}
+
+/* Navidad: tarjetas de fotos más transparentes para que se vea el fondo verde */
+:root[data-tema="navidad"] .category-card {
+  background: rgba(5, 22, 15, 0.34);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+:root[data-tema="navidad"] .category-card__media {
+  opacity: 0.78;
 }
 
 /* Ahoro de recursos: equipos modestos o modo ahorro de datos */

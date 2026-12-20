@@ -96,35 +96,6 @@ function pintarParticulas(festivo) {
   }
 }
 
-function pintarLuces(festivo) {
-  const app = document.getElementById("app") || document.body;
-  let capa = document.getElementById("tema-luces");
-
-  if (festivo !== "navidad") {
-    if (capa) capa.remove();
-    return;
-  }
-
-  if (!capa) {
-    capa = document.createElement("div");
-    capa.id = "tema-luces";
-    capa.className = "tema-luces";
-    capa.setAttribute("aria-hidden", "true");
-    app.appendChild(capa);
-  }
-
-  if (capa.childElementCount) return;
-
-  const total = 10;
-  for (let i = 0; i < total; i += 1) {
-    const bulbo = document.createElement("span");
-    bulbo.className = "tema-bulbo tono-" + (i % 4);
-    bulbo.style.left = (((i + 0.5) / total) * 100).toFixed(2) + "%";
-    bulbo.style.setProperty("--i", String(i));
-    capa.appendChild(bulbo);
-  }
-}
-
 function aplicar() {
   const ahora = new Date();
   const festivo = festivoDe(ahora);
@@ -137,7 +108,6 @@ function aplicar() {
   raiz.classList.toggle("ahorro", modoAhorro());
 
   pintarParticulas(festivo);
-  pintarLuces(festivo);
 }
 
 export function iniciarTemaVivo() {
