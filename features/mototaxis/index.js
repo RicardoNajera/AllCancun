@@ -2888,7 +2888,7 @@ export default {
           setError(
             error
               ? "No pudimos enviar tu viaje. Revisa tu conexión e inténtalo otra vez."
-              : "Inicia sesión para que tu viaje llegue a un conductor de verdad."
+              : "Inicia sesión en Perfil y tu viaje le llega a un conductor real."
           );
           cta.classList.remove("is-loading");
           const labelCta = cta.querySelector("span");
@@ -2929,7 +2929,7 @@ export default {
             terminarEspera();
             cta.classList.remove("is-loading", "is-done");
             if (ctaLabelEl) ctaLabelEl.textContent = "Pedir ahora";
-            setError("El viaje se canceló.");
+            setError("El viaje se canceló. Pide otro cuando quieras.");
             return;
           }
 
@@ -2947,19 +2947,19 @@ export default {
 
         /* Estado mostrado al cliente según el avance del conductor. */
         const TEXTOS = {
-          aceptado: "¡Mototaxi asignado!",
-          en_camino: "Tu mototaxi va en camino",
+          aceptado: "¡Ya va por ti!",
+          en_camino: "Va en camino",
           a_bordo: "¡Ya vas a bordo!",
-          completado: "¡Llegaste a tu destino!",
+          completado: "¡Hemos llegado!",
         };
 
         /* Título grande de la tarjeta: es lo primero que se lee y lo
            que debe dejar claro en qué momento va el viaje. */
         const TITULOS = {
-          aceptado: "Tu mototaxi fue asignado",
-          en_camino: "Tu mototaxi va en camino",
+          aceptado: "Tu mototaxi ya va por ti",
+          en_camino: "Tu mototaxi ya casi llega",
           a_bordo: "¡Ya vas a bordo!",
-          completado: "¡Llegaste a tu destino!",
+          completado: "¡Hemos llegado!",
         };
 
         let ultimoEstado = null;
@@ -3023,17 +3023,17 @@ export default {
           root.classList.add("mt-is-cancelled");
 
           if (titleEl) {
-            titleEl.textContent = propio ? "Cancelaste el viaje" : "El viaje se canceló";
+            titleEl.textContent = propio ? "Cancelaste el viaje" : "Este viaje se canceló";
           }
           if (textEl) {
             const motivo = String(fila?.cancelado_motivo || "").trim();
             if (propio) {
-              textEl.textContent = "No se cobró nada. Puedes pedir otro cuando quieras.";
+              textEl.textContent = "Sin cargos. Cuando quieras pedimos otro.";
             } else if (motivo) {
               textEl.textContent = `Motivo: ${motivo}`;
             } else {
               textEl.textContent =
-                "El conductor no pudo tomar el viaje. Puedes intentarlo de nuevo.";
+                "Tu conductor no pudo continuar. Pide otro y seguimos.";
             }
           }
           if (alertEl) alertEl.hidden = false;
@@ -3041,12 +3041,12 @@ export default {
           if (retryEl) retryEl.hidden = false;
 
           if (rideTitleEl) {
-            rideTitleEl.textContent = propio ? "Viaje cancelado" : "No se pudo completar";
+            rideTitleEl.textContent = propio ? "Viaje cancelado" : "Este viaje no se pudo hacer";
           }
           if (rideSubEl) {
             rideSubEl.textContent = propio
               ? "Sin cargos"
-              : "El conductor liberó el viaje";
+              : "Tu conductor lo liberó";
           }
           traza("[viaje]", "cancelación visible", {
             viajeId,
@@ -3102,14 +3102,14 @@ export default {
 
             if (rideSubEl) {
               if (fila.estado === "aceptado") rideSubEl.textContent = `${nombre} va por ti`;
-              else if (fila.estado === "en_camino") rideSubEl.textContent = `${nombre} ya llegó al punto`;
-              else if (fila.estado === "a_bordo") rideSubEl.textContent = `Vas con ${nombre} camino al destino`;
+              else if (fila.estado === "en_camino") rideSubEl.textContent = `${nombre} ya está en el punto`;
+              else if (fila.estado === "a_bordo") rideSubEl.textContent = `Vas con ${nombre}, rumbo a tu destino`;
             }
 
             if (priceEl) {
-              if (fila.estado === "aceptado") priceEl.textContent = `${nombre} en camino`;
+              if (fila.estado === "aceptado") priceEl.textContent = `Con ${nombre} en camino`;
               else if (fila.estado === "a_bordo") priceEl.textContent = `A bordo con ${nombre}`;
-              else if (fila.estado === "completado") priceEl.textContent = "Viaje terminado";
+              else if (fila.estado === "completado") priceEl.textContent = "¡Hemos llegado!";
             }
           }
         }
