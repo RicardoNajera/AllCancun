@@ -9,6 +9,8 @@
  *   3. localStorage["all-cancun:mapbox-token"]
  */
 
+import { getSupabase } from "../shared/supabase.js";
+
 export const STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
 const LIBRE_CSS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css";
 const LIBRE_JS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js";
@@ -79,9 +81,14 @@ export function loadMapLibre() {
 /* ---------- Buscador inteligente multi-fuente ----------
  * Fusiona varias fuentes y las ordena por relevancia geográfica, como Google Maps:
  *
- *   1. Mapbox SearchBox /forward  → POIs reales (negocios, parques, plazas)
- *   2. Mapbox Geocoding v5        → direcciones y colonias (respaldo)
- *   3. Nominatim / OSM            → lugares que Mapbox no indexa
+ *   0. Lugares propios (Supabase) → clínicas, farmacias, negocios, POIs de OSM
+ *   0b. Photon (Komoot/OSM)       → autocompletado gratis, sin llave
+ *   1. Mapbox SearchBox /forward  → POIs reales (solo si hay token)
+ *   2. Mapbox Geocoding v5        → direcciones y colonias (solo si hay token)
+ *   3. Nominatim / OSM            → respaldo gratuito
+ *
+ * Sin token de Mapbox el buscador sigue completo: lugares propios + Photon
+ * + Nominatim cubren POIs, direcciones y zonas a costo $0.
  *
  * Reglas de ranking:
  *   - Solo se aceptan resultados dentro del área de servicio (Cancún + ZH + Pto Juárez).
@@ -442,6 +449,100 @@ function cacheSet(key, value) {
   while (SEARCH_CACHE.size > SEARCH_CACHE_MAX) {
     SEARCH_CACHE.delete(SEARCH_CACHE.keys().next().value);
   }
+}
+
+/* ---------- Fuente 0: lugares propios en Supabase ($0 por búsqueda) ----------
+ * Tabla `lugares` alimentada por el import de OSM y por los comercios
+ * registrados. La RPC `buscar_lugares` hace la búsqueda por trigramas con
+ * acentos ignorados y ordena por cercanía: es el equivalente gratuito de
+ * Places, y cada consulta cuesta $0. Si la RPC no existe todavía (falta
+ * correr el script 23), devuelve [] y las demás fuentes siguen. */
+async function lugaresForward(query, { near, limit = 8 } = {}) {
+  try {
+    const supabase = await getSupabase();
+    if (!supabase) return [];
+    const centro = near || CANCUN;
+    const corte = new Promise((ok) => setTimeout(() => ok({ data: null }), 4500));
+    const { data, error } = await Promise.race([
+      supabase.rpc("buscar_lugares", {
+        p_q: query,
+        p_lat: centro.lat,
+        p_lng: centro.lng,
+        p_limite: limit,
+      }),
+      corte,
+    ]);
+    if (error || !Array.isArray(data)) return [];
+    return data
+      .filter((r) => Number.isFinite(r.lat) && Number.isFinite(r.lng))
+      .map((r) => ({
+        id: `lugar:${r.id}`,
+        name: r.nombre,
+        address: [r.direccion, r.colonia].filter(Boolean).join(", ") || "Cancún, Quintana Roo",
+        placeType: r.fuente === "direccion" ? "address" : "poi",
+        maki: r.categoria || "",
+        center: { lng: r.lng, lat: r.lat },
+        source: "lugar",
+      }));
+  } catch {
+    return [];
+  }
+}
+
+/* ---------- Fuente 0b: Photon (Komoot / OpenStreetMap) ----------
+ * Gratis, sin llave y pensada para autocompletar: devuelve negocios y
+ * direcciones de OSM con la misma forma que Mapbox. Acotada a Cancún. */
+const PHOTON_POI_KEYS = new Set([
+  "amenity", "shop", "tourism", "leisure", "office",
+  "healthcare", "craft", "club", "public_transport",
+]);
+
+async function photonForward(query, { near, signal, limit = 8 } = {}) {
+  const url = new URL("https://photon.komoot.io/api/");
+  url.searchParams.set("q", query);
+  url.searchParams.set("limit", String(Math.min(limit, 15)));
+  url.searchParams.set("lang", "es");
+  if (near) {
+    url.searchParams.set("lat", String(near.lat));
+    url.searchParams.set("lon", String(near.lng));
+  }
+  url.searchParams.set(
+    "bbox",
+    `${SERVICE_BBOX.west},${SERVICE_BBOX.south},${SERVICE_BBOX.east},${SERVICE_BBOX.north}`
+  );
+
+  const res = await fetch(url, { signal });
+  if (!res.ok) throw new Error(`photon ${res.status}`);
+  const data = await res.json();
+  return (data.features || [])
+    .map((f) => {
+      const [lng, lat] = f.geometry?.coordinates || [];
+      const p = f.properties || {};
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+      const calle = [p.street, p.housenumber].filter(Boolean).join(" ");
+      const esPoi = PHOTON_POI_KEYS.has(p.osm_key);
+      const name = p.name || calle || p.city || "";
+      if (!name) return null;
+      let placeType = "place";
+      if (esPoi) placeType = "poi";
+      else if (p.type === "house") placeType = "address";
+      else if (p.type === "street") placeType = "street";
+      else if (p.type === "district") placeType = "neighborhood";
+      else if (p.type === "city" || p.type === "locality") placeType = "locality";
+      return {
+        id: `ph:${p.osm_id || `${lat},${lng}`}`,
+        name,
+        address:
+          [p.street && esPoi ? calle : null, p.district, p.city]
+            .filter(Boolean)
+            .join(", ") || "Cancún, Quintana Roo",
+        placeType,
+        maki: p.osm_value || "",
+        center: { lng, lat },
+        source: "photon",
+      };
+    })
+    .filter(Boolean);
 }
 
 /* ---------- Fuente 1: Mapbox SearchBox (la más potente) ---------- */
@@ -868,6 +969,9 @@ export async function searchPlaces(query, token, { near, signal } = {}) {
     soloLocal
       ? Promise.resolve([])
       : Promise.allSettled([
+          /* Lugares propios (Supabase, $0) y Photon (OSM, gratis): van siempre */
+          lugaresForward(q, { near, limit }),
+          photonForward(q, { near, signal, limit }),
           token ? searchboxForward(q, token, { near, signal, limit }) : Promise.resolve([]),
           token ? geocodingForward(q, token, { near, signal, limit }) : Promise.resolve([]),
           /* Con una o dos letras se pide sin `bounded`: acotado a Cancún,
@@ -922,7 +1026,9 @@ export async function searchPlaces(query, token, { near, signal } = {}) {
     const sourceBoost =
       place.source === "landmark" ? 0.5
       : place.source === "zona" ? 0.6   // interpretación literal del cliente
+      : place.source === "lugar" ? 0.16  // lugares curados / POIs de nuestra base
       : place.source === "searchbox" ? 0.08
+      : place.source === "photon" ? 0.05
       : 0;
     return score * 0.62 + proximity * 0.26 + typeBoost + sourceBoost;
   };
