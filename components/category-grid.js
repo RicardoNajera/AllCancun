@@ -77,7 +77,6 @@ export function renderCategoryGrid(mount) {
           <span class="hero__aura hero__aura--dos"></span>
           <span class="hero__aura hero__aura--tres"></span>
           <span class="hero__brillo"></span>
-          <span class="hero__ola"></span>
         </span>
         <div class="hero__cinta">
           <span class="hero__eyebrow"><span class="hero__latido" aria-hidden="true"></span> Bienvenido</span>
