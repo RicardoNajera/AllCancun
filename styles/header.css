@@ -451,11 +451,16 @@ body.is-install-open {
 
 /* Hero vivo: clima de Cancún + mensajes que cambian solos */
 .hero--vivo {
-  min-height: 200px;
   isolation: isolate;
+  gap: var(--space-3);
+  padding-bottom: var(--space-6);
   background: linear-gradient(140deg, #0f8f9e 0%, #11556a 45%, #0b1220 100%);
   background-size: 220% 220%;
   animation: hero-marea 18s ease-in-out infinite;
+}
+
+.hero--vivo::after {
+  content: none;
 }
 
 .hero--vivo[data-acento="lluvia"] {
@@ -597,26 +602,40 @@ body.is-install-open {
   opacity: 0.85;
 }
 
+.hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero__latido {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8ef7e0;
+  animation: hero-latido 2.4s ease-out infinite;
+}
+
 .hero__spotlight {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  min-height: 60px;
-  margin-top: 2px;
+  gap: 7px;
+  min-height: 92px;
+  margin-top: var(--space-1);
   opacity: 1;
   transform: translateY(0);
-  transition: opacity 420ms ease, transform 420ms ease;
+  transition: opacity 460ms ease, transform 460ms ease;
 }
 
 .hero__spotlight.is-saliendo {
   opacity: 0;
-  transform: translateY(7px);
+  transform: translateY(9px);
 }
 
 .hero__spot-kicker {
-  font-size: 0.66rem;
+  font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
   color: #8ef7e0;
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
@@ -624,11 +643,20 @@ body.is-install-open {
 
 .hero__spot-texto {
   margin: 0;
-  font-size: var(--font-size-sm);
-  line-height: 1.38;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.95);
+  font-size: clamp(1rem, 4.4vw, 1.18rem);
+  line-height: 1.32;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: rgba(255, 255, 255, 0.97);
   text-wrap: balance;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+  min-height: 3.96em;
+}
+
+@keyframes hero-latido {
+  0% { box-shadow: 0 0 0 0 rgba(142, 247, 224, 0.55), 0 0 8px rgba(142, 247, 224, 0.9); }
+  70% { box-shadow: 0 0 0 8px rgba(142, 247, 224, 0), 0 0 8px rgba(142, 247, 224, 0.9); }
+  100% { box-shadow: 0 0 0 0 rgba(142, 247, 224, 0), 0 0 8px rgba(142, 247, 224, 0.9); }
 }
 
 @keyframes hero-marea {
@@ -678,7 +706,8 @@ body.is-install-open {
   .hero__brillo,
   .hero__ola,
   .hero__clima,
-  .hero__clima-icono {
+  .hero__clima-icono,
+  .hero__latido {
     animation: none;
   }
 

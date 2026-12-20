@@ -307,8 +307,8 @@ const riderPinIcon = `
 const services = [
   {
     id: "moto",
-    name: "Mototaxi",
-    desc: "Casco incluido",
+    name: "Viaje",
+    desc: "Cómodo y cercano",
     eta: "3 min",
     price: "$35",
     icon: motoIcon,
@@ -678,7 +678,7 @@ export default {
                 <span class="mt-riding__core"></span>
               </span>
               <div class="mt-riding__text">
-                <h2 class="mt-title" data-ride-title>Buscando tu mototaxi…</h2>
+                <h2 class="mt-title" data-ride-title>Buscando tu viaje…</h2>
                 <p class="mt-ride-sub" data-ride-sub>Esto toma unos segundos</p>
               </div>
             </div>
@@ -1110,7 +1110,7 @@ export default {
         const el = document.createElement("div");
         el.className = "mt-rider";
         el.setAttribute("role", "img");
-        el.setAttribute("aria-label", "Mototaxi cerca de ti");
+        el.setAttribute("aria-label", "Viaje cerca de ti");
         el.innerHTML = riderPinIcon;
         const marker = new window.maplibregl.Marker({ element: el, anchor: "center" })
           .setLngLat([point.lng, point.lat])
@@ -1364,7 +1364,7 @@ export default {
         best.el.classList.remove("is-approaching");
         best.el.classList.add("is-assigned");
         best.marker.setPopup(
-          new window.maplibregl.Popup({ offset: 20 }).setText("Tu mototaxi te espera aquí")
+          new window.maplibregl.Popup({ offset: 20 }).setText("Tu viaje te espera aquí")
         );
         best.startDistance = startDistance;
         assignedRider = best;
@@ -2864,7 +2864,7 @@ export default {
         }
         detenerCuenta();
         cta.classList.add("is-loading");
-        if (ctaLabelEl) ctaLabelEl.textContent = "Buscando tu mototaxi…";
+        if (ctaLabelEl) ctaLabelEl.textContent = "Buscando tu viaje…";
         irA("buscando");
 
         /* Primero se intenta pedir el viaje de verdad. Si el pedido no se
@@ -2929,7 +2929,7 @@ export default {
           );
           cta.classList.remove("is-loading");
           const labelCta = cta.querySelector("span");
-          if (labelCta) labelCta.textContent = "Pedir mototaxi";
+          if (labelCta) labelCta.textContent = "Pedir viaje";
           return false;
         }
 
@@ -2995,8 +2995,8 @@ export default {
         /* Título grande de la tarjeta: es lo primero que se lee y lo
            que debe dejar claro en qué momento va el viaje. */
         const TITULOS = {
-          aceptado: "Tu mototaxi ya va por ti",
-          en_camino: "Tu mototaxi va en camino",
+          aceptado: "Tu viaje ya va por ti",
+          en_camino: "Tu viaje va en camino",
           a_bordo: "¡Ya vas a bordo!",
           en_viaje: "En camino a tu destino",
           llegado: "¡Hemos llegado!",
@@ -3226,7 +3226,7 @@ export default {
             if (destroyed) return;
             cta.classList.remove("is-loading");
             cta.classList.add("is-done");
-            if (ctaLabelEl) ctaLabelEl.textContent = "¡Mototaxi asignado!";
+            if (ctaLabelEl) ctaLabelEl.textContent = "¡Viaje asignado!";
             if (priceEl) {
               const km = (rider?.startDistance || 1500) / 1000;
               priceEl_text(km);

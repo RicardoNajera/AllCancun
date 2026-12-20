@@ -80,16 +80,15 @@ export function renderCategoryGrid(mount) {
           <span class="hero__ola"></span>
         </span>
         <div class="hero__cinta">
-          <span class="hero__eyebrow">Bienvenido</span>
+          <span class="hero__eyebrow"><span class="hero__latido" aria-hidden="true"></span> Bienvenido</span>
           <span class="hero__clima" aria-label="Clima en Cancún">
             <span class="hero__clima-icono" data-clima-icono aria-hidden="true">☀️</span>
             <span class="hero__clima-grados"><b data-clima-grados>28</b>°C</span>
             <span class="hero__clima-ciudad">Cancún</span>
           </span>
         </div>
-        <h2 class="hero__title">All Cancún, en tu bolsillo</h2>
         <div class="hero__spotlight" data-spotlight aria-live="polite">
-          <span class="hero__spot-kicker" data-spot-kicker>Cargando el día…</span>
+          <span class="hero__spot-kicker" data-spot-kicker>Hoy en Cancún</span>
           <p class="hero__spot-texto" data-spot-texto>Lo que Cancún tiene para ti, ahora mismo.</p>
         </div>
       </div>
