@@ -60,6 +60,7 @@ export function renderHeader(mount) {
     >
       ${icons.install}
       <span class="install-button__label">Instalar All Cancún</span>
+      <span class="install-button__fiesta" aria-hidden="true">🎄</span>
     </button>
     <div class="install-sheet" id="install-sheet" hidden>
       <div class="install-sheet__backdrop" data-install-close></div>
