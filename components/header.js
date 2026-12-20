@@ -113,7 +113,7 @@ function initBackButton(mount) {
   boton.onclick = () => window.history.back();
 }
 
-/* Borde inferior del header al hacer scroll */
+/* Cristal del header según el scroll: 0 arriba, 1 al bajar ~180px */
 function initHeaderScrollState(mount) {
   const header = mount.querySelector("#app-header");
   const screen = document.querySelector(".screen");
@@ -121,7 +121,11 @@ function initHeaderScrollState(mount) {
 
   let ticking = false;
   const update = () => {
-    header.classList.toggle("is-scrolled", screen.scrollTop > 4);
+    const y = Math.max(0, screen.scrollTop);
+    const t = Math.min(1, y / 180);
+    const suave = t * t * (3 - 2 * t);
+    header.style.setProperty("--cabecera", suave.toFixed(3));
+    header.classList.toggle("is-scrolled", suave > 0.02);
     ticking = false;
   };
 
@@ -134,6 +138,8 @@ function initHeaderScrollState(mount) {
     },
     { passive: true }
   );
+
+  update();
 }
 
 /* Instalación PWA */

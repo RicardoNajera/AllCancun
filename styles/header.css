@@ -23,12 +23,12 @@
      como una placa negra sólida. Ahora el contenido se percibe detrás. */
   background: linear-gradient(
     180deg,
-    rgba(10, 13, 17, 0.26) 0%,
-    rgba(10, 13, 17, 0.18) 62%,
-    rgba(10, 13, 17, 0.12) 100%
+    rgba(10, 13, 17, 0.18) 0%,
+    rgba(10, 13, 17, 0.12) 62%,
+    rgba(10, 13, 17, 0.07) 100%
   );
-  backdrop-filter: blur(18px) saturate(125%);
-  -webkit-backdrop-filter: blur(18px) saturate(125%);
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
   border-bottom: 0;
   outline: 0;
   box-shadow: none;
@@ -41,9 +41,9 @@
 .app-header.is-scrolled {
   background: linear-gradient(
     180deg,
-    rgba(10, 13, 17, 0.26) 0%,
-    rgba(10, 13, 17, 0.18) 62%,
-    rgba(10, 13, 17, 0.12) 100%
+    rgba(10, 13, 17, 0.18) 0%,
+    rgba(10, 13, 17, 0.12) 62%,
+    rgba(10, 13, 17, 0.07) 100%
   );
   border-bottom: 0;
   box-shadow: none;
@@ -452,20 +452,11 @@ body.is-install-open {
 
 body:has(.hero--vivo) .app-header {
   background: transparent;
-  background-color: rgba(10, 13, 17, 0);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  box-shadow: none;
-  transition: background-color 380ms var(--ease-out), backdrop-filter 380ms var(--ease-out),
-    -webkit-backdrop-filter 380ms var(--ease-out), box-shadow 380ms var(--ease-out);
-}
-
-body:has(.hero--vivo) .app-header.is-scrolled {
-  background: transparent;
-  background-color: rgba(10, 13, 17, 0.34);
-  backdrop-filter: blur(16px) saturate(120%);
-  -webkit-backdrop-filter: blur(16px) saturate(120%);
-  box-shadow: inset 0 -0.5px 0 rgba(255, 255, 255, 0.08);
+  background-color: rgba(10, 13, 17, calc(var(--cabecera, 0) * 0.3));
+  -webkit-backdrop-filter: blur(calc(var(--cabecera, 0) * 14px)) saturate(120%);
+  backdrop-filter: blur(calc(var(--cabecera, 0) * 14px)) saturate(120%);
+  box-shadow: inset 0 -0.5px 0 rgba(255, 255, 255, calc(var(--cabecera, 0) * 0.09));
+  transition: background-color 220ms linear, box-shadow 220ms linear;
 }
 
 /* Hero vivo: clima de Cancún + temas por hora del día */
