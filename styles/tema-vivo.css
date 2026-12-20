@@ -891,14 +891,4 @@ body:has(.hero--vivo) .app-header::before {
   border-bottom-color: rgba(255, 214, 102, 0.3);
 }
 
-/* Al bajar, el header se va y el contenido cruza hasta arriba; al subir regresa */
-.app-header {
-  transition: transform 280ms var(--ease-out), opacity 200ms linear;
-}
-
-.app-header.is-oculto {
-  transform: translateX(-50%) translateY(-115%);
-  opacity: 0;
-  pointer-events: none;
-}
 
