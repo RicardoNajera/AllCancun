@@ -210,27 +210,29 @@ html.es-pwa .install-button {
   }
 }
 
-/* Instalada: 100% de pantalla real en cualquier tamaño; el marco de telefono es solo para el navegador */
-html.es-pwa {
-  --app-max-width: 100vw;
-}
+/* Instalada en telefono: 100% real. En PC se conserva SIEMPRE el tamano de telefono */
+@media (max-width: 540px) {
+  html.es-pwa {
+    --app-max-width: 100vw;
+  }
 
-html.es-pwa body {
-  background: #05070a;
-}
+  html.es-pwa body {
+    background: #05070a;
+  }
 
-html.es-pwa #app {
-  max-width: 100%;
-  border-inline: 0;
-  box-shadow: none;
-}
+  html.es-pwa #app {
+    max-width: 100%;
+    border-inline: 0;
+    box-shadow: none;
+  }
 
-html.es-pwa .app-header {
-  max-width: 100%;
-}
+  html.es-pwa .app-header {
+    max-width: 100%;
+  }
 
-html.es-pwa .dock__bar {
-  max-width: calc(100vw - var(--space-4) * 2 + 8px);
+  html.es-pwa .dock__bar {
+    max-width: calc(100vw - var(--space-4) * 2 + 8px);
+  }
 }
 
 @supports (height: 100dvh) {
