@@ -699,6 +699,27 @@ body.is-immersive .install-button {
   animation: instalar-brillo 7s ease-in-out infinite;
 }
 
+/* App ya instalada: el botón lo dice y deja de ser una acción de instalar */
+.install-button.is-instalada,
+:root[data-tema="navidad"] .install-button.is-instalada {
+  border-color: rgba(47, 214, 196, 0.42);
+  background: linear-gradient(180deg, rgba(35, 82, 86, 0.9) 0%, rgba(20, 45, 48, 0.9) 100%);
+  color: #d7fbf6;
+  text-shadow: none;
+}
+
+.install-button.is-instalada .install-button__fiesta,
+:root[data-tema="navidad"] .install-button.is-instalada .install-button__fiesta {
+  display: none;
+}
+
+.install-button.is-instalada::before,
+.install-button.is-instalada::after,
+:root[data-tema="navidad"] .install-button.is-instalada::before,
+:root[data-tema="navidad"] .install-button.is-instalada::after {
+  display: none;
+}
+
 @keyframes instalar-aro {
   0%, 100% { opacity: 0; }
   45% { opacity: 0.85; }

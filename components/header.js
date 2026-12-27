@@ -156,10 +156,53 @@ function initInstallButton(mount) {
   const steps = mount.querySelector("#install-steps");
   const hint = mount.querySelector("#install-hint");
   const later = mount.querySelector("#install-later");
+  const label = button.querySelector(".install-button__label");
+  const icono = button.querySelector("svg");
 
-  /* Sincroniza la visibilidad del botón. El texto siempre dice "Instalar". */
+  const ICONO_DESCARGAR =
+    '<path d="M12 3.5v10"/><path d="M8 9.5l4 4 4-4"/><path d="M5 17.5h14"/>';
+  const ICONO_LISTO = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
+  const TEXTO_INSTALAR = "Instalar All Cancún";
+  const TEXTO_INSTALADA = "App instalada · ve a tu inicio";
+
+  /* El botón NUNCA desaparece: si la app ya está instalada, lo dice y
+     recuerda que el ícono vive en la pantalla de inicio del teléfono. */
   const sync = () => {
-    button.hidden = isInstalled();
+    const puesta = isInstalled();
+    button.hidden = false;
+    button.classList.toggle("is-instalada", puesta);
+    button.classList.toggle("is-optional-hidden", !puesta && isHidden());
+    if (label) label.textContent = puesta ? TEXTO_INSTALADA : TEXTO_INSTALAR;
+    if (icono) icono.innerHTML = puesta ? ICONO_LISTO : ICONO_DESCARGAR;
+    button.setAttribute(
+      "aria-label",
+      puesta
+        ? "All Cancún ya está instalada: búscala en la pantalla de inicio"
+        : "Instalar All Cancún en este dispositivo"
+    );
+  };
+
+  /* Hoja que se muestra cuando la app ya está instalada */
+  const openInstalledSheet = () => {
+    title.textContent = "Tu app ya está instalada";
+    note.textContent =
+      "Ve a la pantalla de inicio de tu teléfono: ahí seguro la encuentras.";
+    steps.innerHTML = [
+      "Cierra esta pestaña del navegador.",
+      "Ve a la pantalla de inicio de tu teléfono.",
+      "Toca el ícono de All Cancún (el logo de la app).",
+    ]
+      .map((step) => `<li>${escape(step)}</li>`)
+      .join("");
+    hint.textContent =
+      "Si no lo ves, desliza hacia arriba en la pantalla de inicio y búscala por su nombre.";
+    hint.hidden = false;
+    later.hidden = true;
+    sheet.hidden = false;
+    void sheet.offsetWidth;
+    sheet.classList.add("is-open");
+    document.body.classList.add("is-install-open");
+    sheet.querySelector(".install-sheet__panel").focus?.();
   };
 
   const openSheet = () => {
@@ -206,9 +249,13 @@ function initInstallButton(mount) {
 
   watchInstall(sync);
   sync();
-  if (isHidden()) button.classList.add("is-optional-hidden");
 
   button.addEventListener("click", async () => {
+    /* 0) Si ya está instalada: decir dónde encontrarla en el teléfono. */
+    if (isInstalled()) {
+      openInstalledSheet();
+      return;
+    }
     /* 1) Chrome / Edge / Samsung Internet / Opera: prompt nativo.
        Chrome a veces entrega el evento unos ms tarde, así que esperamos. */
     await waitForPrompt(800);
@@ -237,7 +284,7 @@ function initInstallButton(mount) {
   later.addEventListener("click", () => {
     hide();
     closeSheet();
-    button.classList.add("is-optional-hidden");
+    button.classList.toggle("is-optional-hidden", !isInstalled());
   });
 
   document.addEventListener("keydown", (event) => {
